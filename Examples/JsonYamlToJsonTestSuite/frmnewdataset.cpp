@@ -10,12 +10,15 @@ frmNewDataset::frmNewDataset(QWidget* parent)
 {
     ui->setupUi(this);
 
-    connect(ui->cmdBrowseRootFolder, &QToolButton::clicked, this, &frmNewDataset::onCmdBrowseRootFolder);
-    connect(ui->txtRootFolder, &FolderComboBox::doubleClicked, this, &frmNewDataset::onCmdBrowseRootFolder);
-    connect(ui->cmdBrowseDatasetFolder, &QToolButton::clicked, this, &frmNewDataset::onCmdBrowseDatasetFolder);
-    connect(ui->txtDatasetFolder, &FolderComboBox::doubleClicked, this, &frmNewDataset::onCmdBrowseDatasetFolder);
-    // connect(ui->txtDatasetFolder, &QComboBox::currentIndexChanged, this, &frmNewDataset::onTxtDatasetTextChanged);
+    connect(ui->cmdBrowseRootFolder, &QToolButton::clicked, ui->txtRootFolder, &FolderComboBox::selectFolder);
+    connect(ui->cmdBrowseDatasetFolder, &QToolButton::clicked, ui->txtDatasetFolder, &FolderComboBox::selectFolder);
+    connect(ui->txtRootFolder, &FolderComboBox::newFolderSelected, ui->txtDatasetFolder, &FolderComboBox::setBasePath);
 
+    ui->txtDatasetFolder->setValidator([this](const QString &folder, QString *error){
+        // qDebug() << "VALIDATOR HOOK" << folder;
+        *error = tr("Dataset Folder Cannot be Absolute");
+        return QDir::isRelativePath(folder);
+    });
 }
 
 frmNewDataset::~frmNewDataset()
@@ -26,14 +29,13 @@ frmNewDataset::~frmNewDataset()
 
 void frmNewDataset::setRootFolder(const QString& rootFolder)
 {
-    QDir dir(QtNoid::App::Core::appExeOrAppBundleDirPath());
-    auto relativeRootFolder = dir.relativeFilePath(rootFolder);
-    // ui->txtRootFolder->setText(relativeRootFolder);
+    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) << rootFolder;
+    ui->txtRootFolder->setPath(rootFolder);
+    ui->txtDatasetFolder->setBasePath(rootFolder);
 }
 QString frmNewDataset::rootFolder() const
 {
-    auto res =  QtNoid::App::Core::appExeOrAppBundleDirPath() + QDir::separator(); // ui->txtRootFolder->text();
-    return QDir::cleanPath(res);
+    return ui->txtRootFolder->absolutePath();
 }
 
 
@@ -59,50 +61,13 @@ void frmNewDataset::setYamlInput(const QString& yaml)
 
 QString frmNewDataset::datasetFolder() const
 {
-    // return ui->txtDatasetFolder->text();
+    return ui->txtDatasetFolder->currentText();
 }
 void frmNewDataset::setDatasetFolder(const QString& datasetFolder)
 {
     // ui->txtDatasetFolder->setText(datasetFolder);
 }
 
-
-void frmNewDataset::onCmdBrowseRootFolder()
-{
-    qDebug() << __func__;
-    QString rootFolderPath = QFileDialog::getExistingDirectory(
-        this,
-        tr("Select Destination Folder"),
-        rootFolder()
-    );
-
-    if (rootFolderPath.isEmpty()) {
-        return;
-    }
-
-    setRootFolder(rootFolderPath);
-}
-
-void frmNewDataset::onCmdBrowseDatasetFolder()
-{
-    qDebug() << __func__;
-    QString currentFolder = rootFolder() + QDir::separator() + datasetFolder();
-    // qDebug() << __func__ << currentFolder;
-
-    currentFolder = QFileDialog::getExistingDirectory(
-        this,
-        tr("Select Destination Folder"),
-        currentFolder
-        );
-
-    if (currentFolder.isEmpty()) {
-        return;
-    }
-
-    // Make it relative
-    QDir dir(rootFolder());
-    setDatasetFolder(dir.relativeFilePath(currentFolder));
-}
 
 void frmNewDataset::onTxtDatasetTextChanged(const QString& text)
 {
@@ -113,7 +78,7 @@ void frmNewDataset::onTxtDatasetTextChanged(const QString& text)
         ui->txtDescription->clear();
         return;
     }
-    // qDebug() << __func__ << text << "EXISTS";
+    qDebug() << __func__ << text << "EXISTS";
     loadDescription(datasetFolderPath);
     loadYamlInput(datasetFolderPath);
 

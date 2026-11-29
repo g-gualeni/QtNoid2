@@ -167,8 +167,7 @@ void MainWindow::customizeUI()
     });
 
     ui->cmdBrowseFolder->setText("...");
-    connect(ui->cmdBrowseFolder, &QToolButton::clicked, this, &MainWindow::onFolderComboBoxDoubleClicked);
-
+    connect(ui->cmdBrowseFolder, &QToolButton::clicked, ui->txtCollectionFolder, &FolderComboBox::selectFolder);
     connect(ui->cmdConvertToJson, &QPushButton::clicked, this, &MainWindow::updateUI_convertYamlToJson);
 
     ui->tabWidgetSource->installEventFilter(this);
@@ -192,8 +191,17 @@ void MainWindow::customizeUI()
         updateUI_tabExpectedTokensTitle();
     });
 
-    // Connect double-click signal from folder comboBox
-    connect(ui->txtCollectionFolder, &FolderComboBox::doubleClicked, this, &MainWindow::onFolderComboBoxDoubleClicked);
+
+
+    ui->txtCollectionFolder->setConfirmDiscardChanges([&](){
+        qDebug() << "setConfirmDiscardChanges hook";
+        return confirmDiscardTestDatasetChanges();
+    });
+    ui->txtCollectionFolder->setRefiner([&](const QString &folder){
+        qDebug() << "Refiner Hook" << folder;
+        return collectionFolderRefine(folder);
+    });
+    connect(ui->txtCollectionFolder, &FolderComboBox::newFolderSelected, this, &MainWindow::setCollectionFolderPath);
     connect(ui->txtCollectionFolder, &FolderComboBox::currentTextChanged, this, [&](const QString& folder){
         if(!confirmDiscardTestDatasetChanges()) {
             return;
@@ -989,28 +997,6 @@ void MainWindow::updateUI_convertYamlToJson()
     }
 }
 
-void MainWindow::onFolderComboBoxDoubleClicked()
-{
-    // qDebug() << Q_FUNC_INFO;
-    if(!confirmDiscardTestDatasetChanges()) {
-        return;
-    }
-    // Prevent additional request
-    ui->txtYAML->document()->setModified(false);
-
-    QString folderPath = collectionFolderPath();
-    folderPath = QFileDialog::getExistingDirectory(this, tr("Select the main folder"), folderPath);
-    // folderPath = QFileDialog::getOpenFileName(this, tr("Select One File in the collection"), folderPath);
-
-    if (folderPath.isEmpty())
-        return;
-
-    folderPath = collectionFolderRefine(folderPath);
-
-    setCollectionFolderPath(folderPath);
-}
-
-
 void MainWindow::onPreviousTest()
 {
     if(!confirmDiscardTestDatasetChanges()) {
@@ -1074,74 +1060,73 @@ void MainWindow::createNewTestDataset()
         return;
     }
 
-    qDebug() << __func__ << "DA FINIRE";
-
     frmNewDataset dialog(this);
-    const QString root = QtNoid::App::Core::appExeOrAppBundleDirPath();
-    auto rootFolder = collectionFolderPath();
-    dialog.setRootFolder(rootFolder);
+    dialog.setRootFolder(ui->txtCollectionFolder->currentText());
     if(dialog.exec() == 0) {
         // Request not accepted
         return;
     }
 
-    // Update the main folder if it is new
-    rootFolder = dialog.rootFolder();
-    QDir dir(root);
-    rootFolder = dir.relativeFilePath(rootFolder);
+    // const QString root = QtNoid::App::Core::appExeOrAppBundleDirPath();
+    // auto rootFolder = collectionFolderPath();
 
-    // Add the folder to the comboBox if it's not already there
-    // If this is new, this will trigger the update
-    int index = ui->txtCollectionFolder->findText(rootFolder);
-    if (index == -1) {
-        ui->txtCollectionFolder->addItem(rootFolder);
-        ui->txtCollectionFolder->setCurrentIndex(ui->txtCollectionFolder->count() - 1);
-    } else {
-        ui->txtCollectionFolder->setCurrentIndex(index);
-    }
+    // // Update the main folder if it is new
+    // rootFolder = dialog.rootFolder();
+    // QDir dir(root);
+    // rootFolder = dir.relativeFilePath(rootFolder);
 
-    // Create the new in.yaml file
-    auto datasetFolder = dialog.rootFolder() + QDir::separator() + dialog.datasetFolder();
-    QDir().mkpath(datasetFolder);
-    // qDebug() << __func__ << datasetFolder <<  "accepted";
+    // // Add the folder to the comboBox if it's not already there
+    // // If this is new, this will trigger the update
+    // int index = ui->txtCollectionFolder->findText(rootFolder);
+    // if (index == -1) {
+    //     ui->txtCollectionFolder->addItem(rootFolder);
+    //     ui->txtCollectionFolder->setCurrentIndex(ui->txtCollectionFolder->count() - 1);
+    // } else {
+    //     ui->txtCollectionFolder->setCurrentIndex(index);
+    // }
 
-    QFile yamlFile(datasetFolder + "/in.yaml");
-    if (yamlFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        // qDebug() << __func__ << "yamlFile file opened";
-        QTextStream out(&yamlFile);
-        out << dialog.yamlInput();
-        yamlFile.close();
-    }
+    // // Create the new in.yaml file
+    // auto datasetFolder = dialog.rootFolder() + QDir::separator() + dialog.datasetFolder();
+    // QDir().mkpath(datasetFolder);
+    // // qDebug() << __func__ << datasetFolder <<  "accepted";
 
-    // Create an empty JSON file
-    QFile jsonFile(datasetFolder + "/in.json");
-    if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        // qDebug() << __func__ << "jsonFile file opened";
-        QTextStream out(&jsonFile);
-        out << "";
-        jsonFile.close();
-    }
+    // QFile yamlFile(datasetFolder + "/in.yaml");
+    // if (yamlFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+    //     // qDebug() << __func__ << "yamlFile file opened";
+    //     QTextStream out(&yamlFile);
+    //     out << dialog.yamlInput();
+    //     yamlFile.close();
+    // }
 
-    // Create description file
-    QFile descriptionFile(datasetFolder + "/===");
-    if (descriptionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        // qDebug() << __func__ << "descriptionFile file opened";
-        QTextStream out(&descriptionFile);
-        out << dialog.description();
-        descriptionFile.close();
-    }
+    // // Create an empty JSON file
+    // QFile jsonFile(datasetFolder + "/in.json");
+    // if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+    //     // qDebug() << __func__ << "jsonFile file opened";
+    //     QTextStream out(&jsonFile);
+    //     out << "";
+    //     jsonFile.close();
+    // }
 
-    // update the yaml file list
-    ui->txtCurrentFile->blockSignals(true);
-    updateUI_scanTestCollectionFolder(rootFolder);
-    ui->txtCurrentFile->blockSignals(false);
+    // // Create description file
+    // QFile descriptionFile(datasetFolder + "/===");
+    // if (descriptionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+    //     // qDebug() << __func__ << "descriptionFile file opened";
+    //     QTextStream out(&descriptionFile);
+    //     out << dialog.description();
+    //     descriptionFile.close();
+    // }
 
-    // select the new file
-    // This automatically triggers the load of the file.
-    dir.setPath(dialog.rootFolder());
-    auto yamlFilePath = dir.relativeFilePath(yamlFile.fileName());
-    ui->txtCurrentFile->setCurrentText(yamlFilePath);
-    // qDebug() << __func__ << yamlFilePath;
+    // // update the yaml file list
+    // ui->txtCurrentFile->blockSignals(true);
+    // updateUI_scanTestCollectionFolder(rootFolder);
+    // ui->txtCurrentFile->blockSignals(false);
+
+    // // select the new file
+    // // This automatically triggers the load of the file.
+    // dir.setPath(dialog.rootFolder());
+    // auto yamlFilePath = dir.relativeFilePath(yamlFile.fileName());
+    // ui->txtCurrentFile->setCurrentText(yamlFilePath);
+    // // qDebug() << __func__ << yamlFilePath;
 
 }
 

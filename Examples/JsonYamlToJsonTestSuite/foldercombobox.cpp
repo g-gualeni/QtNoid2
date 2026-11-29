@@ -2,35 +2,66 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QEvent>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QMenu>
+#include <QMessageBox>
 #include <QMouseEvent>
+#include <QLineEdit>
 #include "QtNoidApp/QtNoidApp"
 
 FolderComboBox::FolderComboBox(QWidget* parent)
     : QComboBox(parent)
 {
+    m_baseAbsolutePath = QtNoid::App::Core::appExeOrAppBundleDirPath();
+    // setEditable(true);
+    // qDebug() << lineEdit();
+    // lineEdit()->installEventFilter(this);
+}
+
+QString FolderComboBox::tryToGetSubFolderOfAppFolder(const QString &subPath)
+{
+    return tryToGetSubFolderOf(QtNoid::App::Core::appExeOrAppBundleDirPath(), subPath);
+}
+
+QString FolderComboBox::tryToGetSubFolderOf(const QString &mainPath, const QString &subPath)
+{
+    const QDir mainDir(mainPath);
+    const QString rel = mainDir.relativeFilePath(subPath);
+    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
+        return rel;
+    }
+    return subPath;
+}
+
+
+bool FolderComboBox::eventFilter(QObject *watched, QEvent *ev)
+{
+    if (ev->type() == QEvent::MouseButtonDblClick
+        && (watched == this || watched == lineEdit())) {
+        return event(ev);
+    }
+    return QWidget::eventFilter(watched, ev);
 }
 
 bool FolderComboBox::event(QEvent* event)
 {
-    if (event->type() == QEvent::MouseButtonPress) {
+    if (event->type() == QEvent::MouseButtonDblClick) {
+        qDebug() << __func__ << event;
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+        if (mouseEvent->button() == Qt::LeftButton) {
+            selectFolder();
+            m_ignoreNextMouseRelease = true;
+            return true;
+        }
+    }
+    else if (event->type() == QEvent::MouseButtonPress) {
         QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
         QRect dropdownRect = rect();
         dropdownRect.setLeft(width() - 20);
         if (dropdownRect.contains(mouseEvent->pos())) {
-            // qDebug() << __func__ << event;
-            // qDebug() << "Click sul pulsante dropdown!";
+            // qDebug() << __func__ << event << "Dropdown button click";
             showPopup();
-            return true;
-        }
-    }
-    else if (event->type() == QEvent::MouseButtonDblClick) {
-        // qDebug() << __func__ << event;
-        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
-        if (mouseEvent->button() == Qt::LeftButton) {
-            emit doubleClicked();
-            m_ignoreNextMouseRelease = true;
             return true;
         }
     }
@@ -42,21 +73,122 @@ bool FolderComboBox::event(QEvent* event)
     return QComboBox::event(event);
 }
 
+QString FolderComboBox::absolutePath() const
+{
+    return QDir(m_baseAbsolutePath).absoluteFilePath(currentText());
+}
+
+void FolderComboBox::setPath(const QString& relPath)
+{
+    qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) << relPath;
+
+    // Add the folder to the comboBox if it's not already there
+    int index = findText(relPath);
+
+    if (index == -1) {
+        addItem(relPath);
+        setCurrentIndex(count() - 1);
+    } else {
+        setCurrentIndex(index);
+    }
+}
+
+QString FolderComboBox::path() const
+{
+    return currentText();
+}
+
+void FolderComboBox::selectFolder()
+{
+    qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this);
+
+    if(m_confirmDiscardChanges && !m_confirmDiscardChanges()){
+        return;
+    }
+
+    QString path = QFileDialog::getExistingDirectory(
+        this,
+        tr("Select Destination Folder"),
+        absolutePath()
+        );
+
+    if (path.isEmpty()) {
+        return;
+    }
+
+    // Check if relative or absolute
+    QString relPath = tryToGetSubFolderOf(m_baseAbsolutePath, path);
+
+    // Check if it is the same path
+    if (relPath == currentText()) {
+        return;
+    }
+
+    if (m_validator) {
+        QString custom;
+        if (!m_validator(relPath, &custom)) {
+            QString error = custom.isEmpty() ? tr("Folder not accepted") : custom;
+            qDebug() << __func__ << error << relPath;
+
+            QMessageBox::warning(this, tr("Folder not valid"),
+                                 tr("The folder:\n%1\n\nIs not acceptable.\n\n%2")
+                                     .arg(QDir::toNativeSeparators(relPath), error));
+
+            return;
+        }
+    }
+
+    if (m_refiner) {
+        relPath = m_refiner(relPath);
+    }
+
+    setPath(relPath);
+    emit newFolderSelected(relPath);
+}
+
+QString FolderComboBox::basePath() const
+{
+    return m_baseAbsolutePath;
+}
+
+void FolderComboBox::setBasePath(const QString &newBasePath)
+{
+    qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this);
+
+    QString cleanNewAbsoluteBasePath;
+    if(QDir::isRelativePath(newBasePath)){
+        cleanNewAbsoluteBasePath = QDir(m_baseAbsolutePath).absoluteFilePath(newBasePath);
+    }
+    else {
+        cleanNewAbsoluteBasePath = newBasePath;
+    }
+    cleanNewAbsoluteBasePath = QDir::cleanPath(cleanNewAbsoluteBasePath);
+    if(m_baseAbsolutePath == cleanNewAbsoluteBasePath){
+        return;
+    }
+    m_baseAbsolutePath = cleanNewAbsoluteBasePath;
+}
+
 
 void FolderComboBox::contextMenuEvent(QContextMenuEvent* event)
 {
     QMenu menu;
+    QAction* selectFolderAction = menu.addAction(tr("Select Folder"));
     QAction* openOsAction = menu.addAction(tr("Open folder in File Explorer"));
-    QAction* resetAction = menu.addAction(tr("Reset Recent List"));
+    QAction* resetAction = menu.addAction(tr("Clear Recent List"));
     QAction* selected = menu.exec(event->globalPos());
 
-    if (selected == resetAction) {
+    if (selected == selectFolderAction) {
+        selectFolder();
+    }
+    else if (selected == resetAction) {
         clear();
         setCurrentIndex(-1);
     }
     else if(selected == openOsAction) {
         // qDebug() << Q_FUNC_INFO << currentText();
-        QDir dir(QtNoid::App::Core::appExeOrAppBundleDirPath());
-        QDesktopServices::openUrl(QUrl::fromLocalFile(dir.absoluteFilePath(currentText())));
+        QDesktopServices::openUrl(QUrl::fromLocalFile(absolutePath()));
     }
 }
+
+

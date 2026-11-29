@@ -114,7 +114,11 @@
          </widget>
         </item>
         <item row="0" column="4">
-         <widget class="QComboBox" name="txtCurrentFile"/>
+         <widget class="QComboBox" name="txtCurrentFile">
+          <property name="toolTip">
+           <string>Test main file</string>
+          </property>
+         </widget>
         </item>
         <item row="0" column="6" rowspan="3">
          <widget class="QPushButton" name="cmdNext">

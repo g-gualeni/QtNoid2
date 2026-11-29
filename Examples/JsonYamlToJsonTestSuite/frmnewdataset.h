@@ -29,8 +29,6 @@ public:
 
 
 private slots:
-    void onCmdBrowseRootFolder();
-    void onCmdBrowseDatasetFolder();
     void onTxtDatasetTextChanged(const QString& text);
 
 private:

@@ -21,7 +21,6 @@ public:
     ~MainWindow();
 
 private slots:
-    void onFolderComboBoxDoubleClicked();
     void onPreviousTest();
     void onNextTest();
 

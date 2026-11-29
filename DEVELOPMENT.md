@@ -333,11 +333,13 @@ Passa a QtNoidJson - Yaml2Json
 		- [x] Implementare New per singolo YAML
 		- [x] Implementare SaveAs per singolo YAML
 		- [ ] Form per creare un nuovo dataset
-			- [ ] Implementare selezione root folder
-			- [ ] Implementare selezione testFoldel 
+			- [x] Implementare selezione root folder
+			- [x] Implementare selezione test folder 
 			- [ ] Possibilità di inserire a mano test folder
-			- [ ] Aggiornamento main con il nuovo test
+			- [ ] Aggiornamento main dialog con il nuovo test appena creato
 
+	- [ ] Capire come far funzionare il doppio click per aprire la ricerca della cartella
+	- [ ] 
 
 	
 	- [ ] Creare un oggetto fileComboBox con menu per aprire la posizione del file nel file system.
