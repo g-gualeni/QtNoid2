@@ -335,8 +335,14 @@ Passa a QtNoidJson - Yaml2Json
 		- [ ] Form per creare un nuovo dataset
 			- [x] Implementare selezione root folder
 			- [x] Implementare selezione test folder 
+			- [x] Attivare il pulsante OK solo se c'è una cartella per Test Folder
 			- [ ] Possibilità di inserire a mano test folder
 			- [ ] Aggiornamento main dialog con il nuovo test appena creato
+		- [ ] Quando premo OK e chiudo:
+			- [ ] pulisco tutti i campi correnti
+			- [ ] Recupero la descrizione
+			- [ ] Recupero yaml
+			- [ ] Imposto il path nel main
 
 	- [ ] Capire come far funzionare il doppio click per aprire la ricerca della cartella
 	- [ ] 

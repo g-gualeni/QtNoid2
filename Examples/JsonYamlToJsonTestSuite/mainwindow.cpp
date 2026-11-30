@@ -110,7 +110,7 @@ void MainWindow::restoreFromAppConfig()
     // Load last collection configuration
     auto comboJ = appConfig->restoreAsJson("collectionFolderList", {}, pageName);
     QtNoid::UiCommon::Core::restoreComboBoxTextItems(ui->txtCollectionFolder, comboJ);
-    updateUI_scanTestCollectionFolder(collectionFolderPath());
+    updateUI_scanTestCollectionFolder(collectionAbsoluteFolderPath());
     setYamlTestCollectionListCurrent(appConfig->restoreAsQSizeType("yamlTestCollectionListCurrent", 0, pageName));
 
     // Restore tabWidgetSource configuration
@@ -206,7 +206,7 @@ void MainWindow::customizeUI()
         if(!confirmDiscardTestDatasetChanges()) {
             return;
         }
-        updateUI_scanTestCollectionFolder(collectionFolderPath());
+        updateUI_scanTestCollectionFolder(collectionAbsoluteFolderPath());
         updateUI_progressBar();
         updateUI_txtCurrentFile();
         updateUI_cmdPrevNext();
@@ -809,7 +809,7 @@ void MainWindow::saveTestDataset_updateCurrentSelectedFile(const QString &collec
 {
     // qDebug() << Q_FUNC_INFO << collectionFolder;
     setCollectionFolderPath(collectionFolder);
-    updateUI_scanTestCollectionFolder(collectionFolderPath());
+    updateUI_scanTestCollectionFolder(collectionAbsoluteFolderPath());
 
     // Now let's search the index of the current file using the dataset folder
     const QString target = QDir::cleanPath(datasetFolder);
@@ -921,7 +921,7 @@ void MainWindow::updateUI_loadExpectedFiles(const QString& yamlFilePath)
     ui->txtDescription->clear();
     ui->txtDescription->setToolTip("Example description...");
 
-    QDir baseDir(collectionFolderPath());
+    QDir baseDir(collectionAbsoluteFolderPath());
     QString tooltipPath;
 
     // Look for corresponding files
@@ -1067,11 +1067,35 @@ void MainWindow::createNewTestDataset()
         return;
     }
 
+
+    QFileInfo FI(yamlFullPathFromCollectionList());
+    const QDir collectionDir(collectionAbsoluteFolderPath());
+
+    // Save description as specified in the dialog
+    const QString description = dialog.description();
+    QSaveFile descriptionFile(collectionDir.absoluteFilePath("==="));
+    if (!descriptionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qDebug() << __func__ << "Error Opening" << descriptionFile.fileName() << descriptionFile.errorString();;
+    }
+    QTextStream out(&descriptionFile);
+    out << description;
+    out.flush();
+    if(!descriptionFile.commit()){
+        qDebug() << __func__ << "Error saving" << descriptionFile.fileName() << descriptionFile.errorString();
+    }
+    ui->txtDescription->setModified(false);
+    updateUI_descriptionLabel();
+
+
+    // Update the main folder if it is new
+    saveTestDataset_updateCurrentSelectedFile(dialog.rootFolder(), dialog.datasetFolder());
+
+
+
+
     // const QString root = QtNoid::App::Core::appExeOrAppBundleDirPath();
     // auto rootFolder = collectionFolderPath();
 
-    // // Update the main folder if it is new
-    // rootFolder = dialog.rootFolder();
     // QDir dir(root);
     // rootFolder = dir.relativeFilePath(rootFolder);
 
@@ -1218,6 +1242,20 @@ void MainWindow::setSingleFilePath(const QString& path)
 QString MainWindow::singleFilePath() const
 {
     return ui->txtSingleFilePath->text();
+}
+
+QString MainWindow::collectionAbsoluteFolderPath()
+{
+    const QString yamlFilePath = m_yamlTestCollectionList.value(m_yamlTestCollectionListCurrent, {});
+    if(yamlFilePath.isEmpty()) {
+        return {};
+    }
+    QFileInfo FI(yamlFilePath);
+
+    const QString collectionFullPath = collectionFolderPath()
+                                         + QDir::separator() + FI.path();
+
+    return collectionFullPath;
 }
 
 QString MainWindow::yamlFullPathFromCollectionList()

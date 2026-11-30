@@ -8,6 +8,7 @@
 #include <QMessageBox>
 #include <QMouseEvent>
 #include <QLineEdit>
+#include <QInputDialog>
 #include "QtNoidApp/QtNoidApp"
 
 FolderComboBox::FolderComboBox(QWidget* parent)
@@ -98,6 +99,55 @@ QString FolderComboBox::path() const
     return currentText();
 }
 
+bool FolderComboBox::createNewFolder()
+{
+    bool ok = false;
+    const QString relativeFolderPath = QInputDialog::getText(
+        this,
+        tr("New Folder"),
+        tr("Folder name:"),
+        QLineEdit::Normal,
+        {},
+        &ok
+        );
+
+    if (!ok || relativeFolderPath.isEmpty()) {
+        return false;
+    }
+
+    if (relativeFolderPath.contains('/') || relativeFolderPath.contains('\\')) {
+        QMessageBox::warning(this, tr("New Folder"),
+                             tr("The folder name cannot contain '/' or '\\'.\n" "Adding a path is not allowed"));
+        return false;
+    }
+
+    const QDir baseDir(m_baseAbsolutePath);
+    const QString newFolderFullPath = baseDir.absoluteFilePath(relativeFolderPath);
+
+    if(QDir(newFolderFullPath).exists()) {
+        QMessageBox::warning(this, tr("New Folder"),
+                             tr("The folder already exists"));
+        return false;
+    }
+
+    if (!QDir().mkpath(newFolderFullPath)) {
+        QMessageBox::warning(this, tr("New Folder"),
+                             tr("Unable to create folder:\n%1").arg(QDir::toNativeSeparators(newFolderFullPath)));
+        return false;
+    }
+
+    int index = findText(relativeFolderPath);
+    if (index == -1) {
+        addItem(relativeFolderPath);
+        setCurrentIndex(count() - 1);
+    } else {
+        setCurrentIndex(index);
+    }
+
+    emit newFolderSelected(relativeFolderPath);
+    return true;
+}
+
 void FolderComboBox::selectFolder()
 {
     qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this);
@@ -106,10 +156,11 @@ void FolderComboBox::selectFolder()
         return;
     }
 
+    const QString &currentPath = absolutePath();
     QString path = QFileDialog::getExistingDirectory(
         this,
         tr("Select Destination Folder"),
-        absolutePath()
+        currentPath
         );
 
     if (path.isEmpty()) {
@@ -120,7 +171,7 @@ void FolderComboBox::selectFolder()
     QString relPath = tryToGetSubFolderOf(m_baseAbsolutePath, path);
 
     // Check if it is the same path
-    if (relPath == currentText()) {
+    if (QFileInfo(relPath) == QFileInfo(currentPath)) {
         return;
     }
 
@@ -176,6 +227,7 @@ void FolderComboBox::contextMenuEvent(QContextMenuEvent* event)
     QAction* selectFolderAction = menu.addAction(tr("Select Folder"));
     QAction* openOsAction = menu.addAction(tr("Open folder in File Explorer"));
     QAction* resetAction = menu.addAction(tr("Clear Recent List"));
+    QAction* createNewFolderAction = menu.addAction(tr("Create New Folder"));
     QAction* selected = menu.exec(event->globalPos());
 
     if (selected == selectFolderAction) {
@@ -184,6 +236,9 @@ void FolderComboBox::contextMenuEvent(QContextMenuEvent* event)
     else if (selected == resetAction) {
         clear();
         setCurrentIndex(-1);
+    }
+    else if(selected == createNewFolderAction) {
+        createNewFolder();
     }
     else if(selected == openOsAction) {
         // qDebug() << Q_FUNC_INFO << currentText();

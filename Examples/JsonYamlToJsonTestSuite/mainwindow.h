@@ -46,6 +46,7 @@ protected:
     QString collectionFolderPath() const;
     void setSingleFilePath(const QString& path);
     QString singleFilePath() const;
+    QString collectionAbsoluteFolderPath();
     QString yamlFullPathFromCollectionList();
     QString yamlStatusBarMsgFromCollectionList();
     void setCurrentSourceWidget(QWidget* widget);

@@ -15,31 +15,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QGridLayout" name="gridLayout" columnstretch="0,100,0">
-     <item row="4" column="0" colspan="3">
-      <widget class="QPlainTextEdit" name="txtYamlInput"/>
-     </item>
-     <item row="2" column="1" colspan="2">
-      <widget class="QLineEdit" name="txtDescription">
-       <property name="placeholderText">
-        <string>Enter dataset description...</string>
-       </property>
-      </widget>
-     </item>
-     <item row="0" column="0">
-      <widget class="QLabel" name="lblDestinationFolder">
-       <property name="text">
-        <string>Root Folder</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="lblDescription">
-       <property name="text">
-        <string>Description:</string>
-       </property>
-      </widget>
-     </item>
+    <layout class="QGridLayout" name="gridLayout" columnstretch="0,100,0,0">
      <item row="3" column="0" colspan="2">
       <widget class="QLabel" name="label">
        <property name="text">
@@ -47,8 +23,11 @@
        </property>
       </widget>
      </item>
-     <item row="0" column="2">
-      <widget class="QToolButton" name="cmdBrowseRootFolder">
+     <item row="1" column="3">
+      <widget class="QToolButton" name="cmdBrowseDatasetFolder">
+       <property name="toolTip">
+        <string>Browse Dataset Folder</string>
+       </property>
        <property name="text">
         <string>...</string>
        </property>
@@ -57,22 +36,59 @@
      <item row="1" column="0">
       <widget class="QLabel" name="lblDestinationFolder_2">
        <property name="text">
-        <string>Test Folder:</string>
+        <string>Dataset Folder:</string>
        </property>
       </widget>
      </item>
-     <item row="1" column="2">
-      <widget class="QToolButton" name="cmdBrowseDatasetFolder">
+     <item row="1" column="1">
+      <widget class="FolderComboBox" name="txtDatasetFolder"/>
+     </item>
+     <item row="0" column="0">
+      <widget class="QLabel" name="lblDestinationFolder">
+       <property name="text">
+        <string>Root Folder</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="3">
+      <widget class="QToolButton" name="cmdBrowseRootFolder">
+       <property name="toolTip">
+        <string>Browse Root Folder</string>
+       </property>
        <property name="text">
         <string>...</string>
        </property>
       </widget>
      </item>
-     <item row="0" column="1">
-      <widget class="FolderComboBox" name="txtRootFolder"/>
+     <item row="2" column="1" colspan="3">
+      <widget class="QLineEdit" name="txtDescription">
+       <property name="placeholderText">
+        <string>Enter dataset description...</string>
+       </property>
+      </widget>
      </item>
-     <item row="1" column="1">
-      <widget class="FolderComboBox" name="txtDatasetFolder"/>
+     <item row="4" column="0" colspan="4">
+      <widget class="QPlainTextEdit" name="txtYamlInput"/>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="lblDescription">
+       <property name="text">
+        <string>Description:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="2">
+      <widget class="QToolButton" name="cmdNewDatasetFolder">
+       <property name="toolTip">
+        <string>Create a new dataset folder</string>
+       </property>
+       <property name="text">
+        <string>...</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1" colspan="2">
+      <widget class="FolderComboBox" name="txtRootFolder"/>
      </item>
     </layout>
    </item>

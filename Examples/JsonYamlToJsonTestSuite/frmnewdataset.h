@@ -28,6 +28,9 @@ public:
     void setYamlInput(const QString& yaml);
 
 
+protected:
+    void loadDatasetFolder(const QString &relPath);
+
 private slots:
     void onTxtDatasetTextChanged(const QString& text);
 

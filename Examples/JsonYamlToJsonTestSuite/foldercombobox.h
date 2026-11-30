@@ -46,6 +46,8 @@ public:
     void setPath(const QString &relPath);
     QString path() const;
 
+    bool createNewFolder();
+
 protected:
     bool event(QEvent* event) override;
 
@@ -58,7 +60,7 @@ public slots:
     void selectFolder();
 
 signals:
-    void newFolderSelected(const QString& folder);
+    void newFolderSelected(const QString& relativeFolderPath);
     void doubleClicked();
 
 private:
