@@ -100,7 +100,7 @@ Passa a QtNoidJson - Yaml2Json
 * [x] Libreria **`QtNoidCommon`**
 	- [x] Classe **`QtNoid::Common::Text`** 
 	     - [x] `TestQtNoidCommonText::testTokenizeJsonArray()` adding more test cases with string or a mixture of strings and numbers  (mixed types array)
-	- [x] class **`QtNoid::Common::File`** 
+	- [x] class **`QtNoid::Common::File`** [QtnoidCommonFile](QtNoidCommon/doc/QtnoidCommonFile.md)
 	     - [x] listPathRecursively() converted to static to simplify usage
 	     - [x] listPathRecursively(): optimization for speed
 	     - [x] create listSubPathRecursively() to return relative path
@@ -109,6 +109,10 @@ Passa a QtNoidJson - Yaml2Json
 	     - [x] readAsString() to simplify reading a text file and feed it into a QPlainText
 	     - [x] readAsString() -> Scrivere doc
 	     - [x] readAsString() -> Scrivere test
+	     - [ ] rivedere readAsString(folder, fileName): implementandola come saveAsTextFIle
+	     - [ ] readAsString(folder, fileName): documentare
+	     - [ ] readAsString(folder, fileName): testare
+	     - [ ] readAsString(folder, fileName): aggiornare esempio YamlToJsonTestSuite
 	     - [x] resolveAndPrepareFilePath nuova funzione pubblica
 	     - [x] resolveAndPrepareFilePath documentare
 	     - [x] resolveAndPrepareFilePath testare
@@ -116,8 +120,8 @@ Passa a QtNoidJson - Yaml2Json
 
 - [x] Libreria **`QtNoidApp`**
 	- [x] Aggiungere la dipendenza da `QtNoidCommon`
-	- [x] Classe **`QtNoid::App::Core`**
-		- [ ] Rename QtNoid::App::Settings to QtNoid::App::Core
+	- [x] Classe **`QtNoid::App::Core`** [QtNoidAppCore](QtNoidApp/doc/QtNoidAppCore.md)
+	     - [x] Rename QtNoid::App::Settings to QtNoid::App::Core
 	     - [x] appExeOrAppBundleDirPath();
 	     - [x] appExeOrAppBundleFilePath();
 	     - [x] filePathAsAppSibling() not correct under macOs
@@ -131,6 +135,9 @@ Passa a QtNoidJson - Yaml2Json
 	     - [x] check Core Documentation
 		 - [x] test di `mainWindowFromWidget()`: reference instead of pointer version
 		 - [x] test di `groupNameFromObjectOrClass()`: reference instead of pointer version
+		 - [ ] `QString tryToGetSubFolderOfAppFolder(const QString &subPath);` calcolo percorso relativo se possibile oppure restituisce  il percorso originale
+		 - [ ] `QString tryToGetSubFolderOf(const QString &mainPath, const QString &subPath);` prova a calcolare percorso relativo se possibile oppure restituisce  il percorso originale
+		 - [ ] Aggiorna FolderComboBox in JsonYamlToJsonTestSuite
 	- [x] Classe  **`QtNoid::App::Paramter`** 
 		- [x] all json names should be camelCase lowercase
 		- [x] check all properties are in the JsonSchema
@@ -328,27 +335,28 @@ Passa a QtNoidJson - Yaml2Json
 		- [x] Gestire il caso in cui in Save Test Dataset viene selezionata una cartella che non è figlia del percorso base. Va messo un errore.
 		- [x] Inserire pulsante select all
 	- [x] "D:/TestPoste/Nuova cartella" come mai non va? Mancava il caso del path assoluto
-	- [ ] Comando per creare un nuovo dataset
+	- [x] Comando per creare un nuovo dataset
 		- [x] Creare struttura per New, e per SaveAs
 		- [x] Implementare New per singolo YAML
 		- [x] Implementare SaveAs per singolo YAML
-		- [ ] Form per creare un nuovo dataset
+		- [x] Form per creare un nuovo dataset
 			- [x] Implementare selezione root folder
 			- [x] Implementare selezione test folder 
 			- [x] Attivare il pulsante OK solo se c'è una cartella per Test Folder
-			- [ ] Possibilità di inserire a mano test folder
-			- [ ] Aggiornamento main dialog con il nuovo test appena creato
-		- [ ] Quando premo OK e chiudo:
-			- [ ] pulisco tutti i campi correnti
-			- [ ] Recupero la descrizione
-			- [ ] Recupero yaml
-			- [ ] Imposto il path nel main
+			- [x] Possibilità di inserire a mano test folder
+			- [x] Aggiornamento main dialog con il nuovo test appena creato
+		- [x] Quando premo OK e chiudo:
+			- [x] pulisco tutti i campi correnti
+			- [x] Recupero la descrizione e la salvo
+			- [x] Recupero yaml e lo salvo
+			- [x] Imposto il path nel main
+
 
 	- [ ] Capire come far funzionare il doppio click per aprire la ricerca della cartella
-	- [ ] 
+	- [ ] NewDataset: NON FUNZIONA la selezione della cartella di test, la seconda volta
 
-	
-	- [ ] Creare un oggetto fileComboBox con menu per aprire la posizione del file nel file system.
+
+
 
 	- [ ] Mostrare un messaggio se il file atteso e quello caricato non sono gli stessi, usando confronto tra modelli json
 	- [ ] Devo anche creare un file esempio e metterlo nelle risorse

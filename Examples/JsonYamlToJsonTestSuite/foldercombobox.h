@@ -60,7 +60,7 @@ public slots:
     void selectFolder();
 
 signals:
-    void newFolderSelected(const QString& relativeFolderPath);
+    void newFolderSelected(const QString& absoluteFolderPath);
     void doubleClicked();
 
 private:

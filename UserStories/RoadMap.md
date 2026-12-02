@@ -20,19 +20,21 @@ This is just a library, without UI
 - [ ] Massive File Copy / Rename / Move could became Copy Move Marshal
 - [ ] Massive File Rename: replace token in huge file list in multiple folders
 
+
 ## QtNoidApp library
 -> No planned updates
 
 ## QtNoid::Json library
 -> No planned updates
 
-## QtNoid::UiCommon:
-this is a collection of simple functionality that all desktop application need.
+## QtNoidUiCommon:
+this is a collection of simple functionality that all desktop application need, so the name common.
 
 - [ ] **QtNoidUiCommon::Core**
 
 - [ ] **QtNoidUiCommon::ComboFile:** 
 	- Combo box wrapper to manage a file name
+	- mainly to collect recent files in a drop down list
 	- With a rightClick menu:
 		- Show File in OS Browser (File Explorer)
 
@@ -43,6 +45,7 @@ this is a collection of simple functionality that all desktop application need.
 		- Reset recent file list
 		- Open Folder
 		- Show Folder in OS Browser (File Explorer)
+		- Create New Folder
 	- Storing recent path list in the combo box drop-down
 	- Double click to open the openFolder QFileDialog
 	- Automatically select just the folder even if we select a file

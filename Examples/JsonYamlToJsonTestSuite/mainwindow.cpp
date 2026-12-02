@@ -110,7 +110,7 @@ void MainWindow::restoreFromAppConfig()
     // Load last collection configuration
     auto comboJ = appConfig->restoreAsJson("collectionFolderList", {}, pageName);
     QtNoid::UiCommon::Core::restoreComboBoxTextItems(ui->txtCollectionFolder, comboJ);
-    updateUI_scanTestCollectionFolder(collectionAbsoluteFolderPath());
+    updateUI_scanTestCollectionFolder(collectionFolderPath());
     setYamlTestCollectionListCurrent(appConfig->restoreAsQSizeType("yamlTestCollectionListCurrent", 0, pageName));
 
     // Restore tabWidgetSource configuration
@@ -159,6 +159,10 @@ void MainWindow::customizeUI()
     ui->cmdNext->setText("");
     connect(ui->cmdNext, &QPushButton::clicked, this, &MainWindow::onNextTest);
 
+    auto browseFolderIcon = style()->standardIcon(QStyle::SP_DialogOpenButton);
+    ui->cmdBrowseFolder->setIcon(browseFolderIcon);
+    ui->cmdBrowseFolder->setIconSize({16,16});
+
 
     ui->cmdBrowseSingleFile->setText("...");
     connect(ui->cmdBrowseSingleFile, &QPushButton::clicked, this, [&](){
@@ -194,11 +198,11 @@ void MainWindow::customizeUI()
 
 
     ui->txtCollectionFolder->setConfirmDiscardChanges([&](){
-        qDebug() << "setConfirmDiscardChanges hook";
+        // qDebug() << "setConfirmDiscardChanges hook";
         return confirmDiscardTestDatasetChanges();
     });
     ui->txtCollectionFolder->setRefiner([&](const QString &folder){
-        qDebug() << "Refiner Hook" << folder;
+        // qDebug() << "Refiner Hook" << folder;
         return collectionFolderRefine(folder);
     });
     connect(ui->txtCollectionFolder, &FolderComboBox::newFolderSelected, this, &MainWindow::setCollectionFolderPath);
@@ -206,13 +210,19 @@ void MainWindow::customizeUI()
         if(!confirmDiscardTestDatasetChanges()) {
             return;
         }
-        updateUI_scanTestCollectionFolder(collectionAbsoluteFolderPath());
+        updateUI_scanTestCollectionFolder(collectionFolderPath());
         updateUI_progressBar();
         updateUI_txtCurrentFile();
         updateUI_cmdPrevNext();
-        const QString yamlFilePath = yamlFullPathFromCollectionList();
-        updateUI_loadYamlFile(yamlFilePath);
-        updateUI_loadExpectedFiles(yamlFilePath);
+        const QString &testPath = currentTestAbsolutePath();
+        updateUI_loadDescription(testPath);
+        updateUI_descriptionLabel();
+        updateUI_loadYamlFile(testPath);
+        updateUI_tabInputYamlTitle();
+        updateUI_loadExpectedFiles(testPath);
+        updateUI_tabExpectedJsonTitle();
+        updateUI_tabExpectedErrorTitle();
+        updateUI_tabExpectedTokensTitle();
         updateUI_convertYamlToJson();
         updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
     });
@@ -225,9 +235,15 @@ void MainWindow::customizeUI()
         updateUI_progressBar();
         updateUI_txtCurrentFile();
         updateUI_cmdPrevNext();
-        const QString yamlFilePath = yamlFullPathFromCollectionList();
-        updateUI_loadYamlFile(yamlFilePath);
-        updateUI_loadExpectedFiles(yamlFilePath);
+        const QString &testPath = currentTestAbsolutePath();
+        updateUI_loadDescription(testPath);
+        updateUI_descriptionLabel();
+        updateUI_loadYamlFile(testPath);
+        updateUI_tabInputYamlTitle();
+        updateUI_loadExpectedFiles(testPath);
+        updateUI_tabExpectedJsonTitle();
+        updateUI_tabExpectedErrorTitle();
+        updateUI_tabExpectedTokensTitle();
         updateUI_convertYamlToJson();
         updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
     });
@@ -284,17 +300,25 @@ void MainWindow::tabWidgetSourceUiUpdate()
     if(ui->tabWidgetSource->currentWidget() == ui->tabSingleFile) {
         ui->verticalLayoutWidget->setVisible(false);
         QString singlePath = singleFilePath();
-        updateUI_loadYamlFile(singlePath);
+        const QString &testPath = QFileInfo(singlePath).absolutePath();
+        updateUI_loadYamlFile(testPath);
+        updateUI_tabInputYamlTitle();
         updateUI_convertYamlToJson();
         updateUI_statusBar(singlePath);
         // qDebug() << __func__ << "isModified:" << ui->txtYAML->document()->isModified();
     }
     else {
         ui->verticalLayoutWidget->setVisible(true);
-        QString fullPath = yamlFullPathFromCollectionList();
-        updateUI_loadYamlFile(fullPath);
         updateUI_convertYamlToJson();
-        updateUI_loadExpectedFiles(fullPath);
+        const QString &testPath = currentTestAbsolutePath();
+        updateUI_loadDescription(testPath);
+        updateUI_descriptionLabel();
+        updateUI_loadYamlFile(testPath);
+        updateUI_tabInputYamlTitle();
+        updateUI_loadExpectedFiles(testPath);
+        updateUI_tabExpectedJsonTitle();
+        updateUI_tabExpectedErrorTitle();
+        updateUI_tabExpectedTokensTitle();
         updateUI_progressBar();
         updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
     }
@@ -333,6 +357,8 @@ void MainWindow::updateUI_recentFiles(QString fileName)
 
 void MainWindow::updateUI_scanTestCollectionFolder(const QString& folder)
 {
+    // qDebug() <<__func__ << folder;
+
     m_yamlTestCollectionListCurrent = 0;
     m_yamlTestCollectionList.clear();
     ui->txtCurrentFile->clear();
@@ -808,8 +834,10 @@ void MainWindow::saveTestDataset_updateCurrentSelectedFile(const QString &collec
                                                            const QString &datasetFolder)
 {
     // qDebug() << Q_FUNC_INFO << collectionFolder;
+
+    QSignalBlocker blocker(this);
     setCollectionFolderPath(collectionFolder);
-    updateUI_scanTestCollectionFolder(collectionAbsoluteFolderPath());
+    updateUI_scanTestCollectionFolder(collectionFolderPath());
 
     // Now let's search the index of the current file using the dataset folder
     const QString target = QDir::cleanPath(datasetFolder);
@@ -829,9 +857,15 @@ void MainWindow::saveTestDataset_updateCurrentSelectedFile(const QString &collec
     updateUI_txtCurrentFile();
     updateUI_progressBar();
     updateUI_cmdPrevNext();
-    const QString yamlFilePath = yamlFullPathFromCollectionList();
-    updateUI_loadYamlFile(yamlFilePath);
-    updateUI_loadExpectedFiles(yamlFilePath);
+    const QString &testPath = currentTestAbsolutePath();
+    updateUI_loadDescription(testPath);
+    updateUI_descriptionLabel();
+    updateUI_loadYamlFile(testPath);
+    updateUI_tabInputYamlTitle();
+    updateUI_loadExpectedFiles(testPath);
+    updateUI_tabExpectedJsonTitle();
+    updateUI_tabExpectedErrorTitle();
+    updateUI_tabExpectedTokensTitle();
     updateUI_convertYamlToJson();
     updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
 }
@@ -875,7 +909,7 @@ void MainWindow::saveAsSingleFile()
                                  tr("Save as YAML File"),
                                  currentPath,
                                  tr("YAML Files (*.yml *.yaml);;All Files (*)"));
-                                 \
+
     if (fileName.isEmpty())
         return;
 
@@ -884,94 +918,79 @@ void MainWindow::saveAsSingleFile()
 }
 
 
-void MainWindow::updateUI_loadYamlFile(const QString& yamlFilePath)
+void MainWindow::updateUI_loadYamlFile(const QString &testPath)
 {
-    // qDebug() << __func__ << yamlFilePath;
-    const QSignalBlocker blocker(ui->txtYAML->document());
+    // qDebug() << __func__ << testPath;
+    // const QSignalBlocker blocker(ui->txtYAML->document());
+    const QString yamlFile = "in.yaml";
+    QString yamlFilePath = QDir(testPath).absoluteFilePath(yamlFile);
+    ui->txtYAML->setToolTip(yamlFilePath);
+    ui->txtYAML->clear();
 
-    ui->txtYAML->setToolTip({});
-    if(!yamlFilePath.isEmpty()) {
-        QString yamlContent = QtNoid::Common::File::readAsString(yamlFilePath);
-        ui->txtYAML->setPlainText(yamlContent);
-        auto tooltipPath = yamlFilePath;
-        ui->txtYAML->setToolTip(tooltipPath);
-        ui->tabWidgetInput->setToolTip(tooltipPath);
+    if(!QFileInfo::exists(yamlFilePath)) {
+        return;
     }
-    else {
-        ui->txtYAML->clear();
-    }
-    ui->txtYAML->document()->setModified(false);
-    updateUI_tabInputYamlTitle();      // signals blocked - title need manual update
+
+    QString yamlContent = QtNoid::Common::File::readAsString(yamlFilePath);
+    ui->txtYAML->setPlainText(yamlContent);
     return;
 }
 
-void MainWindow::updateUI_loadExpectedFiles(const QString& yamlFilePath)
+void MainWindow::updateUI_loadExpectedFiles(const QString& testPath)
 {
-    // qDebug() << __func__ << yamlFilePath;
+    // qDebug() << __func__ << testPath;
 
-    if(yamlFilePath.isEmpty())
+    if(testPath.isEmpty())
         return;
 
     ui->txtJsonExpected->clear();
-    ui->txtJsonExpected->setToolTip({});
     ui->txtTokensExpected->clear();
-    ui->txtTokensExpected->setToolTip({});
     ui->txtErrorExpected->clear();
-    ui->txtErrorExpected->setToolTip({});
-    ui->txtDescription->clear();
-    ui->txtDescription->setToolTip("Example description...");
-
-    QDir baseDir(collectionAbsoluteFolderPath());
-    QString tooltipPath;
-
-    // Look for corresponding files
-    QFileInfo FI(yamlFilePath);
-    QString jsonFilePath = FI.absolutePath() + QDir::separator() +
-                           FI.baseName() + ".json";
-    QString errorFilePath = FI.absolutePath() + QDir::separator() +
-                            "error";
-    QString descriptionFilePath = FI.absolutePath() + QDir::separator() +
-                                  "===";
-    QString tokensFilePath = FI.absolutePath() + QDir::separator() +
-                             "test.event";
-
-    // Look for "===" description file
-    tooltipPath = baseDir.relativeFilePath(descriptionFilePath);
-    ui->txtDescription->setToolTip(tooltipPath);
-    ui->txtDescription->setText(
-        QtNoid::Common::File::readAsString(descriptionFilePath));
-    updateUI_descriptionLabel();
 
     // Load Expected JSON file
-    tooltipPath = baseDir.relativeFilePath(jsonFilePath);
+    const QString &jsonFilePath = QDir(testPath).absoluteFilePath("in.json");
+    ui->txtJsonExpected->setToolTip(jsonFilePath);
     ui->txtJsonExpected->setPlainText(
         QtNoid::Common::File::readAsString(jsonFilePath));
-    updateUI_tabExpectedJsonTitle();
     ui->tabWidgetExpected->setCurrentWidget(ui->tabJsonExpected);
 
-    // Look for "error" file in the same folder
-    tooltipPath = baseDir.relativeFilePath(errorFilePath);
-    QFile errorFile(errorFilePath);
-    ui->txtErrorExpected->setToolTip(tooltipPath);
-    if (errorFile.exists() &&  errorFile.open(QIODevice::ReadOnly | QIODevice::Text)) {        
-        QString errorContent = errorFile.readAll();
-        errorFile.close();
+    // Look for "error" file in the same folder and switch to page if present
+    const QString &errorFilePath = QDir(testPath).absoluteFilePath("error");
+    ui->txtErrorExpected->setToolTip(errorFilePath);
+    if(QFileInfo::exists(errorFilePath)) {
+        QString errorContent = QtNoid::Common::File::readAsString(errorFilePath);
         if(errorContent.isEmpty()){
             errorContent = "Error file is present but it is empty";
         }
         ui->txtErrorExpected->setPlainText(errorContent);
-
         ui->tabWidgetExpected->setCurrentWidget(ui->tabErrorExpected);
     }
-    updateUI_tabExpectedErrorTitle();
 
     // Look for "test.event" tokens file
-    tooltipPath = baseDir.relativeFilePath(tokensFilePath);
+    const QString &tokensFilePath = QDir(testPath).absoluteFilePath("test.event");
+    ui->txtTokensExpected->setToolTip(tokensFilePath);
     ui->txtTokensExpected->setPlainText(
         QtNoid::Common::File::readAsString(tokensFilePath));
-    updateUI_tabExpectedTokensTitle();
+
 
     return;
+}
+
+void MainWindow::updateUI_loadDescription(const QString &testPath)
+{
+    // qDebug() << __func__ << testPath;
+
+    const QString descFile = "===";
+    QString descriptionFilePath = QDir(testPath).absoluteFilePath(descFile);
+    ui->txtDescription->setToolTip(descriptionFilePath);
+    ui->txtDescription->clear();
+
+    if(!QFileInfo::exists(descriptionFilePath)) {
+        return;
+    }
+    ui->txtDescription->setText(
+        QtNoid::Common::File::readAsString(descriptionFilePath)
+    );
 }
 
 
@@ -1006,9 +1025,15 @@ void MainWindow::onPreviousTest()
     auto current = m_yamlTestCollectionListCurrent;
     setYamlTestCollectionListCurrent(--current);
 
-    const QString yamlFilePath = yamlFullPathFromCollectionList();
-    updateUI_loadYamlFile(yamlFilePath);
-    updateUI_loadExpectedFiles(yamlFilePath);
+    const QString &testPath = currentTestAbsolutePath();
+    updateUI_loadDescription(testPath);
+    updateUI_descriptionLabel();
+    updateUI_loadYamlFile(testPath);
+    updateUI_tabInputYamlTitle();
+    updateUI_loadExpectedFiles(testPath);
+    updateUI_tabExpectedJsonTitle();
+    updateUI_tabExpectedErrorTitle();
+    updateUI_tabExpectedTokensTitle();
     updateUI_progressBar();
     updateUI_txtCurrentFile();
     updateUI_cmdPrevNext();
@@ -1026,9 +1051,15 @@ void MainWindow::onNextTest()
     auto current = m_yamlTestCollectionListCurrent;
     setYamlTestCollectionListCurrent(++current);
 
-    const QString yamlFilePath = yamlFullPathFromCollectionList();
-    updateUI_loadYamlFile(yamlFilePath);
-    updateUI_loadExpectedFiles(yamlFilePath);
+    const QString &testPath = currentTestAbsolutePath();
+    updateUI_loadDescription(testPath);
+    updateUI_descriptionLabel();
+    updateUI_loadYamlFile(testPath);
+    updateUI_tabInputYamlTitle();
+    updateUI_loadExpectedFiles(testPath);
+    updateUI_tabExpectedJsonTitle();
+    updateUI_tabExpectedErrorTitle();
+    updateUI_tabExpectedTokensTitle();
     updateUI_progressBar();
     updateUI_txtCurrentFile();
     updateUI_cmdPrevNext();
@@ -1047,11 +1078,8 @@ void MainWindow::initAppConfigFile()
     newFile.copy(appConfigFile);
     QFile::setPermissions(appConfigFile, QFile::ReadOwner | QFile::WriteOwner);
     auto res = appConfig->load();
-    qDebug() << Q_FUNC_INFO << "appConfigFile: " << appConfigFile << "res: " << res;
+    // qDebug() << Q_FUNC_INFO << "appConfigFile: " << appConfigFile << "res: " << res;
 }
-
-
-
 
 
 void MainWindow::createNewTestDataset()
@@ -1067,91 +1095,41 @@ void MainWindow::createNewTestDataset()
         return;
     }
 
+    // qDebug() << __func__ << dialog.rootFolder();
+    // qDebug() << __func__ << dialog.datasetFolder();
+    // qDebug() << __func__ << dialog.description();
+    // qDebug() << __func__ << dialog.yamlInput();
 
-    QFileInfo FI(yamlFullPathFromCollectionList());
-    const QDir collectionDir(collectionAbsoluteFolderPath());
+    QString collectionPath = QDir(dialog.rootFolder()).filePath(dialog.datasetFolder());
+    const QDir collectionDir(collectionPath);
 
     // Save description as specified in the dialog
-    const QString description = dialog.description();
+    const QString &description = dialog.description();
     QSaveFile descriptionFile(collectionDir.absoluteFilePath("==="));
     if (!descriptionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        qDebug() << __func__ << "Error Opening" << descriptionFile.fileName() << descriptionFile.errorString();;
+        qDebug() << __func__ << "Error Opening" << descriptionFile.fileName() << descriptionFile.errorString();
     }
-    QTextStream out(&descriptionFile);
-    out << description;
-    out.flush();
+    QTextStream descriptionOut(&descriptionFile);
+    descriptionOut << description;
+    descriptionOut.flush();
     if(!descriptionFile.commit()){
         qDebug() << __func__ << "Error saving" << descriptionFile.fileName() << descriptionFile.errorString();
     }
-    ui->txtDescription->setModified(false);
-    updateUI_descriptionLabel();
 
+    // Save YAML text as specified in the dialog
+    QSaveFile yamlFile(collectionDir.absoluteFilePath("in.yaml"));
+    if (!yamlFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qDebug() << __func__ << "Error Opening" << yamlFile.fileName() << yamlFile.errorString();;
+    }
+    QTextStream yamlOut(&yamlFile);
+    yamlOut << dialog.yamlInput();
+    yamlOut.flush();
+    if(!yamlFile.commit()){
+        qDebug() << __func__ << "Error saving" << yamlFile.fileName() << yamlFile.errorString();
+    }
 
     // Update the main folder if it is new
     saveTestDataset_updateCurrentSelectedFile(dialog.rootFolder(), dialog.datasetFolder());
-
-
-
-
-    // const QString root = QtNoid::App::Core::appExeOrAppBundleDirPath();
-    // auto rootFolder = collectionFolderPath();
-
-    // QDir dir(root);
-    // rootFolder = dir.relativeFilePath(rootFolder);
-
-    // // Add the folder to the comboBox if it's not already there
-    // // If this is new, this will trigger the update
-    // int index = ui->txtCollectionFolder->findText(rootFolder);
-    // if (index == -1) {
-    //     ui->txtCollectionFolder->addItem(rootFolder);
-    //     ui->txtCollectionFolder->setCurrentIndex(ui->txtCollectionFolder->count() - 1);
-    // } else {
-    //     ui->txtCollectionFolder->setCurrentIndex(index);
-    // }
-
-    // // Create the new in.yaml file
-    // auto datasetFolder = dialog.rootFolder() + QDir::separator() + dialog.datasetFolder();
-    // QDir().mkpath(datasetFolder);
-    // // qDebug() << __func__ << datasetFolder <<  "accepted";
-
-    // QFile yamlFile(datasetFolder + "/in.yaml");
-    // if (yamlFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    //     // qDebug() << __func__ << "yamlFile file opened";
-    //     QTextStream out(&yamlFile);
-    //     out << dialog.yamlInput();
-    //     yamlFile.close();
-    // }
-
-    // // Create an empty JSON file
-    // QFile jsonFile(datasetFolder + "/in.json");
-    // if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    //     // qDebug() << __func__ << "jsonFile file opened";
-    //     QTextStream out(&jsonFile);
-    //     out << "";
-    //     jsonFile.close();
-    // }
-
-    // // Create description file
-    // QFile descriptionFile(datasetFolder + "/===");
-    // if (descriptionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    //     // qDebug() << __func__ << "descriptionFile file opened";
-    //     QTextStream out(&descriptionFile);
-    //     out << dialog.description();
-    //     descriptionFile.close();
-    // }
-
-    // // update the yaml file list
-    // ui->txtCurrentFile->blockSignals(true);
-    // updateUI_scanTestCollectionFolder(rootFolder);
-    // ui->txtCurrentFile->blockSignals(false);
-
-    // // select the new file
-    // // This automatically triggers the load of the file.
-    // dir.setPath(dialog.rootFolder());
-    // auto yamlFilePath = dir.relativeFilePath(yamlFile.fileName());
-    // ui->txtCurrentFile->setCurrentText(yamlFilePath);
-    // // qDebug() << __func__ << yamlFilePath;
-
 }
 
 
@@ -1244,7 +1222,7 @@ QString MainWindow::singleFilePath() const
     return ui->txtSingleFilePath->text();
 }
 
-QString MainWindow::collectionAbsoluteFolderPath()
+QString MainWindow::currentTestAbsolutePath()
 {
     const QString yamlFilePath = m_yamlTestCollectionList.value(m_yamlTestCollectionListCurrent, {});
     if(yamlFilePath.isEmpty()) {
@@ -1292,8 +1270,11 @@ QString MainWindow::yamlStatusBarMsgFromCollectionList()
 void MainWindow::setCurrentSourceWidget(QWidget* widget)
 {
     if(ui->tabWidgetSource->currentWidget() == ui->tabSingleFile){
+        // Single File Tab
         const QString fileName = singleFilePath();
-        updateUI_loadYamlFile(fileName);
+        const QString &testPath = QFileInfo(fileName).path();
+        updateUI_loadYamlFile(testPath);
+        updateUI_tabInputYamlTitle();
         updateUI_convertYamlToJson();
         updateUI_recentFiles(fileName);
         updateUI_statusBar(fileName);

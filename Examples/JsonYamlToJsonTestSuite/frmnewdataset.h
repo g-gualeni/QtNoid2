@@ -27,16 +27,10 @@ public:
     QString yamlInput() const;
     void setYamlInput(const QString& yaml);
 
-
-protected:
-    void loadDatasetFolder(const QString &relPath);
-
-private slots:
-    void onTxtDatasetTextChanged(const QString& text);
-
 private:
     void loadDescription(const QString& folder);
     void loadYamlInput(const QString& folder);
+    void loadDatasetFolder(const QString &absoluteFolderPath);
 
 private:
     Ui::frmNewDataset* ui;

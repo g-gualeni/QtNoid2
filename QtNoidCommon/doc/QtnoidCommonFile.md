@@ -12,7 +12,7 @@ This class contains a set of helper methods to work with files
   given two full file path returns true if the files are byte per byte equals.
   
 - `bool compareIfEqual(const QFileInfo &fileInfo1, const QFileInfo &fileInfo2)`
-  Compares 2 files and return true if they are equal byte per byte.
+  This is theQFileInfo version that compares 2 files and return true if they are equal byte per byte.
 
 - `bool isTextFile(const QString &filePath)`: read the file and return true
   if it guess this is a text file. 

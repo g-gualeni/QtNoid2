@@ -190,7 +190,7 @@ bool frmSaveDataset::chkAllSelected()
     allSelected &= ui->chkSaveInputYAML->isChecked();
     allSelected &= ui->chkSaveExpectedTokens->isChecked();
 
-    qDebug() << __func__ << "allSelected" << allSelected;
+    // qDebug() << __func__ << "allSelected" << allSelected;
     // qDebug() << __func__ << "chkSaveDescription" << ui->chkSaveDescription->isChecked();;
 
     return allSelected;

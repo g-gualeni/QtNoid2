@@ -15,6 +15,16 @@ FolderComboBox::FolderComboBox(QWidget* parent)
     : QComboBox(parent)
 {
     m_baseAbsolutePath = QtNoid::App::Core::appExeOrAppBundleDirPath();
+
+    // Emit the newFolderSelected when user activate drop box to select a different path
+    connect(this, &QComboBox::currentTextChanged, this, [&](const QString &val){
+        // qDebug() << "FolderComboBox::currentTextChanged" << val;
+        // if(val.isEmpty()) {
+        //     return;
+        // }
+        emit newFolderSelected(absolutePath());
+    });
+
     // setEditable(true);
     // qDebug() << lineEdit();
     // lineEdit()->installEventFilter(this);
@@ -81,7 +91,7 @@ QString FolderComboBox::absolutePath() const
 
 void FolderComboBox::setPath(const QString& relPath)
 {
-    qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) << relPath;
+    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) << relPath;
 
     // Add the folder to the comboBox if it's not already there
     int index = findText(relPath);
@@ -136,50 +146,38 @@ bool FolderComboBox::createNewFolder()
         return false;
     }
 
-    int index = findText(relativeFolderPath);
-    if (index == -1) {
-        addItem(relativeFolderPath);
-        setCurrentIndex(count() - 1);
-    } else {
-        setCurrentIndex(index);
-    }
-
-    emit newFolderSelected(relativeFolderPath);
+    setPath(relativeFolderPath);
     return true;
 }
 
 void FolderComboBox::selectFolder()
 {
-    qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this);
+    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this);
 
     if(m_confirmDiscardChanges && !m_confirmDiscardChanges()){
         return;
     }
 
-    const QString &currentPath = absolutePath();
-    QString path = QFileDialog::getExistingDirectory(
+
+    QString newPath = QFileDialog::getExistingDirectory(
         this,
         tr("Select Destination Folder"),
-        currentPath
+        absolutePath()
         );
 
-    if (path.isEmpty()) {
+    if (newPath.isEmpty()) {
         return;
     }
 
     // Check if relative or absolute
-    QString relPath = tryToGetSubFolderOf(m_baseAbsolutePath, path);
+    QString relPath = tryToGetSubFolderOf(m_baseAbsolutePath, newPath);
 
-    // Check if it is the same path
-    if (QFileInfo(relPath) == QFileInfo(currentPath)) {
-        return;
-    }
 
     if (m_validator) {
         QString custom;
         if (!m_validator(relPath, &custom)) {
             QString error = custom.isEmpty() ? tr("Folder not accepted") : custom;
-            qDebug() << __func__ << error << relPath;
+            // qDebug() << __func__ << error << relPath;
 
             QMessageBox::warning(this, tr("Folder not valid"),
                                  tr("The folder:\n%1\n\nIs not acceptable.\n\n%2")
@@ -193,8 +191,12 @@ void FolderComboBox::selectFolder()
         relPath = m_refiner(relPath);
     }
 
+    // Check if it is the same path
+    if (QFileInfo(relPath) == QFileInfo(path())) {
+        return;
+    }
+
     setPath(relPath);
-    emit newFolderSelected(relPath);
 }
 
 QString FolderComboBox::basePath() const
@@ -204,7 +206,7 @@ QString FolderComboBox::basePath() const
 
 void FolderComboBox::setBasePath(const QString &newBasePath)
 {
-    qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this);
+    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) << newBasePath;
 
     QString cleanNewAbsoluteBasePath;
     if(QDir::isRelativePath(newBasePath)){

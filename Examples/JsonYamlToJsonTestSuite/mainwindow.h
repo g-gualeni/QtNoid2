@@ -46,7 +46,7 @@ protected:
     QString collectionFolderPath() const;
     void setSingleFilePath(const QString& path);
     QString singleFilePath() const;
-    QString collectionAbsoluteFolderPath();
+    QString currentTestAbsolutePath();
     QString yamlFullPathFromCollectionList();
     QString yamlStatusBarMsgFromCollectionList();
     void setCurrentSourceWidget(QWidget* widget);
@@ -65,8 +65,9 @@ private:
     void saveSingleFile();
     void saveAsSingleFile();
 
-    void updateUI_loadYamlFile(const QString& yamlFilePath);
-    void updateUI_loadExpectedFiles(const QString& yamlFilePath);
+    void updateUI_loadYamlFile(const QString& testPath);
+    void updateUI_loadExpectedFiles(const QString& testPath);
+    void updateUI_loadDescription(const QString& testPath);
     void updateUI_convertYamlToJson();
     void updateUI_recentFiles(QString fileName);
     void updateUI_scanTestCollectionFolder(const QString& folder);
