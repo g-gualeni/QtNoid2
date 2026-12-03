@@ -352,8 +352,8 @@ Passa a QtNoidJson - Yaml2Json
 			- [x] Recupero yaml e lo salvo
 			- [x] Imposto il path nel main
 	- [ ] Rivedere gestione risorse in modo automatico
-		- [ ] Cambiare il path
-		- [ ] Caricare i file in modo automatico
+		- [x] Cambiare il path usando TestData
+		- [x] Caricare i file in modo automatico nelle risorse
 		- [ ] Generare il menu
 	- [ ] Form per fare la copia in modo interattivo
 		- [ ] 

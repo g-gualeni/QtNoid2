@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QtNoidUiCommon/recentfiles.h>
+#include "testdatacollections.h"
 
 QT_BEGIN_NAMESPACE
 
@@ -32,10 +33,13 @@ private slots:
     void on_actionManageProjectResources_triggered();
     void on_actionOpen_JsonYamlToJsonTestSuite_md_triggered();
 
+    void onActionTestFileListTriggered();
+
 private:
     Ui::MainWindow* ui;
     QShortcut* m_screenshotShortcut;
     QtNoid::UiCommon::RecentFiles m_recentFiles;
+    TestDataCollections m_testDataCollections;
 
     QStringList m_yamlTestCollectionList;
     qsizetype m_yamlTestCollectionListCurrent = 0;

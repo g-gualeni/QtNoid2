@@ -3,6 +3,7 @@
 #include "frmsavedataset.h"
 #include "frmnewdataset.h"
 #include "frmmanageprojectresources.h"
+#include "testdatacollections.h"
 #include "QtNoidJson/QtNoidJson"
 #include "QtNoidCommon/QtNoidCommon"
 #include "QtNoidApp/QtNoidApp"
@@ -29,6 +30,7 @@ MainWindow::MainWindow(QWidget* parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    connect(ui->actionTestFileList, &QAction::triggered, this, &MainWindow::onActionTestFileListTriggered);
 
     m_screenshotShortcut = QtNoid::App::Development::initFullDialogGrabShortcut(this);
     setWindowTitle("QtNoid::Json::YamlToJson Test Suite");
@@ -47,6 +49,16 @@ MainWindow::MainWindow(QWidget* parent)
         }
         setSingleFilePath(filePath);
         setCurrentSourceWidget(ui->tabSingleFile);
+    });
+
+    m_testDataCollections.setAction(ui->actionGenerate_TestData_Collection);
+    m_testDataCollections.setResourcePrefix(":/TestData");
+    connect(&m_testDataCollections, &TestDataCollections::collectionSelected, this, [&](const QString& prefix){
+        if(generateTestDataFromResource(prefix)) {
+            QMessageBox::information(this, tr("Test Data"), tr("Test data generated successfully!"));
+        } else {
+            QMessageBox::information(this, tr("Test Data"), tr("Error generating test data"));
+        }
     });
 
 
@@ -1085,6 +1097,7 @@ void MainWindow::initAppConfigFile()
     newFile.copy(appConfigFile);
     QFile::setPermissions(appConfigFile, QFile::ReadOwner | QFile::WriteOwner);
     auto res = appConfig->load();
+    Q_UNUSED(res);
     // qDebug() << Q_FUNC_INFO << "appConfigFile: " << appConfigFile << "res: " << res;
 }
 
@@ -1348,4 +1361,17 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
     return QMainWindow::eventFilter(watched, event);
 }
 
+
+
+void MainWindow::onActionTestFileListTriggered()
+{
+    qDebug() << __func__ << QDir(":TestData").entryList();
+
+
+    const QStringList &resList = QtNoid::Common::File::listPathRecursively(":TestData");
+    const QString &path = QtNoid::Common::File::saveAsTextFile(resList, "ResContent.txt");
+    qDebug() << __func__ << path;
+
+
+}
 

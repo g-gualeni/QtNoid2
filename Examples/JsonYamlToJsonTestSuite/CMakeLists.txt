@@ -51,8 +51,22 @@ qt_add_executable(${PROJECT_NAME}
     frmmanageprojectresources.ui
     dlgfilediff.cpp
     dlgfilediff.h
+    testdatacollections.cpp
+    testdatacollections.h
     resources/JsonYamlToJsonTestSuite.qrc
 )
+
+# Get all files under /resources/TestData,
+file(GLOB_RECURSE TESTDATA_FILES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/TestData/*"
+)
+
+qt6_add_resources(${PROJECT_NAME} "TestData"
+    PREFIX "/TestData"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/resources/TestData"
+    FILES ${TESTDATA_FILES}
+)
+
 
 target_compile_definitions(${PROJECT_NAME}
     PRIVATE
