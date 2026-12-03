@@ -192,7 +192,8 @@ void FolderComboBox::selectFolder()
     }
 
     // Check if it is the same path
-    if (QFileInfo(relPath) == QFileInfo(path())) {
+    // if (QFileInfo(relPath) == QFileInfo(path())) { - not usable for relative path
+    if (relPath == path()) {
         return;
     }
 

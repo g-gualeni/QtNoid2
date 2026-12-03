@@ -132,12 +132,13 @@ void frmNewDataset::loadYamlInput(const QString& folder)
 
 void frmNewDataset::loadDatasetFolder(const QString& absoluteFolderPath)
 {
-    // qDebug() << "newFolderSelected" << absoluteFolderPath;
+    // qDebug() << __func__ << "newFolderSelected" << absoluteFolderPath;
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
+    ui->txtDescription->clear();
+    ui->txtYamlInput->clear();
+
     if(ui->txtDatasetFolder->currentText().isEmpty()){
         // Empty path
-        ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
-        ui->txtDescription->clear();
-        ui->txtYamlInput->clear();
         return;
     }
     // We have a valid folder

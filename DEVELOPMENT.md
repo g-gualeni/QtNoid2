@@ -4,6 +4,7 @@
 >
 > See also **[QtNoidJson - DEV](#qtnoidjson-dev)**
 > 
+> See also [**Gestione Risorse**](GestioneRisorse.md)
 
 
 
@@ -350,10 +351,13 @@ Passa a QtNoidJson - Yaml2Json
 			- [x] Recupero la descrizione e la salvo
 			- [x] Recupero yaml e lo salvo
 			- [x] Imposto il path nel main
-
-
+	- [ ] Rivedere gestione risorse in modo automatico
+		- [ ] Cambiare il path
+		- [ ] Caricare i file in modo automatico
+		- [ ] Generare il menu
+	- [ ] Form per fare la copia in modo interattivo
+		- [ ] 
 	- [ ] Capire come far funzionare il doppio click per aprire la ricerca della cartella
-	- [ ] NewDataset: NON FUNZIONA la selezione della cartella di test, la seconda volta
 
 
 

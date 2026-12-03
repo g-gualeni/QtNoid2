@@ -109,7 +109,10 @@ void MainWindow::restoreFromAppConfig()
 
     // Load last collection configuration
     auto comboJ = appConfig->restoreAsJson("collectionFolderList", {}, pageName);
+
+    ui->txtCollectionFolder->blockSignals(true); // To avoid multiple calls
     QtNoid::UiCommon::Core::restoreComboBoxTextItems(ui->txtCollectionFolder, comboJ);
+    ui->txtCollectionFolder->blockSignals(false);
     updateUI_scanTestCollectionFolder(collectionFolderPath());
     setYamlTestCollectionListCurrent(appConfig->restoreAsQSizeType("yamlTestCollectionListCurrent", 0, pageName));
 
@@ -176,6 +179,7 @@ void MainWindow::customizeUI()
 
     ui->tabWidgetSource->installEventFilter(this);
     ui->tabWidgetSource->tabBar()->installEventFilter(this);
+
 
     ui->txtDescription->clear();
     connect(ui->txtDescription, &QLineEdit::textEdited, this, [&](){
@@ -986,11 +990,14 @@ void MainWindow::updateUI_loadDescription(const QString &testPath)
     ui->txtDescription->clear();
 
     if(!QFileInfo::exists(descriptionFilePath)) {
+        // We reset the flag because clear can cause the flag to be active
+        ui->txtDescription->setModified(false);
         return;
     }
     ui->txtDescription->setText(
-        QtNoid::Common::File::readAsString(descriptionFilePath)
+         QtNoid::Common::File::readAsString(descriptionFilePath)
     );
+    ui->txtDescription->setModified(false);
 }
 
 
@@ -1222,7 +1229,7 @@ QString MainWindow::singleFilePath() const
     return ui->txtSingleFilePath->text();
 }
 
-QString MainWindow::currentTestAbsolutePath()
+QString MainWindow::currentTestAbsolutePath() const
 {
     const QString yamlFilePath = m_yamlTestCollectionList.value(m_yamlTestCollectionListCurrent, {});
     if(yamlFilePath.isEmpty()) {
@@ -1236,7 +1243,7 @@ QString MainWindow::currentTestAbsolutePath()
     return collectionFullPath;
 }
 
-QString MainWindow::yamlFullPathFromCollectionList()
+QString MainWindow::yamlFullPathFromCollectionList() const
 {
     const QString yamlFilePath = m_yamlTestCollectionList.value(m_yamlTestCollectionListCurrent, {});
     if(yamlFilePath.isEmpty()) {
@@ -1249,7 +1256,7 @@ QString MainWindow::yamlFullPathFromCollectionList()
     return absoluteYamlFilePath;
 }
 
-QString MainWindow::yamlStatusBarMsgFromCollectionList()
+QString MainWindow::yamlStatusBarMsgFromCollectionList() const
 {
     const QString yamlFilePath = m_yamlTestCollectionList.value(m_yamlTestCollectionListCurrent, {});
     if(yamlFilePath.isEmpty()) {

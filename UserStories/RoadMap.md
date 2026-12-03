@@ -15,11 +15,14 @@
 -> No planned updates
 
 ## QtNoid::Common library
-In the QtNoid::Common::File class:
-This is just a library, without UI
-- [ ] Massive File Copy / Rename / Move could became Copy Move Marshal
-- [ ] Massive File Rename: replace token in huge file list in multiple folders
-
+As a sibling of the `QtNoid::Common::File` class:
+- [ ] **QtNoid::Common::FileBatchOperation** (no UI): batch file operation engine
+	- Input: file list, operation (copy / move / delete), destination folder
+	- Options: flattening, thousandGrouping, ...
+	- Runs in a worker thread and reports progress via signals
+	  (files processed, bytes processed, current file name)
+	- Can be cancelled at any time
+	- Used by QtNoid::UiCommon::FileMarshalDialog
 
 ## QtNoidApp library
 -> No planned updates
@@ -27,10 +30,24 @@ This is just a library, without UI
 ## QtNoid::Json library
 -> No planned updates
 
-## QtNoidUiCommon:
+## QtNoid::UiCommon:
 this is a collection of simple functionality that all desktop application need, so the name common.
 
 - [ ] **QtNoidUiCommon::Core**
+	- No planned changes
+
+- [ ] **QtNoid::UiCommon::`FileOperationDialog`:**
+	- Progress dialog for QtNoid::Common::`FileBatchOperation` operations
+	- Given a file set, an operation (copy / move / delete),
+	  a destination folder and options (flattening / thousandGrouping)
+	- Options can be read only or can be changed by user 
+	- We can also add a Start / Pause / Stop command
+	- Displays:
+		- Progress bar and file counter (n / total)
+		- Name of the last processed file
+		- Throughput: bytes/s and files/s
+	- Cancel button while running
+	- OK button when the operation is completed
 
 - [ ] **QtNoidUiCommon::ComboFile:** 
 	- Combo box wrapper to manage a file name
