@@ -121,7 +121,7 @@ void TestQtNoidAppDevelopment::testInitFullDialogGrabShortcut()
 
 void TestQtNoidAppDevelopment::testInitFullDialogGrabShortcut_withFileName()
 {
-    QString sstFile = Core::appExeOrAppBundleDirPath() + "/" + __func__ + ".png";
+    QString sstFile = Core::appExeOrAppBundlePathAsDir().absoluteFilePath(QString(__func__) + ".png");
     qDebug() << __func__ << sstFile;
 
     QMainWindow frm;

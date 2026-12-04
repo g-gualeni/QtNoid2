@@ -19,6 +19,7 @@ private slots:
     void cleanupTestCase();
     void init();
     void cleanup();
+    void testAppExeOrAppBundlePathAsDir();
     void testAppExeOrAppBundleFilePath();
     void testAppExeOrAppBundleDirPath();
     void testFilePathAsAppSibling_data();
@@ -57,6 +58,13 @@ void TestQtNoidAppCore::init()
 
 void TestQtNoidAppCore::cleanup()
 {}
+
+void TestQtNoidAppCore::testAppExeOrAppBundlePathAsDir()
+{
+    auto actual = Core::appExeOrAppBundlePathAsDir();
+    auto expected = QDir(qApp->applicationDirPath());
+    QCOMPARE(actual, expected);
+}
 
 void TestQtNoidAppCore::testAppExeOrAppBundleFilePath()
 {

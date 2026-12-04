@@ -125,11 +125,11 @@ Passa a QtNoidJson - Yaml2Json
 	     - [x] Rename QtNoid::App::Settings to QtNoid::App::Core
 	     - [x] appExeOrAppBundleDirPath();
 	     - [x] appExeOrAppBundleFilePath();
-	     - [ ] Core::appExeOrAppBundlePathAsDir() - Servirebbe la versione che restituisce QDir in modo da semplificare il calcolo dei percorsi.
-		     - [ ] Codice
-		     - [ ] Rework di tutti gli altri usi
-		     - [ ] Test
-		     - [ ] Documentazione
+	     - [x] Core::appExeOrAppBundlePathAsDir() - Servirebbe la versione che restituisce QDir in modo da semplificare il calcolo dei percorsi.
+		     - [x] Codice
+		     - [x] Rework di tutti gli altri usi
+		     - [x] Test
+		     - [x] Documentazione
 	     - [x] filePathAsAppSibling() not correct under macOs
 	     - [x] doc appExeOrAppBundleDirPath
 	     - [x] doc update for appExeOrAppBundleFilePath
@@ -143,7 +143,9 @@ Passa a QtNoidJson - Yaml2Json
 		 - [x] test di `groupNameFromObjectOrClass()`: reference instead of pointer version
 		 - [ ] `QString tryToGetSubFolderOfAppFolder(const QString &subPath);` calcolo percorso relativo se possibile oppure restituisce  il percorso originale
 		 - [ ] `QString tryToGetSubFolderOf(const QString &mainPath, const QString &subPath);` prova a calcolare percorso relativo se possibile oppure restituisce  il percorso originale
-		 - [ ] Aggiorna FolderComboBox in JsonYamlToJsonTestSuite
+		 - [ ] `QString tryToGetSubFolderOfAppFolder(const QDir mainDir, const QString &subPath);` calcolo percorso relativo se possibile oppure restituisce  il percorso originale
+		 - [ ] Rework di FolderComboBox in JsonYamlToJsonTestSuite per usare il nuovo metodo
+		 - [ ] Elimina le vecchie API `tryToGetSubFolderOfAppFolder`
 	- [x] Classe  **`QtNoid::App::Paramter`** 
 		- [x] all json names should be camelCase lowercase
 		- [x] check all properties are in the JsonSchema

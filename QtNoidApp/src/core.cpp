@@ -13,15 +13,39 @@
 namespace QtNoid {
 namespace App {
 
+
 /**
- * @brief Core::appExeOrAppBundlePath is used to manage files into the
- * application exectuion folder or the Application Bundle folder.
- * This is helpful to save cunfiguration files or resources for the application.
- * @return the Application Executable or the Application Boundle folder
+ * @brief Core::appExeOrAppBundlePathAsDir is used to manage files into the
+ * application execution folder or the Application Bundle folder.
+ * This is helpful to save configuration files or resources for the application.
+ * @return a QDir rooted at the Application Executable or Application Bundle folder
+ */
+QDir Core::appExeOrAppBundlePathAsDir()
+{
+    const QString &appFilePath = qApp->applicationDirPath();
+    if(appFilePath.contains(".app/Contents/MacOS")){
+        // This is a bundle for macOS
+        QFileInfo FI(appFilePath);
+        QDir dir;
+        FI.setFile(dir.cleanPath(FI.filePath() + "/../../../"));
+        return QDir(FI.filePath());
+    }
+    else {
+        return QDir(appFilePath);
+    }
+}
+
+
+/**
+ * @brief Core::appExeOrAppBundleDirPath is the QString counterpart of
+ * appExeOrAppBundlePathAsDir(), used to manage files into the application
+ * execution folder or the Application Bundle folder.
+ * This is helpful to save configuration files or resources for the application.
+ * @return the Application Executable or the Application Bundle folder
  */
 QString Core::appExeOrAppBundleDirPath()
 {
-    auto appFilePath = qApp->applicationDirPath();
+    const QString &appFilePath = qApp->applicationDirPath();
     if(appFilePath.contains(".app/Contents/MacOS")){
         // This is a bundle for macOS
         QFileInfo FI(appFilePath);
@@ -35,9 +59,15 @@ QString Core::appExeOrAppBundleDirPath()
 }
 
 
+/**
+ * @brief Core::appExeOrAppBundleFilePath is used to manage the application's
+ * own executable file, resolving to the Application Bundle folder on macOS
+ * instead of the raw executable path.
+ * @return the Application Executable file, or the Application Bundle folder
+ */
 QString Core::appExeOrAppBundleFilePath()
 {
-    auto appFilePath = qApp->applicationFilePath();
+    const QString &appFilePath = qApp->applicationFilePath();
     if(appFilePath.contains(".app/Contents/MacOS")){
         // This is a bundle for macOS
         QFileInfo FI(appFilePath);
@@ -64,7 +94,7 @@ QString Core::filePathAsAppSibling(const QString& fileName)
     }
     // qDebug() << __func__ << cleanFName;
 
-    auto res = appExeOrAppBundleDirPath() + "/" +cleanFName;
+    auto res = appExeOrAppBundlePathAsDir().absoluteFilePath(cleanFName);
     return res;
 }
 

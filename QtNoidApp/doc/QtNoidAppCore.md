@@ -2,6 +2,8 @@
 This class contains a set of helper methods to gather information from the application like the path, the windows name or the windows screenshot.
 ## Static Methods
 
+- `QDir appExeOrAppBundlePathAsDir()`: same as `appExeOrAppBundleDirPath()`, but returns the folder as a `QDir` instead of a `QString`, so callers that need to build or check paths (`filePath()`, `exists()`, ...) don't have to wrap the string themselves.
+
 - `QString appExeOrAppBundleDirPath()`: returns the **folder** of the application executable file or of the Application Bundle on macOS. This is used to manage configuration files or resource files.
 
 - `QString appExeOrAppBundleFilePath()`: returns the **path** of the application executable file or of the Application Bundle on macOS, including the exe file name or the .app folder

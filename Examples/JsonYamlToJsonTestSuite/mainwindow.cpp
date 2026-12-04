@@ -276,13 +276,14 @@ void MainWindow::customizeUI()
     connect(ui->actionLoadYAML, &QAction::triggered, this, &MainWindow::onActionLoadYAMLTriggered);
 
     connect(ui->actionOpenTestDataFolder, &QAction::triggered, this, [&](){
-        QDir appDirPath(QtNoid::App::Core::appExeOrAppBundleDirPath());
-        if(QDir().exists(appDirPath.absoluteFilePath("TestData"))){
-            QDesktopServices::openUrl(QUrl::fromLocalFile(appDirPath.absoluteFilePath("TestData")));
+        const QString &testDataPath = QtNoid::App::Core::appExeOrAppBundlePathAsDir().absoluteFilePath("TestData");
+
+        if(QDir().exists(testDataPath)){
+            QDesktopServices::openUrl(QUrl::fromLocalFile(testDataPath));
             return;
         }
         // If fails, let's open the application folder
-        QDesktopServices::openUrl(QUrl::fromLocalFile(appDirPath.absolutePath()));
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QtNoid::App::Core::appExeOrAppBundleDirPath()));
     });
 
     connect(ui->actionSave_Dataset, &QAction::triggered, this, [&](){
@@ -518,7 +519,7 @@ bool MainWindow::generateTestDataFromResource(const QString& dataPrefix)
     // Destination path is in CWD + dataPrefix
     QString baseOutputPath = dataPrefix;
     baseOutputPath.remove(":");
-    baseOutputPath = QtNoid::App::Core::appExeOrAppBundleDirPath() + baseOutputPath;
+    baseOutputPath = QtNoid::App::Core::appExeOrAppBundlePathAsDir().absoluteFilePath(baseOutputPath);
 
     QtNoid::Common::File QtNoidFile;
     const QStringList testDataFiles = QtNoidFile.listSubPathRecursively(dataPrefix);
@@ -542,15 +543,16 @@ bool MainWindow::generateTestDataFromResource(const QString& dataPrefix)
 
 void MainWindow::onActionManageProjectResourcesTriggered()
 {
-    qDebug() << __func__;
+    // qDebug() << __func__;
     frmManageProjectResources dialog(this);
-    dialog.setSourceFolder(QtNoid::App::Core::appExeOrAppBundleDirPath() + "/TestData");
-    dialog.setDestinationFolder(SOURCE_FILES_PATH "/resources/TestData");
+    dialog.setSourceFolder(QtNoid::App::Core::appExeOrAppBundlePathAsDir().absoluteFilePath("TestData"));
+    dialog.setDestinationFolder(QDir(SOURCE_FILES_PATH).absoluteFilePath("resources/TestData"));
 
     // Restore Geometry
     auto pageName = QtNoid::App::Core::groupNameFromObjectOrClass(dialog);
     dialog.restoreGeometry(appConfig->restoreAsByteArray(
         "Geometry", dialog.saveGeometry(), pageName));
+
     dialog.exec();
 
     appConfig->saveValue("Geometry", dialog.saveGeometry(), pageName);
@@ -642,11 +644,9 @@ void MainWindow::saveTestDataset()
     }
 
     // Create the collection folder if needed
-
     auto collectionFolder = dialog.collectionFolder();
     if(!QDir::isAbsolutePath(collectionFolder)) {
-        const QDir outFolderDir(QtNoid::App::Core::appExeOrAppBundleDirPath());
-        collectionFolder = outFolderDir.absoluteFilePath(collectionFolder);
+        collectionFolder = QtNoid::App::Core::appExeOrAppBundlePathAsDir().absoluteFilePath(collectionFolder);
     }
     QString outFolderPath(QDir::cleanPath(collectionFolder + QDir::separator() + dialog.datasetFolder()) + "/");
 
@@ -1139,8 +1139,7 @@ void MainWindow::setCollectionFolderPath(const QString& path)
     }
 
     // Remove root
-    const QString root = QtNoid::App::Core::appExeOrAppBundleDirPath();
-    auto folderPath = QDir(root).relativeFilePath(path);
+    const QString &folderPath = QtNoid::App::Core::appExeOrAppBundlePathAsDir().relativeFilePath(path);
 
     // Add the folder to the comboBox if it's not already there
     int index = ui->txtCollectionFolder->findText(folderPath);
@@ -1171,8 +1170,7 @@ QString MainWindow::collectionFolderPath() const
 
 void MainWindow::setSingleFilePath(const QString& path)
 {
-    const QDir base(QtNoid::App::Core::appExeOrAppBundleDirPath());
-    QString rel = base.relativeFilePath(path);
+    QString rel = QtNoid::App::Core::appExeOrAppBundlePathAsDir().relativeFilePath(path);
 
     bool inside = QDir::isRelativePath(rel) && !rel.startsWith("../") && rel != "..";
     if(inside) {

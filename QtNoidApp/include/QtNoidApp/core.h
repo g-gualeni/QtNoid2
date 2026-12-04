@@ -3,6 +3,7 @@
 #define QTNOID_CORE_H
 
 #include "global.h"
+#include <QDir>
 #include <QObject>
 #include <QString>
 
@@ -17,6 +18,7 @@ namespace App {
 class QTNOID_APP_EXPORT Core
 {
 public:
+    static QDir appExeOrAppBundlePathAsDir();
     static QString appExeOrAppBundleDirPath();
     static QString appExeOrAppBundleFilePath();
     static QString filePathAsAppSibling(const QString& fileName={});

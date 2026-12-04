@@ -14,7 +14,7 @@
 FolderComboBox::FolderComboBox(QWidget* parent)
     : QComboBox(parent)
 {
-    m_baseAbsolutePath = QtNoid::App::Core::appExeOrAppBundleDirPath();
+    m_baseAbsoluteDir = QtNoid::App::Core::appExeOrAppBundlePathAsDir();
 
     // Emit the newFolderSelected when user activate drop box to select a different path
     connect(this, &QComboBox::currentTextChanged, this, [&](const QString &val){
@@ -32,12 +32,26 @@ FolderComboBox::FolderComboBox(QWidget* parent)
 
 QString FolderComboBox::tryToGetSubFolderOfAppFolder(const QString &subPath)
 {
-    return tryToGetSubFolderOf(QtNoid::App::Core::appExeOrAppBundleDirPath(), subPath);
+    const QDir mainDir = QtNoid::App::Core::appExeOrAppBundlePathAsDir();
+    const QString rel = mainDir.relativeFilePath(subPath);
+    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
+        return rel;
+    }
+    return subPath;
 }
 
 QString FolderComboBox::tryToGetSubFolderOf(const QString &mainPath, const QString &subPath)
 {
     const QDir mainDir(mainPath);
+    const QString rel = mainDir.relativeFilePath(subPath);
+    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
+        return rel;
+    }
+    return subPath;
+}
+
+QString FolderComboBox::tryToGetSubFolderOf(const QDir &mainDir, const QString &subPath)
+{
     const QString rel = mainDir.relativeFilePath(subPath);
     if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
         return rel;
@@ -86,7 +100,7 @@ bool FolderComboBox::event(QEvent* event)
 
 QString FolderComboBox::absolutePath() const
 {
-    return QDir(m_baseAbsolutePath).absoluteFilePath(currentText());
+    return m_baseAbsoluteDir.absoluteFilePath(currentText());
 }
 
 void FolderComboBox::setPath(const QString& relPath)
@@ -131,8 +145,7 @@ bool FolderComboBox::createNewFolder()
         return false;
     }
 
-    const QDir baseDir(m_baseAbsolutePath);
-    const QString newFolderFullPath = baseDir.absoluteFilePath(relativeFolderPath);
+    const QString newFolderFullPath = m_baseAbsoluteDir.absoluteFilePath(relativeFolderPath);
 
     if(QDir(newFolderFullPath).exists()) {
         QMessageBox::warning(this, tr("New Folder"),
@@ -170,7 +183,7 @@ void FolderComboBox::selectFolder()
     }
 
     // Check if relative or absolute
-    QString relPath = tryToGetSubFolderOf(m_baseAbsolutePath, newPath);
+    QString relPath = tryToGetSubFolderOf(m_baseAbsoluteDir, newPath);
 
 
     if (m_validator) {
@@ -202,7 +215,7 @@ void FolderComboBox::selectFolder()
 
 QString FolderComboBox::basePath() const
 {
-    return m_baseAbsolutePath;
+    return m_baseAbsoluteDir.absolutePath();
 }
 
 void FolderComboBox::setBasePath(const QString &newBasePath)
@@ -211,16 +224,16 @@ void FolderComboBox::setBasePath(const QString &newBasePath)
 
     QString cleanNewAbsoluteBasePath;
     if(QDir::isRelativePath(newBasePath)){
-        cleanNewAbsoluteBasePath = QDir(m_baseAbsolutePath).absoluteFilePath(newBasePath);
+        cleanNewAbsoluteBasePath = m_baseAbsoluteDir.absoluteFilePath(newBasePath);
     }
     else {
         cleanNewAbsoluteBasePath = newBasePath;
     }
     cleanNewAbsoluteBasePath = QDir::cleanPath(cleanNewAbsoluteBasePath);
-    if(m_baseAbsolutePath == cleanNewAbsoluteBasePath){
+    if(m_baseAbsoluteDir == cleanNewAbsoluteBasePath){
         return;
     }
-    m_baseAbsolutePath = cleanNewAbsoluteBasePath;
+    m_baseAbsoluteDir = cleanNewAbsoluteBasePath;
 }
 
 

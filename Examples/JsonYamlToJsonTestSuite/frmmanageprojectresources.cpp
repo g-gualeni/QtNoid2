@@ -289,7 +289,7 @@ void frmManageProjectResources::updateFileCompare()
     // Update the footer with statistics and elapsed time
     updateTableFooter(elapsedText);
 
-    qDebug() << __func__ << "Elapsed time: " << elapsedText;
+    // qDebug() << __func__ << "Elapsed time: " << elapsedText;
 }
 
 void frmManageProjectResources::clearFileComparisons()

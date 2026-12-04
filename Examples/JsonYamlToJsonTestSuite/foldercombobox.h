@@ -2,6 +2,7 @@
 #define FOLDERCOMBOBOX_H
 
 #include <QComboBox>
+#include <QDir>
 #include <QMouseEvent>
 
 class FolderComboBox : public QComboBox
@@ -34,6 +35,8 @@ public:
 
     QString tryToGetSubFolderOfAppFolder(const QString &subPath);
     QString tryToGetSubFolderOf(const QString &mainPath, const QString &subPath);
+    QString tryToGetSubFolderOf(const QDir &mainDir, const QString &subPath);
+
 
     QString basePath() const;
     void setBasePath(const QString &newBasePath);
@@ -65,7 +68,7 @@ signals:
 
 private:
     bool m_ignoreNextMouseRelease = false;
-    QString m_baseAbsolutePath;
+    QDir m_baseAbsoluteDir;
     Validator m_validator;
     Refiner   m_refiner;
     ConfirmDiscardChanges m_confirmDiscardChanges;

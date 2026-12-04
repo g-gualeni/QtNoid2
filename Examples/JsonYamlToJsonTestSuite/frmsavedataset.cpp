@@ -68,8 +68,8 @@ void frmSaveDataset::onCmdBrowseCollectionClicked()
         return;
     }
 
-    QDir appPath = QDir(QtNoid::App::Core::appExeOrAppBundleDirPath());
-    QString relative = appPath.relativeFilePath(currentFolder);
+    QDir appDir = QDir(QtNoid::App::Core::appExeOrAppBundlePathAsDir());
+    QString relative = appDir.relativeFilePath(currentFolder);
     bool isDescendant = !QDir::isAbsolutePath(relative) && !relative.startsWith("..");
     if(isDescendant) {
         currentFolder = relative;
@@ -80,7 +80,7 @@ void frmSaveDataset::onCmdBrowseCollectionClicked()
 
 void frmSaveDataset::onCmdBrowseDestinationClicked()
 {
-    QDir collectionFolderDir(QtNoid::App::Core::appExeOrAppBundleDirPath());
+    QDir collectionFolderDir = QtNoid::App::Core::appExeOrAppBundlePathAsDir();
     collectionFolderDir.setPath(collectionFolderDir.absoluteFilePath(collectionFolder()));
 
     QString currentFolder = collectionFolderDir.absoluteFilePath(datasetFolder());
