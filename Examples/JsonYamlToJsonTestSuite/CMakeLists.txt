@@ -53,6 +53,8 @@ qt_add_executable(${PROJECT_NAME}
     dlgfilediff.h
     testdatacollections.cpp
     testdatacollections.h
+    copyprogressdialog.cpp
+    copyprogressdialog.h
     resources/JsonYamlToJsonTestSuite.qrc
 )
 

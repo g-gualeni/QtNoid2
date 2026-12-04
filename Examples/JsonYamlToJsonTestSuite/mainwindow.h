@@ -25,21 +25,18 @@ private slots:
     void onPreviousTest();
     void onNextTest();
 
-    void on_cmdConvertToYAML_clicked();
-    void on_actionLoadYAML_triggered();
-    void on_actionTestSuite_2022_01_17_triggered();
-    void on_actionTxt2JsonTestSuite_QtNoid_2_2_0_triggered();
-    void on_actionTestDataFolder_triggered();
-    void on_actionManageProjectResources_triggered();
-    void on_actionOpen_JsonYamlToJsonTestSuite_md_triggered();
+    void onActionLoadYAMLTriggered();
+    void onActionManageProjectResourcesTriggered();
+    void onActionOpen_JsonYamlToJsonTestSuite_mdTriggered();
 
     void onActionTestFileListTriggered();
+    void onCmdConvertToYAMLClicked();
 
 private:
     Ui::MainWindow* ui;
     QShortcut* m_screenshotShortcut;
     QtNoid::UiCommon::RecentFiles m_recentFiles;
-    TestDataCollections m_testDataCollections;
+    TestDataCollections* m_testDataCollections = nullptr;
 
     QStringList m_yamlTestCollectionList;
     qsizetype m_yamlTestCollectionListCurrent = 0;

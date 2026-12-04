@@ -32,9 +32,9 @@ public:
     void setSaveErrorFile(bool value);
 
 private slots:
-    void on_cmdBrowseCollection_clicked();
-    void on_cmdBrowseDestination_clicked();
     void onCmdSelectAllClicked();
+    void onCmdBrowseCollectionClicked();
+    void onCmdBrowseDestinationClicked();
 
 protected:
     void saveToAppConfig();

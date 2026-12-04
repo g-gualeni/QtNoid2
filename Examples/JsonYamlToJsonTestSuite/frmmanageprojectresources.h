@@ -6,6 +6,7 @@
 #include <QStandardItemModel>
 
 class DlgFileDiff;
+class QShowEvent;
 
 namespace Ui {
 class frmManageProjectResources;
@@ -28,24 +29,13 @@ public:
     explicit frmManageProjectResources(QWidget* parent = nullptr);
     ~frmManageProjectResources();
 
-    QString sourceBaseFolder() const;
-    void setSourceBaseFolder(const QString& newSourceBaseFolder);
-    QString sourceSubFolder() const;
-    void setSourceSubFolder(const QString& newSourceSubFolder);
     QString sourceFolder() const;
+    void setSourceFolder(const QString& newSourceFolder);
     QString sourceAbsoluteFile(const QString& relFile) const;
 
     QString destinationFolder() const;
     void setDestinationFolder(const QString& newDestinationFolder);
-
-    QString destinationResourceFile() const;
-    QString destinationResourceAbsoluteFile() const;
-    void setDestinationResourceFile(const QString& newDestinationResourceFile);
-
     QString destinationAbsoluteFile(const QString& relFile) const;
-
-    QString projectResPrefix() const;
-    void setProjectResPrefix(const QString& newProjectResPrefix);
 
     // File comparison model methods
     void addFileComparison(const QString& sourceFile, const QString& status, const QString& destinationFile);
@@ -57,9 +47,9 @@ public:
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void showEvent(QShowEvent* event) override;
 
 private slots:
-    void on_cmdUpdate_clicked();
     void onCopyButtonClicked(int row);
     void onUpdateSourceButtonClicked(int row);
     void createVisibleButtons();
@@ -68,8 +58,7 @@ private slots:
     void onNextFile();
 
 private:
-    void updateUi_resourceFilePrefix();
-    void updateTableFooter();
+    void updateTableFooter(const QString& elapsedText = {});
 
     void loadSourceFileList();
     void loadDestinationFileList();

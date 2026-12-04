@@ -35,6 +35,7 @@ private slots:
     void testCreateSaveCurrentConfigToProjectMenuAction_withNoQrcFile();
     void testCreateSaveCurrentConfigToProjectMenuAction_withNoMatchingConfigFile();
     void testCreateSaveCurrentConfigToProjectMenuAction_succeedsWithoutMenuParent();
+    void testCreateSaveCurrentConfigToProjectMenuAction_skipsQrcInBuildFolder();
 
     void testCreateInitConfigFromResourcesMenuAction();
     void testCreateInitConfigFromResourcesMenuAction_withMissingResourceFile();
@@ -90,7 +91,7 @@ void TestQtNoidAppDevelopment::testInitFullDialogGrabShortcut()
     QCOMPARE(shortcut->parent(), &frm);
 
     // fire the shortcut
-    shortcut->activated();
+    emit shortcut->activated();
     QTest::qWait(100);
 
     // Search the screenshot file knowing it'll start with __func__
@@ -141,7 +142,7 @@ void TestQtNoidAppDevelopment::testInitFullDialogGrabShortcut_withFileName()
     QCOMPARE(shortcut->parent(), &frm);
 
     // fire the shortcut
-    shortcut->activated();
+    emit shortcut->activated();
     QTest::qWait(100);
 
     // Verifica che il file PNG sia stato creato
@@ -171,7 +172,7 @@ void TestQtNoidAppDevelopment::testInitFullDialogGrabShortcut_withMissingDestina
     QVERIFY(shortcut != nullptr);
 
     // fire the shortcut
-    shortcut->activated();
+    emit shortcut->activated();
     QTest::qWait(100);
 
     QVERIFY2(dir.exists(), "Destination folder should have been created automatically");
@@ -357,6 +358,63 @@ void TestQtNoidAppDevelopment::testCreateSaveCurrentConfigToProjectMenuAction_su
     QTest::qWait(50);
 
     appConfig->setFileName(originalFileName);
+}
+
+void TestQtNoidAppDevelopment::testCreateSaveCurrentConfigToProjectMenuAction_skipsQrcInBuildFolder()
+{
+    // Project layout: a decoy .qrc under a build/ folder, with a config file
+    // of the same name, and the real .qrc under resources/. Regardless of
+    // the order QDirIterator finds them in, the function must ignore the
+    // one under build/ and only ever use the real one.
+    QDir projectDir(QDir::currentPath() + "/" + __func__ + "_project");
+    projectDir.removeRecursively();
+    QVERIFY(projectDir.mkpath(projectDir.absoluteFilePath("build/resources")));
+    QVERIFY(projectDir.mkpath(projectDir.absoluteFilePath("resources")));
+
+    QString configFileName = "myAppConfig.json";
+
+    // Decoy under build/resources
+    QFile buildQrcFile(projectDir.absoluteFilePath("build/resources/app.qrc"));
+    QVERIFY(buildQrcFile.open(QIODevice::WriteOnly));
+    buildQrcFile.close();
+
+    QFile buildConfig(projectDir.absoluteFilePath("build/resources/" + configFileName));
+    QVERIFY(buildConfig.open(QIODevice::WriteOnly | QIODevice::Text));
+    buildConfig.write("{\"decoy\":\"build\"}");
+    buildConfig.close();
+
+    // Real copy under resources/
+    QFile realQrcFile(projectDir.absoluteFilePath("resources/app.qrc"));
+    QVERIFY(realQrcFile.open(QIODevice::WriteOnly));
+    realQrcFile.close();
+
+    QFile realConfig(projectDir.absoluteFilePath("resources/" + configFileName));
+    QVERIFY(realConfig.open(QIODevice::WriteOnly | QIODevice::Text));
+    realConfig.write("{\"old\":\"content\"}");
+    realConfig.close();
+
+    appConfig->setFileName(configFileName);
+    appConfig->saveValue("Volume", 77.0);
+    // qDebug() << appConfig->toJsonValues();
+
+    QMenu menu;
+    QAction* action = Development::createSaveCurrentConfigToProjectMenuAction(&menu, projectDir.absolutePath());
+    QVERIFY(action != nullptr);
+
+    action->trigger();
+    QTest::qWait(50);
+
+    // The real copy under resources/ must reflect appConfig's live content...
+    QFile updatedRealConfig(projectDir.absoluteFilePath("resources/" + configFileName));
+    QVERIFY(updatedRealConfig.open(QIODevice::ReadOnly));
+    QByteArray expectedContent = QJsonDocument(appConfig->toJsonValues()).toJson();
+    QCOMPARE(updatedRealConfig.readAll(), expectedContent);
+
+    // ...while the decoy under build/ must be left untouched.
+    QFile decoyConfig(projectDir.absoluteFilePath("build/resources/" + configFileName));
+    QVERIFY(decoyConfig.open(QIODevice::ReadOnly));
+    QCOMPARE(decoyConfig.readAll(), QByteArray("{\"decoy\":\"build\"}"));
+
 }
 
 void TestQtNoidAppDevelopment::testCreateInitConfigFromResourcesMenuAction()

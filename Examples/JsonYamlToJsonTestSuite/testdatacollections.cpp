@@ -1,30 +1,26 @@
 #include "testdatacollections.h"
 #include <QAction>
+#include <QDir>
 #include <QMenu>
 #include <QSet>
 #include "QtNoidCommon/QtNoidCommon"
 
-TestDataCollections::TestDataCollections(QObject* parent)
+TestDataCollections::TestDataCollections(QAction* action, const QString& resourcePrefix, QObject* parent)
     : QObject(parent)
+    , m_resourcePrefix(resourcePrefix)
+    , m_action(action)
 {
+    if (!m_action) {
+        return;
+    }
+    m_menu = new QMenu(m_action->text());
+    m_action->setMenu(m_menu);
+    refresh();
 }
 
 TestDataCollections::~TestDataCollections()
 {
     delete m_menu;
-}
-
-void TestDataCollections::setAction(QAction* action)
-{
-    m_action = action;
-    if (!m_action) {
-        return;
-    }
-    if (!m_menu) {
-        m_menu = new QMenu(m_action->text());
-    }
-    m_action->setMenu(m_menu);
-    refresh();
 }
 
 void TestDataCollections::setResourcePrefix(const QString& prefix)
@@ -48,28 +44,9 @@ QStringList TestDataCollections::discoverCollections() const
     if (m_resourcePrefix.isEmpty()) {
         return {};
     }
-
-    QtNoid::Common::File file;
-    const QStringList allFiles = file.listPathRecursively(m_resourcePrefix);
-
     const QString base = m_resourcePrefix.endsWith('/') ? m_resourcePrefix : m_resourcePrefix + '/';
-    QSet<QString> collections;
 
-    for (const QString& filePath : allFiles) {
-        if (!filePath.startsWith(base)) {
-            continue;
-        }
-        QStringList parts = filePath.sliced(base.length()).split('/', Qt::SkipEmptyParts);
-        if (parts.size() < 3) {
-            // Not deep enough to have a "collection / test-case / file" shape
-            continue;
-        }
-        parts.removeLast(); // file name
-        parts.removeLast(); // leaf test-case folder
-        collections.insert(parts.join('/'));
-    }
-
-    QStringList result(collections.begin(), collections.end());
+    QStringList result = QDir(base).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
     result.sort();
     return result;
 }

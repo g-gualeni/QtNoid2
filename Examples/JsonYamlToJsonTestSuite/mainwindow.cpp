@@ -4,6 +4,7 @@
 #include "frmnewdataset.h"
 #include "frmmanageprojectresources.h"
 #include "testdatacollections.h"
+#include "copyprogressdialog.h"
 #include "QtNoidJson/QtNoidJson"
 #include "QtNoidCommon/QtNoidCommon"
 #include "QtNoidApp/QtNoidApp"
@@ -30,7 +31,7 @@ MainWindow::MainWindow(QWidget* parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    connect(ui->actionTestFileList, &QAction::triggered, this, &MainWindow::onActionTestFileListTriggered);
+
 
     m_screenshotShortcut = QtNoid::App::Development::initFullDialogGrabShortcut(this);
     setWindowTitle("QtNoid::Json::YamlToJson Test Suite");
@@ -51,9 +52,8 @@ MainWindow::MainWindow(QWidget* parent)
         setCurrentSourceWidget(ui->tabSingleFile);
     });
 
-    m_testDataCollections.setAction(ui->actionGenerate_TestData_Collection);
-    m_testDataCollections.setResourcePrefix(":/TestData");
-    connect(&m_testDataCollections, &TestDataCollections::collectionSelected, this, [&](const QString& prefix){
+    m_testDataCollections = new TestDataCollections(ui->actionGenerate_TestData_Collection, ":/TestData", this);
+    connect(m_testDataCollections, &TestDataCollections::collectionSelected, this, [&](const QString& prefix){
         if(generateTestDataFromResource(prefix)) {
             QMessageBox::information(this, tr("Test Data"), tr("Test data generated successfully!"));
         } else {
@@ -188,6 +188,9 @@ void MainWindow::customizeUI()
     ui->cmdBrowseFolder->setText("...");
     connect(ui->cmdBrowseFolder, &QToolButton::clicked, ui->txtCollectionFolder, &FolderComboBox::selectFolder);
     connect(ui->cmdConvertToJson, &QPushButton::clicked, this, &MainWindow::updateUI_convertYamlToJson);
+    connect(ui->cmdConvertToYAML, &QPushButton::clicked, this, &MainWindow::onCmdConvertToYAMLClicked);
+
+
 
     ui->tabWidgetSource->installEventFilter(this);
     ui->tabWidgetSource->tabBar()->installEventFilter(this);
@@ -265,8 +268,22 @@ void MainWindow::customizeUI()
     });
 
     // QAction
+    connect(ui->actionManageProjectResources, &QAction::triggered, this, &MainWindow::onActionManageProjectResourcesTriggered);
+    connect(ui->actionOpen_JsonYamlToJsonTestSuite_md, &QAction::triggered, this, &MainWindow::onActionOpen_JsonYamlToJsonTestSuite_mdTriggered);
+
     connect(ui->actionConvert_To_Json, &QAction::triggered, this, &MainWindow::updateUI_convertYamlToJson);
     connect(ui->actionSave_As, &QAction::triggered, this, &MainWindow::saveAsSingleFile);
+    connect(ui->actionLoadYAML, &QAction::triggered, this, &MainWindow::onActionLoadYAMLTriggered);
+
+    connect(ui->actionOpenTestDataFolder, &QAction::triggered, this, [&](){
+        QDir appDirPath(QtNoid::App::Core::appExeOrAppBundleDirPath());
+        if(QDir().exists(appDirPath.absoluteFilePath("TestData"))){
+            QDesktopServices::openUrl(QUrl::fromLocalFile(appDirPath.absoluteFilePath("TestData")));
+            return;
+        }
+        // If fails, let's open the application folder
+        QDesktopServices::openUrl(QUrl::fromLocalFile(appDirPath.absolutePath()));
+    });
 
     connect(ui->actionSave_Dataset, &QAction::triggered, this, [&](){
         if(ui->tabWidgetSource->currentWidget() == ui->tabSingleFile) {
@@ -284,7 +301,6 @@ void MainWindow::customizeUI()
         }
         else createNewTestDataset();
     });
-
 }
 
 void MainWindow::customizeUI_initDevelopment()
@@ -356,14 +372,6 @@ void MainWindow::fileOpenSingleFile()
 }
 
 
-void MainWindow::on_cmdConvertToYAML_clicked()
-{
-    // TODO
-    // QString jsonText = ui->txtJsonOutput->toPlainText();
-    // QJsonDocument doc = QJsonDocument::fromJson(jsonText.toUtf8());
-    // QString yamlText = QtNoid::Json::Yaml2Json::jsonToYaml(doc.object());
-    // ui->txtYAML->setPlainText(yamlText);
-}
 
 void MainWindow::updateUI_recentFiles(QString fileName)
 {
@@ -494,123 +502,58 @@ void MainWindow::updateUI_tabExpectedTokensTitle()
     }
 }
 
-void MainWindow::on_actionLoadYAML_triggered()
+void MainWindow::onActionLoadYAMLTriggered()
 {
-    // qDebug()<< __func__;
+    qDebug()<< __func__;
     if(!confirmDiscardTestDatasetChanges()) {
         return;
     }
     fileOpenSingleFile();
 }
 
-void MainWindow::on_actionTestSuite_2022_01_17_triggered()
-{
-    // :/TestData/yaml-test-suite/data-2022-01-17/2AUY/===
-    if(generateTestDataFromResource(":/TestData/yaml-test-suite/data-2022-01-17/"))
-    {
-        QMessageBox::information(this, "YamlTestSuite 2022-01-17",
-                                 tr("Test data generated successfully!"));
-    }
-    else {
-        QMessageBox::information(this, "YamlTestSuite 2022-01-17",
-                                 tr("Error generating test data"));
-    }
-}
-
-void MainWindow::on_actionTxt2JsonTestSuite_QtNoid_2_2_0_triggered()
-{
-    // :/TestData/Txt2Json-test-suite/QtNoid-2.2.0/Array-001/===
-    if(generateTestDataFromResource(":/TestData/Txt2Json-test-suite/QtNoid-2.2.0/"))
-    {
-        QMessageBox::information(this, "Txt2Json Test Suite QtNoid_2_2_0",
-                                 tr("Test data generated successfully!"));
-    }
-    else {
-        QMessageBox::information(this, "Txt2Json Test Suite QtNoid_2_2_0",
-                                 tr("Error generating test data"));
-    }
-}
-
 bool MainWindow::generateTestDataFromResource(const QString& dataPrefix)
 {
+    // qDebug() << __func__ << dataPrefix;
+
     // Destination path is in CWD + dataPrefix
     QString baseOutputPath = dataPrefix;
     baseOutputPath.remove(":");
     baseOutputPath = QtNoid::App::Core::appExeOrAppBundleDirPath() + baseOutputPath;
 
-    QDir dir;
-    dir.mkpath(baseOutputPath);
-    // qDebug() << __func__ << baseOutputPath;
-
-    int fileCount = 0;
-    int errorCount = 0;
-
     QtNoid::Common::File QtNoidFile;
-    auto testDataFiles = QtNoidFile.listPathRecursively(dataPrefix);
-    int dataDirLength = dataPrefix.length();
-    // qDebug() << __func__ << testDataFiles;
+    const QStringList testDataFiles = QtNoidFile.listSubPathRecursively(dataPrefix);
 
-    // "://TestData/Txt2Json-test-suite/QtNoid-2.2.0/Array-001/==="
-    for (const QString& srcPath : std::as_const(testDataFiles)) {
-        // qDebug() << srcPath.sliced(dataDirLength) << dataPrefix;
-        QFile srcFile(srcPath);
-        QFileInfo FI(baseOutputPath + srcPath.sliced(dataDirLength));
-        dir.mkpath(FI.absolutePath());
-        auto dstPath = FI.absoluteFilePath();
-        auto res = srcFile.copy(dstPath);
-        if(!res) {
-            errorCount++;
-        }
-        else {
-            QFile::setPermissions(dstPath, QFile::ReadOwner | QFile::WriteOwner);
-        }
-        fileCount++;
-    }
+    CopyProgressDialog dialog(this);
+    dialog.startCopy(dataPrefix, testDataFiles, baseOutputPath);
+    const bool accepted = dialog.exec() == QDialog::Accepted;
 
     // Show summary in status bar
     QString msg(
         tr("Generated %1 files (%2 errors) in %3")
-            .arg(fileCount)
-            .arg(errorCount)
+            .arg(dialog.copiedCount())
+            .arg(dialog.errorCount())
             .arg(baseOutputPath)
         );
     updateUI_statusBar(msg);
 
-    if(errorCount) {
-        return false;
-    }
-    return true;
+    return accepted && dialog.errorCount() == 0;
 }
 
-void MainWindow::on_actionTestDataFolder_triggered()
+
+void MainWindow::onActionManageProjectResourcesTriggered()
 {
-    const QString appPath = QtNoid::App::Core::appExeOrAppBundleDirPath();
-
-    auto res = QDesktopServices::openUrl(QUrl::fromLocalFile(appPath + "/TestData"));
-    if(res) return;
-
-    // If fails, let's open the application folder
-    QDesktopServices::openUrl(QUrl::fromLocalFile(appPath));
-}
-
-void MainWindow::on_actionManageProjectResources_triggered()
-{
+    qDebug() << __func__;
     frmManageProjectResources dialog(this);
-    dialog.setDestinationFolder(SOURCE_FILES_PATH "/resources");
-    dialog.setDestinationResourceFile("JsonYamlToJsonTestSuite.qrc");
-    dialog.setSourceBaseFolder(QtNoid::App::Core::appExeOrAppBundleDirPath());
-    dialog.setSourceSubFolder(ui->txtCollectionFolder->currentText());
+    dialog.setSourceFolder(QtNoid::App::Core::appExeOrAppBundleDirPath() + "/TestData");
+    dialog.setDestinationFolder(SOURCE_FILES_PATH "/resources/TestData");
 
     // Restore Geometry
     auto pageName = QtNoid::App::Core::groupNameFromObjectOrClass(dialog);
     dialog.restoreGeometry(appConfig->restoreAsByteArray(
         "Geometry", dialog.saveGeometry(), pageName));
-    dialog.setProjectResPrefix(appConfig->restoreAsString(
-        "LastPrefix", dialog.projectResPrefix(), pageName));
     dialog.exec();
 
     appConfig->saveValue("Geometry", dialog.saveGeometry(), pageName);
-    appConfig->saveValue("LastPrefix", dialog.projectResPrefix(), pageName);
 }
 
 
@@ -1093,12 +1036,15 @@ void MainWindow::initAppConfigFile()
     if(QFile::exists(appConfigFile)){
         return;
     }
-    QFile newFile("://resources/JsonYamlToJsonTestSuite.json");
-    newFile.copy(appConfigFile);
+    QFile newFile(":/JsonYamlToJsonTestSuite.json");
+    if(!newFile.copy(appConfigFile)) {
+        qDebug() << __func__ << "Fail to copy " << newFile.fileName();
+        return;
+    }
     QFile::setPermissions(appConfigFile, QFile::ReadOwner | QFile::WriteOwner);
-    auto res = appConfig->load();
-    Q_UNUSED(res);
-    // qDebug() << Q_FUNC_INFO << "appConfigFile: " << appConfigFile << "res: " << res;
+    if(!appConfig->load()) {
+        qDebug() << __func__ << "Fail to load " << appConfig->fileName();
+    }
 }
 
 
@@ -1154,7 +1100,7 @@ void MainWindow::createNewTestDataset()
 
 
 
-void MainWindow::on_actionOpen_JsonYamlToJsonTestSuite_md_triggered()
+void MainWindow::onActionOpen_JsonYamlToJsonTestSuite_mdTriggered()
 {
     QDialog dialog(this);
     QString fileName = QtNoid::Common::Text::convertToCamelCase(windowTitle()) + ".md";;
@@ -1374,4 +1320,11 @@ void MainWindow::onActionTestFileListTriggered()
 
 
 }
+
+void MainWindow::onCmdConvertToYAMLClicked()
+{
+    qDebug() << __func__ << "Need to be implemented";
+}
+
+
 

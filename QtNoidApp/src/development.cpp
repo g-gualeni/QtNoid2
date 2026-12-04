@@ -90,16 +90,26 @@ QAction* Development::createSaveCurrentConfigToProjectMenuAction(QMenu* developm
     }
 
     // Look for qt resource file / resource folder
-    const QStringList& resourcesList = Common::File::listPathRecursively(projectFolder, {".qrc"});
+    const QStringList& resourcesList = Common::File::listSubPathRecursively(projectFolder, {".qrc"});
     if(resourcesList.isEmpty()) {
         return {};
     }
-    const QString& resourceFolder = QFileInfo(resourcesList.first()).absolutePath();
+    // Skip all possible qrc that are part of build
+    QString resourceFileAbsPath;
+    for (const QString& candidateFile : resourcesList) {
+        const QStringList parts = QDir::fromNativeSeparators(candidateFile).split('/', Qt::SkipEmptyParts);
+        if(!parts.contains("build", Qt::CaseInsensitive)) {
+            resourceFileAbsPath = QDir(projectFolder).absoluteFilePath(candidateFile);
+            break;
+        }
+        // qDebug() << __func__ << candidateFile;
+    }
+    // qDebug() << __func__ << resourceFileAbsPath;
 
     // Look for the file to replace
     QFileInfo FI(appConfig->fileName());
     QString configFile = FI.fileName();
-    const QStringList&  list =  Common::File::listPathRecursively(resourceFolder, {("." + FI.suffix())});
+    const QStringList&  list =  Common::File::listPathRecursively(resourceFileAbsPath, {("." + FI.suffix())});
     // qDebug() << __func__ << list.count();
 
     // Is the file present? => get the full path
@@ -113,7 +123,7 @@ QAction* Development::createSaveCurrentConfigToProjectMenuAction(QMenu* developm
         }
     }
     if(projectFile.isEmpty()) {
-        qDebug() << __func__ << "unable to find the project file";
+        qDebug() << __func__ << ": Unable to find the project file " << configFile << "in " << resourceFileAbsPath;
         return {};
     }
 
@@ -123,7 +133,7 @@ QAction* Development::createSaveCurrentConfigToProjectMenuAction(QMenu* developm
     QAction* action = developmentMenu->addAction(tr("Save appConfig To Project Resources"));
     action->setStatusTip(msg);
 
-    QObject::connect(action, &QAction::triggered, [projectFile](){
+    QObject::connect(action, &QAction::triggered, action, [projectFile](){
         const QByteArray newContent = QJsonDocument(appConfig->toJsonValues()).toJson();
         QSaveFile out(projectFile);
         if (!out.open(QIODevice::WriteOnly) || out.write(newContent) != newContent.size() || !out.commit()) {
@@ -155,7 +165,7 @@ QAction* Development::createInitConfigFromResourcesMenuAction(QMenu* development
         resConfigFile = QDir(resFileOrPrefix).filePath(FI.fileName());
     }
 
-    QObject::connect(action, &QAction::triggered, [resConfigFile](){
+    QObject::connect(action, &QAction::triggered, action, [resConfigFile](){
         if (!QFile::exists(resConfigFile)) {
             qDebug() << "createInitConfigFromResourcesMenuAction: " << resConfigFile << "not found - check set(CMAKE_AUTORCC ON)";
             return;

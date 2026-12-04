@@ -13,10 +13,9 @@ class TestDataCollections : public QObject
 {
     Q_OBJECT
 public:
-    explicit TestDataCollections(QObject* parent = nullptr);
+    explicit TestDataCollections(QAction* action, const QString& resourcePrefix, QObject* parent = nullptr);
     ~TestDataCollections() override;
 
-    void setAction(QAction* action);
     void setResourcePrefix(const QString& prefix);
     QString resourcePrefix() const;
 

@@ -125,6 +125,11 @@ Passa a QtNoidJson - Yaml2Json
 	     - [x] Rename QtNoid::App::Settings to QtNoid::App::Core
 	     - [x] appExeOrAppBundleDirPath();
 	     - [x] appExeOrAppBundleFilePath();
+	     - [ ] Core::appExeOrAppBundlePathAsDir() - Servirebbe la versione che restituisce QDir in modo da semplificare il calcolo dei percorsi.
+		     - [ ] Codice
+		     - [ ] Rework di tutti gli altri usi
+		     - [ ] Test
+		     - [ ] Documentazione
 	     - [x] filePathAsAppSibling() not correct under macOs
 	     - [x] doc appExeOrAppBundleDirPath
 	     - [x] doc update for appExeOrAppBundleFilePath
@@ -354,17 +359,16 @@ Passa a QtNoidJson - Yaml2Json
 	- [ ] Rivedere gestione risorse in modo automatico
 		- [x] Cambiare il path usando TestData
 		- [x] Caricare i file in modo automatico nelle risorse
-		- [ ] Generare il menu
-	- [ ] Form per fare la copia in modo interattivo
-		- [ ] 
+		- [x] Generare il menu in modo dinamico in base alle cartelle in TestData
+	- [x] Form per fare la copia in modo interattivo
+		- [x] Migliorare estrazione risorse mettendo magari una dialog per mostrare i progressi
+		- [ ] Creare finestra di dialogo
+
 	- [ ] Capire come far funzionare il doppio click per aprire la ricerca della cartella
 
 
-
-
 	- [ ] Mostrare un messaggio se il file atteso e quello caricato non sono gli stessi, usando confronto tra modelli json
-	- [ ] Devo anche creare un file esempio e metterlo nelle risorse
-	- [ ] Migliorare estrazione risorse mettendo magari una dialog per mostrare i progressi
+	
  
 * Creare il dataset per i numeri
 * Rinominare il dataset QtNoid e farlo a 3 livelli
@@ -375,7 +379,6 @@ Passa a QtNoidJson - Yaml2Json
 -  Sistemare il caricamento dei dati con le frecce nella form principale
 	- Nel compare gestire il caso cancellazione ovvero dal lato del file esistente orfano mettere ->x
 	- Gestire il file compare nel caso in cui il file sia solo da un lato.   
-
 
 
 

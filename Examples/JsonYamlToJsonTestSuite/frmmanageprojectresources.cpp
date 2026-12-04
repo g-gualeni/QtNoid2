@@ -9,13 +9,13 @@
 #include <QMessageBox>
 #include <QFile>
 #include <QTextStream>
-#include <QXmlStreamReader>
 #include <QHeaderView>
 #include <QToolButton>
 #include <QScrollBar>
 #include <QElapsedTimer>
 #include <QCryptographicHash>
 #include <QMouseEvent>
+#include <QShowEvent>
 #include <QtNoidApp/configglobal.h>
 #include <QtNoidApp/core.h>
 #include <QtNoidCommon/QtNoidCommon>
@@ -25,6 +25,7 @@ frmManageProjectResources::frmManageProjectResources(QWidget* parent)
     , ui(new Ui::frmManageProjectResources)
 {
     ui->setupUi(this);
+    connect(ui->cmdUpdate, &QToolButton::clicked, this, &frmManageProjectResources::updateFileCompare);
 
     // Initialize file comparison model
     m_fileComparisonModel = new QStandardItemModel(0, ColCount, this);
@@ -50,6 +51,12 @@ frmManageProjectResources::~frmManageProjectResources()
     delete ui;
 }
 
+void frmManageProjectResources::showEvent(QShowEvent* event)
+{
+    QDialog::showEvent(event);
+    updateFileCompare();
+}
+
 bool frmManageProjectResources::eventFilter(QObject* watched, QEvent* event)
 {
     if (watched == ui->tableView->viewport() && event->type() == QEvent::MouseButtonDblClick) {
@@ -61,6 +68,24 @@ bool frmManageProjectResources::eventFilter(QObject* watched, QEvent* event)
         }
     }
     return QDialog::eventFilter(watched, event);
+}
+
+QString frmManageProjectResources::sourceFolder() const
+{
+    return ui->txtSourceBaseFolder->text();
+}
+
+void frmManageProjectResources::setSourceFolder(const QString& newSourceFolder)
+{
+    auto sourceFolder = ui->txtSourceBaseFolder->text();
+    if(sourceFolder != newSourceFolder) {
+        ui->txtSourceBaseFolder->setText(newSourceFolder);
+    }
+}
+
+QString frmManageProjectResources::sourceAbsoluteFile(const QString& relFile) const
+{
+    return QDir::cleanPath(sourceFolder() + "/" + relFile);
 }
 
 QString frmManageProjectResources::destinationFolder() const
@@ -76,167 +101,23 @@ void frmManageProjectResources::setDestinationFolder(const QString& newDestinati
     }
 }
 
-QString frmManageProjectResources::destinationResourceFile() const
-{
-    return ui->txtProjectRes->currentText();
-}
-
-QString frmManageProjectResources::destinationResourceAbsoluteFile() const
-{
-    return QDir::cleanPath(destinationFolder() + "/" + ui->txtProjectRes->currentText());
-}
-
-void frmManageProjectResources::setDestinationResourceFile(const QString& newDestinationResourceFile)
-{
-    auto destinatinoResourceFile = ui->txtProjectRes->currentText();
-    if(destinatinoResourceFile != newDestinationResourceFile) {
-        ui->txtProjectRes->clear();
-        ui->txtProjectRes->addItem(newDestinationResourceFile);
-        updateUi_resourceFilePrefix();
-    }
-}
-
 QString frmManageProjectResources::destinationAbsoluteFile(const QString& relFile) const
 {
-    auto prefixLen = projectResPrefix().length();
-    return QDir::cleanPath(destinationFolder() + "/" + relFile.sliced(prefixLen));
+    return QDir::cleanPath(destinationFolder() + "/" + relFile);
 }
-
-QString frmManageProjectResources::sourceBaseFolder() const
-{
-    return ui->txtSourceBaseFolder->text();
-}
-
-void frmManageProjectResources::setSourceBaseFolder(const QString& newSourceBaseFolder)
-{
-    auto sourceBaseFolder = ui->txtSourceBaseFolder->text();
-    if(sourceBaseFolder != newSourceBaseFolder) {
-        ui->txtSourceBaseFolder->setText(newSourceBaseFolder);
-    }
-}
-
-void frmManageProjectResources::updateUi_resourceFilePrefix()
-{
-    ui->txtProjectResPrefix->clear();
-    QFile file(destinationResourceAbsoluteFile());
-    if(!file.exists()) {
-        return;
-    }
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qWarning() << "Unable to open file:" << destinationResourceAbsoluteFile();
-        return;
-    }
-    QStringList prefixes;
-    QXmlStreamReader xml(&file);
-    while (!xml.atEnd() && !xml.hasError()) {
-        QXmlStreamReader::TokenType token = xml.readNext();
-        if (token == QXmlStreamReader::StartElement) {
-            if (xml.name() == u"qresource") {
-                QString prefix = xml.attributes().value(u"prefix").toString();
-                if (!prefix.isEmpty()) {
-                    prefixes.append(prefix);
-                }
-            }
-        }
-    }
-
-    if (xml.hasError()) {
-        qWarning() << "Errore parsing XML:" << xml.errorString();
-    }
-    ui->txtProjectResPrefix->addItems(prefixes);
-}
-
 
 void frmManageProjectResources::loadSourceFileList()
 {
-    // qDebug() << __func__ << sourceFolder();
     m_sourceFileList.clear();
-    const QStringList fullPath = QtNoid::Common::File::listSubPathRecursively(sourceFolder());
-
-    auto subFolder = sourceSubFolder() + "/";
-    for(const QString& path : fullPath) {
-        m_sourceFileList.insert(subFolder + path);
-    }
+    const QStringList files = QtNoid::Common::File::listSubPathRecursively(sourceFolder());
+    m_sourceFileList = QSet<QString>(files.begin(), files.end());
 }
 
 void frmManageProjectResources::loadDestinationFileList()
 {
-    QFile file(destinationResourceAbsoluteFile());
-    if(!file.exists()) {
-        return;
-    }
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        // qWarning() << "Impossibile aprire il file:" << projectResFile();
-        return;
-    }
-
-    const QString prefix = projectResPrefix();
-    QString shortedPrexis = prefix;
-    if(!prefix.isEmpty()) {
-        shortedPrexis = prefix.sliced(1); // Remove /
-    }
-    QXmlStreamReader xml(&file);
-    bool inTargetPrefix = false;
-
-    while (!xml.atEnd() && !xml.hasError()) {
-        QXmlStreamReader::TokenType token = xml.readNext();
-
-        if (token == QXmlStreamReader::StartElement) {
-            if (xml.name() == u"qresource") {
-                QString currentPrefix = xml.attributes().value(u"prefix").toString();
-                inTargetPrefix = (currentPrefix == prefix);
-            }
-            else if (xml.name() == u"file" && inTargetPrefix) {
-                QString fileName = xml.readElementText();
-                if (!fileName.isEmpty()) {
-                    m_destinationFileList.insert(shortedPrexis + '/' + fileName);
-                }
-            }
-        }
-        else if (token == QXmlStreamReader::EndElement) {
-            if (xml.name() == u"qresource") {
-                inTargetPrefix = false;
-            }
-        }
-    }
-}
-
-QString frmManageProjectResources::projectResPrefix() const
-{
-    return ui->txtProjectResPrefix->currentText();
-}
-
-void frmManageProjectResources::setProjectResPrefix(const QString& newProjectResPrefix)
-{
-    auto current = ui->txtProjectResPrefix->currentText();
-    if(current != newProjectResPrefix){
-        ui->txtProjectResPrefix->setCurrentText(newProjectResPrefix);
-    }
-}
-
-
-
-QString frmManageProjectResources::sourceSubFolder() const
-{
-    return QDir::cleanPath(ui->txtSourceSubFolder->text());
-}
-
-void frmManageProjectResources::setSourceSubFolder(const QString& newSourceSubFolder)
-{
-    auto localFolder = ui->txtSourceSubFolder->text();
-    if(localFolder != newSourceSubFolder) {
-        ui->txtSourceSubFolder->setText(newSourceSubFolder);
-    }
-}
-
-QString frmManageProjectResources::sourceFolder() const
-{
-    return QDir::cleanPath(sourceBaseFolder() + "/" + sourceSubFolder());
-}
-
-QString frmManageProjectResources::sourceAbsoluteFile(const QString& relFile) const
-{
-    return QDir::cleanPath(sourceBaseFolder() + "/" + relFile);
+    m_destinationFileList.clear();
+    const QStringList files = QtNoid::Common::File::listSubPathRecursively(destinationFolder());
+    m_destinationFileList = QSet<QString>(files.begin(), files.end());
 }
 
 void frmManageProjectResources::addFileComparison(const QString& sourceFile, const QString& status, const QString& destinationFile)
@@ -403,10 +284,12 @@ void frmManageProjectResources::updateFileCompare()
     // Create buttons only for initially visible rows
     createVisibleButtons();
 
-    // Update the footer with statistics
-    updateTableFooter();
+    const QString elapsedText = QtNoid::Common::Scale::nanoSecsUpToDays(ET.nsecsElapsed());
 
-    qDebug() << __func__ << "Elapsed time: " << QtNoid::Common::Scale::nanoSecsUpToDays(ET.nsecsElapsed());
+    // Update the footer with statistics and elapsed time
+    updateTableFooter(elapsedText);
+
+    qDebug() << __func__ << "Elapsed time: " << elapsedText;
 }
 
 void frmManageProjectResources::clearFileComparisons()
@@ -416,7 +299,7 @@ void frmManageProjectResources::clearFileComparisons()
     ui->lblTableFooter->clear();
 }
 
-void frmManageProjectResources::updateTableFooter()
+void frmManageProjectResources::updateTableFooter(const QString& elapsedText)
 {
     int total = m_fileComparisonModel->rowCount();
     int matching = 0;      // ==
@@ -443,6 +326,10 @@ void frmManageProjectResources::updateTableFooter()
                              .arg(destOnly)
                              .arg(different);
 
+    if (!elapsedText.isEmpty()) {
+        footerText += tr("  |  Time: %1").arg(elapsedText);
+    }
+
     ui->lblTableFooter->setText(footerText);
 }
 
@@ -452,10 +339,6 @@ int frmManageProjectResources::fileComparisonCount() const
 }
 
 
-void frmManageProjectResources::on_cmdUpdate_clicked()
-{
-    updateFileCompare();
-}
 
 void frmManageProjectResources::onCopyButtonClicked(int row)
 {

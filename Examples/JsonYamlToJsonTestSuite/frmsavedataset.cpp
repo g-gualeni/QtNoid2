@@ -4,21 +4,15 @@
 #include <QMessageBox>
 #include <QtNoidApp/QtNoidApp>
 
-void frmSaveDataset::updateUi_cmdSelectAll()
-{
-    if(chkAllSelected()) {
-        ui->cmdSelectAll->setText("Unselect All");
-    }
-    else {
-        ui->cmdSelectAll->setText("Select All");
-    }
-}
 
 frmSaveDataset::frmSaveDataset(QWidget* parent)
     : QDialog(parent)
     , ui(new Ui::frmSaveDataset)
 {
     ui->setupUi(this);
+    connect(ui->cmdBrowseDestination, &QToolButton::clicked, this, &frmSaveDataset::onCmdBrowseDestinationClicked);
+    connect(ui->cmdBrowseCollection, &QToolButton::clicked, this, &frmSaveDataset::onCmdBrowseCollectionClicked);
+
     updateUi_cmdSelectAll();
     connect(ui->cmdSelectAll, &QToolButton::clicked, this, &frmSaveDataset::onCmdSelectAllClicked);
     restoreFromAppConfig();
@@ -28,6 +22,16 @@ frmSaveDataset::~frmSaveDataset()
 {
     saveToAppConfig();
     delete ui;
+}
+
+void frmSaveDataset::updateUi_cmdSelectAll()
+{
+    if(chkAllSelected()) {
+        ui->cmdSelectAll->setText("Unselect All");
+    }
+    else {
+        ui->cmdSelectAll->setText("Select All");
+    }
 }
 
 void frmSaveDataset::setCollectionFolder(const QString& collectionFolder)
@@ -51,7 +55,7 @@ QString frmSaveDataset::datasetFolder() const
     return ui->txtDatasetFolder->text();
 }
 
-void frmSaveDataset::on_cmdBrowseCollection_clicked()
+void frmSaveDataset::onCmdBrowseCollectionClicked()
 {    
     QString currentFolder = collectionFolder();
     currentFolder = QFileDialog::getExistingDirectory(
@@ -74,7 +78,7 @@ void frmSaveDataset::on_cmdBrowseCollection_clicked()
 }
 
 
-void frmSaveDataset::on_cmdBrowseDestination_clicked()
+void frmSaveDataset::onCmdBrowseDestinationClicked()
 {
     QDir collectionFolderDir(QtNoid::App::Core::appExeOrAppBundleDirPath());
     collectionFolderDir.setPath(collectionFolderDir.absoluteFilePath(collectionFolder()));
@@ -206,4 +210,7 @@ void frmSaveDataset::onCmdSelectAllClicked()
     ui->chkSaveExpectedTokens->setChecked(newStatus);
     updateUi_cmdSelectAll();
 }
+
+
+
 

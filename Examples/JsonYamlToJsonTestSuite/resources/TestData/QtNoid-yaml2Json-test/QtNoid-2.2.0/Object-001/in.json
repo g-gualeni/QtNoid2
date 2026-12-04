@@ -1,0 +1,7 @@
+{
+    "meteo": {
+        "location": "Whashington",
+        "temperature": 10,
+        "umidity": 90.1
+    }
+}
