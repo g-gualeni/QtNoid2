@@ -16,9 +16,11 @@
 #include <QCryptographicHash>
 #include <QMouseEvent>
 #include <QShowEvent>
+#include <QGuiApplication>
 #include <QtNoidApp/configglobal.h>
 #include <QtNoidApp/core.h>
 #include <QtNoidCommon/QtNoidCommon>
+#include <QtNoidUiCommon/QtNoidUiCommon>
 
 frmManageProjectResources::frmManageProjectResources(QWidget* parent)
     : QDialog(parent)
@@ -26,10 +28,14 @@ frmManageProjectResources::frmManageProjectResources(QWidget* parent)
 {
     ui->setupUi(this);
     connect(ui->cmdUpdate, &QToolButton::clicked, this, &frmManageProjectResources::updateFileCompare);
+    connect(ui->cmdFilterModified, &QToolButton::toggled, this, &frmManageProjectResources::applyModifiedFilter);
 
     // Initialize file comparison model
     m_fileComparisonModel = new QStandardItemModel(0, ColCount, this);
     m_fileComparisonModel->setHorizontalHeaderLabels({"Source", "<-", "Status", "->", "Destination"});
+    QFont headerFont = ui->tableView->horizontalHeader()->font();
+    headerFont.setBold(true);
+    ui->tableView->horizontalHeader()->setFont(headerFont);
     ui->tableView->setModel(m_fileComparisonModel);
     ui->tableView->setEditTriggers(QAbstractItemView::NoEditTriggers);
     ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -44,10 +50,29 @@ frmManageProjectResources::frmManageProjectResources(QWidget* parent)
     // Double click to open diff dialog - use event filter on viewport
     ui->tableView->viewport()->installEventFilter(this);
 
+    // Folder combos: recent folders saved in appConfig, comparison refreshed on change
+    const QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(this);
+    QtNoid::UiCommon::Core::restoreComboBoxTextItems(ui->txtSourceBaseFolder,
+        appConfig->restoreAsJson("SourceFolders", {}, pageName));
+    QtNoid::UiCommon::Core::restoreComboBoxTextItems(ui->txtProjectFolder,
+        appConfig->restoreAsJson("DestinationFolders", {}, pageName));
+
+    auto refreshIfVisible = [this]() {
+        if (isVisible())
+            updateFileCompare();
+    };
+    connect(ui->txtSourceBaseFolder, &FolderComboBox::newFolderSelected, this, refreshIfVisible);
+    connect(ui->txtProjectFolder, &FolderComboBox::newFolderSelected, this, refreshIfVisible);
+
 }
 
 frmManageProjectResources::~frmManageProjectResources()
 {
+    const QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(this);
+    appConfig->saveValue("SourceFolders",
+        QtNoid::UiCommon::Core::saveComboBoxTextItems(ui->txtSourceBaseFolder), pageName);
+    appConfig->saveValue("DestinationFolders",
+        QtNoid::UiCommon::Core::saveComboBoxTextItems(ui->txtProjectFolder), pageName);
     delete ui;
 }
 
@@ -72,15 +97,22 @@ bool frmManageProjectResources::eventFilter(QObject* watched, QEvent* event)
 
 QString frmManageProjectResources::sourceFolder() const
 {
-    return ui->txtSourceBaseFolder->text();
+    // No folder selected: empty, not the base path
+    if (ui->txtSourceBaseFolder->path().isEmpty())
+        return {};
+    return ui->txtSourceBaseFolder->absolutePath();
 }
 
 void frmManageProjectResources::setSourceFolder(const QString& newSourceFolder)
 {
-    auto sourceFolder = ui->txtSourceBaseFolder->text();
-    if(sourceFolder != newSourceFolder) {
-        ui->txtSourceBaseFolder->setText(newSourceFolder);
-    }
+    // Shown relative to the base path when the folder is inside it
+    ui->txtSourceBaseFolder->setPath(QtNoid::Common::File::tryToGetSubFolderOf(
+        ui->txtSourceBaseFolder->basePath(), newSourceFolder));
+}
+
+void frmManageProjectResources::setSourceBasePath(const QString& basePath)
+{
+    ui->txtSourceBaseFolder->setBasePath(basePath);
 }
 
 QString frmManageProjectResources::sourceAbsoluteFile(const QString& relFile) const
@@ -90,15 +122,22 @@ QString frmManageProjectResources::sourceAbsoluteFile(const QString& relFile) co
 
 QString frmManageProjectResources::destinationFolder() const
 {
-    return ui->txtProjectFolder->text();
+    // No folder selected: empty, not the base path
+    if (ui->txtProjectFolder->path().isEmpty())
+        return {};
+    return ui->txtProjectFolder->absolutePath();
 }
 
 void frmManageProjectResources::setDestinationFolder(const QString& newDestinationFolder)
 {
-    auto destinationFolder = ui->txtProjectFolder->text();
-    if(destinationFolder != newDestinationFolder) {
-        ui->txtProjectFolder->setText(newDestinationFolder);
-    }
+    // Shown relative to the base path when the folder is inside it
+    ui->txtProjectFolder->setPath(QtNoid::Common::File::tryToGetSubFolderOf(
+        ui->txtProjectFolder->basePath(), newDestinationFolder));
+}
+
+void frmManageProjectResources::setDestinationBasePath(const QString& basePath)
+{
+    ui->txtProjectFolder->setBasePath(basePath);
 }
 
 QString frmManageProjectResources::destinationAbsoluteFile(const QString& relFile) const
@@ -172,6 +211,24 @@ void frmManageProjectResources::createButtonForRow(int row)
             onUpdateSourceButtonClicked(r);
         });
         ui->tableView->setIndexWidget(updateSourceIndex, btn);
+    }
+
+    // Create "delete" button (X) on the side of the extra file
+    // "=>" source only: next to Source, "<=" dest only: next to Destination
+    if (status == "=>" || status == "<=") {
+        const bool sourceOnly = (status == "=>");
+        QModelIndex deleteIndex = m_fileComparisonModel->index(row, sourceOnly ? ColUpdateSource : ColAction);
+        if (!ui->tableView->indexWidget(deleteIndex)) {
+            QToolButton* btn = new QToolButton();
+            btn->setText("X");
+            btn->setToolTip(tr("Delete %1").arg(sourceOnly ? sourceFile : destFile));
+            btn->setProperty("row", row);
+            connect(btn, &QToolButton::clicked, this, [this, btn]() {
+                int r = btn->property("row").toInt();
+                onDeleteButtonClicked(r);
+            });
+            ui->tableView->setIndexWidget(deleteIndex, btn);
+        }
     }
 }
 
@@ -281,6 +338,10 @@ void frmManageProjectResources::updateFileCompare()
         }
     }
 
+    // UPDATE rebuilds all the rows: apply the filter again
+    if (ui->cmdFilterModified->isChecked())
+        applyModifiedFilter();
+
     // Create buttons only for initially visible rows
     createVisibleButtons();
 
@@ -301,14 +362,17 @@ void frmManageProjectResources::clearFileComparisons()
 
 void frmManageProjectResources::updateTableFooter(const QString& elapsedText)
 {
-    int total = m_fileComparisonModel->rowCount();
+    const int rowCount = m_fileComparisonModel->rowCount();
+    int total = 0;
     int matching = 0;      // ==
     int sourceOnly = 0;    // =>
     int destOnly = 0;      // <=
     int different = 0;     // !=
 
-    for (int row = 0; row < total; ++row) {
+    for (int row = 0; row < rowCount; ++row) {
         QString status = m_fileComparisonModel->item(row, ColStatus)->text();
+        if (status != "--")       // "--" = file deleted
+            ++total;
         if (status == "==")
             ++matching;
         else if (status == "=>")
@@ -453,6 +517,38 @@ void frmManageProjectResources::onUpdateSourceButtonClicked(int row)
     }
 }
 
+void frmManageProjectResources::onDeleteButtonClicked(int row)
+{
+    const QString status = m_fileComparisonModel->item(row, ColStatus)->text();
+    const bool sourceOnly = (status == "=>");
+    if (!sourceOnly && status != "<=")
+        return;     // the file exists on both sides (or was already deleted)
+
+    const int fileCol = sourceOnly ? ColSource : ColDestination;
+    const QString file = m_fileComparisonModel->item(row, fileCol)->text();
+    const QString fullPath = sourceOnly ? sourceAbsoluteFile(file) : destinationAbsoluteFile(file);
+
+    const auto answer = QMessageBox::question(this, tr("Delete File"),
+        tr("Move this file to the trash?\n%1").arg(QDir::toNativeSeparators(fullPath)),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (answer != QMessageBox::Yes)
+        return;
+
+    if (QFile::exists(fullPath) && !QFile::moveToTrash(fullPath)) {
+        QMessageBox::critical(this, tr("Delete Error"),
+                              tr("Failed to move the file to the trash:\n%1").arg(QDir::toNativeSeparators(fullPath)));
+        return;
+    }
+
+    // Keep the row (the buttons know their row number) but mark it as deleted and hide it.
+    // The buttons are not removed: this runs inside the clicked() signal of one of them.
+    m_fileComparisonModel->item(row, ColStatus)->setText("--");
+    m_fileComparisonModel->item(row, fileCol)->setText({});
+    ui->tableView->setRowHidden(row, true);
+
+    updateTableFooter();
+}
+
 void frmManageProjectResources::onTableDoubleClicked(const QModelIndex& index)
 {
     showDiffForRow(index.row());
@@ -466,15 +562,17 @@ void frmManageProjectResources::showDiffForRow(int row)
     QString sourceFile = m_fileComparisonModel->item(row, ColSource)->text();
     QString destFile = m_fileComparisonModel->item(row, ColDestination)->text();
 
-    // Need both files to compare
-    if (sourceFile.isEmpty() || destFile.isEmpty())
+    // At least one file is needed: a file on one side only is shown alone
+    if (sourceFile.isEmpty() && destFile.isEmpty())
         return;
 
-    QString fullSourcePath = sourceAbsoluteFile(sourceFile);
-    QString fullDestPath = destinationAbsoluteFile(destFile);
+    // An empty path leaves that side of the dialog empty
+    QString fullSourcePath = sourceFile.isEmpty() ? QString() : sourceAbsoluteFile(sourceFile);
+    QString fullDestPath = destFile.isEmpty() ? QString() : destinationAbsoluteFile(destFile);
 
-    // Check both files exist
-    if (!QFile::exists(fullSourcePath) || !QFile::exists(fullDestPath))
+    // Check that the files in the table still exist
+    if ((!fullSourcePath.isEmpty() && !QFile::exists(fullSourcePath)) ||
+        (!fullDestPath.isEmpty() && !QFile::exists(fullDestPath)))
         return;
 
     m_currentDiffRow = row;
@@ -491,24 +589,58 @@ void frmManageProjectResources::showDiffForRow(int row)
         });
     }
 
-    // Count comparable rows for navigation info
+    // Count the rows reachable with Previous / Next, for the navigation info
     int comparableCount = 0;
     int currentIndex = 0;
     for (int i = 0; i < m_fileComparisonModel->rowCount(); ++i) {
-        QString src = m_fileComparisonModel->item(i, ColSource)->text();
-        QString dst = m_fileComparisonModel->item(i, ColDestination)->text();
-        if (!src.isEmpty() && !dst.isEmpty()) {
+        if (isViewableRow(i)) {
             if (i < row) currentIndex++;
             comparableCount++;
         }
     }
 
-    m_diffDialog->setTitles(tr("Source: %1").arg(sourceFile), tr("Destination: %1").arg(destFile));
+    const QString notPresent = tr("<i>not present</i>");
+    m_diffDialog->setTitles(tr("Source: %1").arg(sourceFile.isEmpty() ? notPresent : sourceFile),
+                            tr("Destination: %1").arg(destFile.isEmpty() ? notPresent : destFile));
     m_diffDialog->setFiles(fullSourcePath, fullDestPath);
     m_diffDialog->setNavigationInfo(currentIndex, comparableCount);
 
     if (!m_diffDialog->isVisible())
         m_diffDialog->show();
+}
+
+void frmManageProjectResources::applyModifiedFilter()
+{
+    const bool onlyModified = ui->cmdFilterModified->isChecked();
+    const int rowCount = m_fileComparisonModel->rowCount();
+
+    if (onlyModified) {
+        // The comparison is lazy: compare every row before hiding the identical ones
+        QGuiApplication::setOverrideCursor(Qt::WaitCursor);
+        for (int row = 0; row < rowCount; ++row)
+            compareFileForRow(row);
+        QGuiApplication::restoreOverrideCursor();
+    }
+
+    for (int row = 0; row < rowCount; ++row) {
+        const QString status = m_fileComparisonModel->item(row, ColStatus)->text();
+        const bool deleted = (status == "--");
+        const bool identical = (status == "==");
+        ui->tableView->setRowHidden(row, deleted || (onlyModified && identical));
+    }
+
+    updateVisibleRows();   // buttons for the rows that are now in view
+}
+
+bool frmManageProjectResources::isViewableRow(int row) const
+{
+    // Rows hidden by the "Different" filter or deleted are skipped
+    if (ui->tableView->isRowHidden(row))
+        return false;
+
+    const QString src = m_fileComparisonModel->item(row, ColSource)->text();
+    const QString dst = m_fileComparisonModel->item(row, ColDestination)->text();
+    return !src.isEmpty() || !dst.isEmpty();
 }
 
 int frmManageProjectResources::findNextDiffRow(int fromRow, int direction)
@@ -521,11 +653,8 @@ int frmManageProjectResources::findNextDiffRow(int fromRow, int direction)
         if (row < 0) row = rowCount - 1;
         if (row >= rowCount) row = 0;
 
-        QString src = m_fileComparisonModel->item(row, ColSource)->text();
-        QString dst = m_fileComparisonModel->item(row, ColDestination)->text();
-
-        // Found a comparable row
-        if (!src.isEmpty() && !dst.isEmpty())
+        // Found a row to show (visible, with at least one file)
+        if (isViewableRow(row))
             return row;
 
         row += direction;

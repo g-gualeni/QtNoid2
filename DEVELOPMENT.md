@@ -110,10 +110,14 @@ Passa a QtNoidJson - Yaml2Json
 	     - [x] readAsString() to simplify reading a text file and feed it into a QPlainText
 	     - [x] readAsString() -> Scrivere doc
 	     - [x] readAsString() -> Scrivere test
-	     - [ ] rivedere readAsString(folder, fileName): implementandola come saveAsTextFIle
-		     - [ ] scrivere il test
-		     - [ ] scrivere la documentazione
-		     - [ ] rework YamlToJsonTestSuite
+	     - [x] rivedere readAsString(folder, fileName): implementandola come SaveAsTextFIle
+		     - [x] scrivere il test
+		     - [x] scrivere la documentazione
+		     - [x] rework YamlToJsonTestSuite
+	     - [x] rivedere readAsStringList(folder, fileName): implementandola come SaveAsTextFIle
+		     - [x] scrivere il test
+		     - [x] scrivere la documentazione
+		     - [x] eventuale rework se qualche esempio la usa
 	     - [x] resolveAndPrepareFilePath nuova funzione pubblica
 	     - [x] resolveAndPrepareFilePath documentare
 	     - [x] resolveAndPrepareFilePath testare
@@ -121,8 +125,8 @@ Passa a QtNoidJson - Yaml2Json
 	     - [x] `QString tryToGetSubFolderOfAppFolder(const QString &subPath);` calcolo percorso relativo se possibile oppure restituisce  il percorso originale
 		 - [x] `QString tryToGetSubFolderOf(const QString &mainPath, const QString &subPath);` prova a calcolare percorso relativo se possibile oppure restituisce  il percorso originale
 		 - [x] `QString tryToGetSubFolderOfAppFolder(const QDir mainDir, const QString &subPath);` calcolo percorso relativo se possibile oppure restituisce  il percorso originale
-		 - [ ] Rework di FolderComboBox in JsonYamlToJsonTestSuite per usare il nuovo metodo
-		 - [ ] Elimina le vecchie API `tryToGetSubFolderOfAppFolder`
+		 - [x] Rework di FolderComboBox in JsonYamlToJsonTestSuite per usare il nuovo metodo
+		 - [x] Elimina le vecchie API `tryToGetSubFolderOfAppFolder`
 
 - [x] Libreria **`QtNoidApp`**
 	- [x] Aggiungere la dipendenza da `QtNoidCommon`
@@ -359,13 +363,21 @@ Passa a QtNoidJson - Yaml2Json
 			- [x] Recupero la descrizione e la salvo
 			- [x] Recupero yaml e lo salvo
 			- [x] Imposto il path nel main
-	- [ ] Rivedere gestione risorse in modo automatico
+	- [x] Rivedere gestione risorse in modo automatico
 		- [x] Cambiare il path usando TestData
 		- [x] Caricare i file in modo automatico nelle risorse
 		- [x] Generare il menu in modo dinamico in base alle cartelle in TestData
 	- [x] Form per fare la copia in modo interattivo
 		- [x] Migliorare estrazione risorse mettendo magari una dialog per mostrare i progressi
-		- [ ] Creare finestra di dialogo
+		- [x] Creare finestra di dialogo
+	- [x] Form per il confronto file modificati
+		- [x] Usare FolderCombobox come source folder
+		- [x] Scrivere source folder / destination folder in bold
+		- [x] Inserire filtro solo file diversi
+		- [x] Mettere le intestazioni della tabella in bold per renderle più leggibili
+		- [x] Gestire il caso cancellazione ovvero dal lato del file esistente orfano mettere ->x come comando per cancellarlo
+		- [x] Gestire il file compare nel caso in cui il file sia solo da un lato aprendo solo il file esistente, mentre adesso non apre niente
+	- [ ] Implementare il caso in cui voglio cancellare un test case. Creare una piccola form con i nomi dei file che vengono cancellati e il nome della cartella da cancellare
 
 	- [ ] Capire come far funzionare il doppio click per aprire la ricerca della cartella
 
@@ -374,14 +386,10 @@ Passa a QtNoidJson - Yaml2Json
 	
  
 * Creare il dataset per i numeri
-* Rinominare il dataset QtNoid e farlo a 3 livelli
+* Creare il dataset per gli oggetti
 * 
- - Aggiornare anche qrc: 
-	 - creo un nuovo file e faccio in modo di inserirlo dentro alle risorse in modo che basta ricompilare e il nuovo file è presente
-- Aggiungere override (magari chiedere conferma se la cartella esiste) per la creazione di un dataset locale. Al momento fallisce e basta
--  Sistemare il caricamento dei dati con le frecce nella form principale
-	- Nel compare gestire il caso cancellazione ovvero dal lato del file esistente orfano mettere ->x
-	- Gestire il file compare nel caso in cui il file sia solo da un lato.   
+
+ 
 
 
 
@@ -426,7 +434,8 @@ Passa a QtNoidJson - Yaml2Json
 - [ ] Update CLOC Report
 - [ ] Update the ReleaseNotes.txt
 - [ ] Cancel the build folder and run the build from scratch for both Debug and 
-      Release
+    Release, on both windows and macOS
+    
 
 
 

@@ -33,11 +33,6 @@ public:
 
     explicit FolderComboBox(QWidget* parent = nullptr);
 
-    QString tryToGetSubFolderOfAppFolder(const QString &subPath);
-    QString tryToGetSubFolderOf(const QString &mainPath, const QString &subPath);
-    QString tryToGetSubFolderOf(const QDir &mainDir, const QString &subPath);
-
-
     QString basePath() const;
     void setBasePath(const QString &newBasePath);
 

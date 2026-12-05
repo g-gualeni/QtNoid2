@@ -10,6 +10,7 @@
 #include <QLineEdit>
 #include <QInputDialog>
 #include "QtNoidApp/QtNoidApp"
+#include "QtNoidCommon/QtNoidCommon"
 
 FolderComboBox::FolderComboBox(QWidget* parent)
     : QComboBox(parent)
@@ -28,35 +29,6 @@ FolderComboBox::FolderComboBox(QWidget* parent)
     // setEditable(true);
     // qDebug() << lineEdit();
     // lineEdit()->installEventFilter(this);
-}
-
-QString FolderComboBox::tryToGetSubFolderOfAppFolder(const QString &subPath)
-{
-    const QDir mainDir = QtNoid::App::Core::appExeOrAppBundlePathAsDir();
-    const QString rel = mainDir.relativeFilePath(subPath);
-    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
-        return rel;
-    }
-    return subPath;
-}
-
-QString FolderComboBox::tryToGetSubFolderOf(const QString &mainPath, const QString &subPath)
-{
-    const QDir mainDir(mainPath);
-    const QString rel = mainDir.relativeFilePath(subPath);
-    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
-        return rel;
-    }
-    return subPath;
-}
-
-QString FolderComboBox::tryToGetSubFolderOf(const QDir &mainDir, const QString &subPath)
-{
-    const QString rel = mainDir.relativeFilePath(subPath);
-    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
-        return rel;
-    }
-    return subPath;
 }
 
 
@@ -183,8 +155,7 @@ void FolderComboBox::selectFolder()
     }
 
     // Check if relative or absolute
-    QString relPath = tryToGetSubFolderOf(m_baseAbsoluteDir, newPath);
-
+    QString relPath = QtNoid::Common::File::tryToGetSubFolderOf(m_baseAbsoluteDir, newPath);
 
     if (m_validator) {
         QString custom;

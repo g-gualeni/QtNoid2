@@ -35,6 +35,8 @@ public:
 
     QString destinationFolder() const;
     void setDestinationFolder(const QString& newDestinationFolder);
+    void setSourceBasePath(const QString& basePath);
+    void setDestinationBasePath(const QString& basePath);
     QString destinationAbsoluteFile(const QString& relFile) const;
 
     // File comparison model methods
@@ -52,6 +54,7 @@ protected:
 private slots:
     void onCopyButtonClicked(int row);
     void onUpdateSourceButtonClicked(int row);
+    void onDeleteButtonClicked(int row);
     void createVisibleButtons();
     void onTableDoubleClicked(const QModelIndex& index);
     void onPreviousFile();
@@ -59,6 +62,7 @@ private slots:
 
 private:
     void updateTableFooter(const QString& elapsedText = {});
+    void applyModifiedFilter();
 
     void loadSourceFileList();
     void loadDestinationFileList();
@@ -67,6 +71,7 @@ private:
     void updateVisibleRows();
     void showDiffForRow(int row);
     int findNextDiffRow(int fromRow, int direction);
+    bool isViewableRow(int row) const;
 
 private:
     Ui::frmManageProjectResources* ui;

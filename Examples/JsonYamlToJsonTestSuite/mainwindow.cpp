@@ -545,6 +545,8 @@ void MainWindow::onActionManageProjectResourcesTriggered()
 {
     // qDebug() << __func__;
     frmManageProjectResources dialog(this);
+    dialog.setSourceBasePath(QtNoid::App::Core::appExeOrAppBundlePathAsDir().absolutePath());
+    dialog.setDestinationBasePath(SOURCE_FILES_PATH);
     dialog.setSourceFolder(QtNoid::App::Core::appExeOrAppBundlePathAsDir().absoluteFilePath("TestData"));
     dialog.setDestinationFolder(QDir(SOURCE_FILES_PATH).absoluteFilePath("resources/TestData"));
 
@@ -880,18 +882,10 @@ void MainWindow::saveAsSingleFile()
 void MainWindow::updateUI_loadYamlFile(const QString &testPath)
 {
     // qDebug() << __func__ << testPath;
-    // const QSignalBlocker blocker(ui->txtYAML->document());
-    const QString yamlFile = "in.yaml";
-    QString yamlFilePath = QDir(testPath).absoluteFilePath(yamlFile);
-    ui->txtYAML->setToolTip(yamlFilePath);
-    ui->txtYAML->clear();
-
-    if(!QFileInfo::exists(yamlFilePath)) {
-        return;
-    }
-
-    QString yamlContent = QtNoid::Common::File::readAsString(yamlFilePath);
+    QString yamlFilePath;
+    QString yamlContent = QtNoid::Common::File::readAsString("in.yaml", testPath, "*", nullptr, &yamlFilePath);
     ui->txtYAML->setPlainText(yamlContent);
+    ui->txtYAML->setToolTip(yamlFilePath);
     return;
 }
 
@@ -902,35 +896,36 @@ void MainWindow::updateUI_loadExpectedFiles(const QString& testPath)
     if(testPath.isEmpty())
         return;
 
-    ui->txtJsonExpected->clear();
     ui->txtTokensExpected->clear();
-    ui->txtErrorExpected->clear();
 
     // Load Expected JSON file
-    const QString &jsonFilePath = QDir(testPath).absoluteFilePath("in.json");
-    ui->txtJsonExpected->setToolTip(jsonFilePath);
+    QString jsonFilePath;
     ui->txtJsonExpected->setPlainText(
-        QtNoid::Common::File::readAsString(jsonFilePath));
+        QtNoid::Common::File::readAsString("in.json", testPath, "*", nullptr, &jsonFilePath));
+    ui->txtJsonExpected->setToolTip(jsonFilePath);
     ui->tabWidgetExpected->setCurrentWidget(ui->tabJsonExpected);
 
     // Look for "error" file in the same folder and switch to page if present
-    const QString &errorFilePath = QDir(testPath).absoluteFilePath("error");
-    ui->txtErrorExpected->setToolTip(errorFilePath);
-    if(QFileInfo::exists(errorFilePath)) {
-        QString errorContent = QtNoid::Common::File::readAsString(errorFilePath);
+    bool ok;
+    QString errorFilePath;
+    QString errorContent = QtNoid::Common::File::readAsString("error", testPath, "*", &ok, &errorFilePath);
+    if(ok) {
         if(errorContent.isEmpty()){
             errorContent = "Error file is present but it is empty";
         }
+        ui->txtErrorExpected->setToolTip(errorFilePath);
         ui->txtErrorExpected->setPlainText(errorContent);
         ui->tabWidgetExpected->setCurrentWidget(ui->tabErrorExpected);
     }
+    else {
+        ui->txtErrorExpected->clear();
+    }
 
     // Look for "test.event" tokens file
-    const QString &tokensFilePath = QDir(testPath).absoluteFilePath("test.event");
-    ui->txtTokensExpected->setToolTip(tokensFilePath);
+    QString tokensFilePath;
     ui->txtTokensExpected->setPlainText(
-        QtNoid::Common::File::readAsString(tokensFilePath));
-
+        QtNoid::Common::File::readAsString("test.event", testPath, "*", nullptr, &tokensFilePath));
+    ui->txtTokensExpected->setToolTip(tokensFilePath);
 
     return;
 }
@@ -938,19 +933,9 @@ void MainWindow::updateUI_loadExpectedFiles(const QString& testPath)
 void MainWindow::updateUI_loadDescription(const QString &testPath)
 {
     // qDebug() << __func__ << testPath;
-
-    const QString descFile = "===";
-    QString descriptionFilePath = QDir(testPath).absoluteFilePath(descFile);
-    ui->txtDescription->setToolTip(descriptionFilePath);
-    ui->txtDescription->clear();
-
-    if(!QFileInfo::exists(descriptionFilePath)) {
-        // We reset the flag because clear can cause the flag to be active
-        ui->txtDescription->setModified(false);
-        return;
-    }
+    QString descriptionFilePath;
     ui->txtDescription->setText(
-         QtNoid::Common::File::readAsString(descriptionFilePath)
+        QtNoid::Common::File::readAsString("===", testPath, "*", nullptr, &descriptionFilePath)
     );
     ui->txtDescription->setModified(false);
 }

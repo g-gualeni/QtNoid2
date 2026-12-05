@@ -18,15 +18,20 @@
     <layout class="QGridLayout" name="gridLayout_2">
      <item row="0" column="0">
       <widget class="QLabel" name="label_3">
+       <property name="font">
+        <font>
+         <bold>true</bold>
+        </font>
+       </property>
        <property name="text">
         <string>Source Folder</string>
        </property>
       </widget>
      </item>
      <item row="1" column="1">
-      <widget class="QLineEdit" name="txtProjectFolder">
-       <property name="text">
-        <string/>
+      <widget class="FolderComboBox" name="txtProjectFolder">
+       <property name="toolTip">
+        <string>Destination folder: double click to browse</string>
        </property>
        <property name="placeholderText">
         <string>Current project folder</string>
@@ -34,21 +39,78 @@
       </widget>
      </item>
      <item row="1" column="0">
-      <widget class="QLineEdit" name="txtSourceBaseFolder"/>
-     </item>
-     <item row="2" column="0">
-      <widget class="QToolButton" name="cmdUpdate">
-       <property name="text">
-        <string>UPDATE</string>
+      <widget class="FolderComboBox" name="txtSourceBaseFolder">
+       <property name="toolTip">
+        <string>Source folder: double click to browse</string>
        </property>
       </widget>
      </item>
+     <item row="2" column="0">
+      <layout class="QHBoxLayout" name="layoutUpdateButtons">
+       <item>
+        <widget class="QToolButton" name="cmdUpdate">
+         <property name="font">
+          <font>
+           <bold>true</bold>
+          </font>
+         </property>
+         <property name="text">
+          <string>UPDATE</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="cmdFilterModified">
+         <property name="toolTip">
+          <string>Show only the files that are different, or present on one side only</string>
+         </property>
+         <property name="text">
+          <string>Different</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="spacerUpdateButtons">
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>0</width>
+           <height>0</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </item>
      <item row="0" column="1">
       <widget class="QLabel" name="label_4">
+       <property name="font">
+        <font>
+         <bold>true</bold>
+        </font>
+       </property>
        <property name="text">
         <string>Destination Folder</string>
        </property>
       </widget>
+     </item>
+     <item row="2" column="1">
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
      </item>
     </layout>
    </item>
@@ -56,24 +118,40 @@
     <widget class="QTableView" name="tableView"/>
    </item>
    <item>
-    <widget class="QLabel" name="lblTableFooter">
-     <property name="text">
-      <string/>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QDialogButtonBox" name="buttonBox">
-     <property name="orientation">
-      <enum>Qt::Orientation::Horizontal</enum>
-     </property>
-     <property name="standardButtons">
-      <set>QDialogButtonBox::StandardButton::Close</set>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <widget class="QLabel" name="lblTableFooter">
+       <property name="text">
+        <string>lblTableFooter</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QDialogButtonBox" name="buttonBox">
+       <property name="font">
+        <font>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+       <property name="standardButtons">
+        <set>QDialogButtonBox::StandardButton::Close</set>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>FolderComboBox</class>
+   <extends>QComboBox</extends>
+   <header>foldercombobox.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections>
   <connection>
