@@ -111,13 +111,18 @@ Passa a QtNoidJson - Yaml2Json
 	     - [x] readAsString() -> Scrivere doc
 	     - [x] readAsString() -> Scrivere test
 	     - [ ] rivedere readAsString(folder, fileName): implementandola come saveAsTextFIle
-	     - [ ] readAsString(folder, fileName): documentare
-	     - [ ] readAsString(folder, fileName): testare
-	     - [ ] readAsString(folder, fileName): aggiornare esempio YamlToJsonTestSuite
+		     - [ ] scrivere il test
+		     - [ ] scrivere la documentazione
+		     - [ ] rework YamlToJsonTestSuite
 	     - [x] resolveAndPrepareFilePath nuova funzione pubblica
 	     - [x] resolveAndPrepareFilePath documentare
 	     - [x] resolveAndPrepareFilePath testare
 	     - [x] riscrivi saveAsTextFile usando QSaveFile file(fileName); per usare file temporaneo e poi commit.
+	     - [x] `QString tryToGetSubFolderOfAppFolder(const QString &subPath);` calcolo percorso relativo se possibile oppure restituisce  il percorso originale
+		 - [x] `QString tryToGetSubFolderOf(const QString &mainPath, const QString &subPath);` prova a calcolare percorso relativo se possibile oppure restituisce  il percorso originale
+		 - [x] `QString tryToGetSubFolderOfAppFolder(const QDir mainDir, const QString &subPath);` calcolo percorso relativo se possibile oppure restituisce  il percorso originale
+		 - [ ] Rework di FolderComboBox in JsonYamlToJsonTestSuite per usare il nuovo metodo
+		 - [ ] Elimina le vecchie API `tryToGetSubFolderOfAppFolder`
 
 - [x] Libreria **`QtNoidApp`**
 	- [x] Aggiungere la dipendenza da `QtNoidCommon`
@@ -141,11 +146,7 @@ Passa a QtNoidJson - Yaml2Json
 	     - [x] check Core Documentation
 		 - [x] test di `mainWindowFromWidget()`: reference instead of pointer version
 		 - [x] test di `groupNameFromObjectOrClass()`: reference instead of pointer version
-		 - [ ] `QString tryToGetSubFolderOfAppFolder(const QString &subPath);` calcolo percorso relativo se possibile oppure restituisce  il percorso originale
-		 - [ ] `QString tryToGetSubFolderOf(const QString &mainPath, const QString &subPath);` prova a calcolare percorso relativo se possibile oppure restituisce  il percorso originale
-		 - [ ] `QString tryToGetSubFolderOfAppFolder(const QDir mainDir, const QString &subPath);` calcolo percorso relativo se possibile oppure restituisce  il percorso originale
-		 - [ ] Rework di FolderComboBox in JsonYamlToJsonTestSuite per usare il nuovo metodo
-		 - [ ] Elimina le vecchie API `tryToGetSubFolderOfAppFolder`
+
 	- [x] Classe  **`QtNoid::App::Paramter`** 
 		- [x] all json names should be camelCase lowercase
 		- [x] check all properties are in the JsonSchema

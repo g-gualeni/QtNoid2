@@ -9,6 +9,7 @@
 #include <QTime>
 #include <QUrl>
 
+
 namespace QtNoid {
 namespace Common {
 
@@ -197,7 +198,50 @@ bool File::isTextFile(const QFileInfo& fileInfo)
     return false;
 }
 
-QString File::resolveAndPrepareFilePath(const QString& filePath, const QString& basePath, const QString& fileSuffix)
+
+QString File::tryToGetSubFolderOfAppFolder(const QString &subPath)
+{
+    const QString &appFilePath = qApp->applicationDirPath();
+    QDir mainDir;
+    if(appFilePath.contains(".app/Contents/MacOS")){
+        // This is a bundle for macOS
+        QFileInfo FI(appFilePath);
+        QDir dir;
+        FI.setFile(dir.cleanPath(FI.filePath() + "/../../../"));
+        mainDir = QDir(FI.filePath());
+    }
+    else {
+        mainDir = QDir(appFilePath);
+    }
+
+    const QString rel = mainDir.relativeFilePath(subPath);
+    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
+        return rel;
+    }
+    return subPath;
+}
+
+
+QString File::tryToGetSubFolderOf(const QString &mainPath, const QString &subPath)
+{
+    const QDir mainDir(mainPath);
+    const QString rel = mainDir.relativeFilePath(subPath);
+    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
+        return rel;
+    }
+    return subPath;
+}
+
+QString File::tryToGetSubFolderOf(const QDir &mainDir, const QString &subPath)
+{
+    const QString rel = mainDir.relativeFilePath(subPath);
+    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
+        return rel;
+    }
+    return subPath;
+}
+
+QString File::resolveFilePath(const QString& filePath, const QString& basePath, const QString& fileSuffix)
 {
     if(filePath.isEmpty()) {
         return {};
@@ -210,10 +254,6 @@ QString File::resolveAndPrepareFilePath(const QString& filePath, const QString& 
         newPath = QDir(basePath).filePath(filePath);
     }
     QFileInfo fileInfo(newPath);
-
-    if(!QDir().mkpath(fileInfo.absolutePath())){
-        return {};
-    };
 
     QString newFileSuffix = fileSuffix.trimmed();
     if(newFileSuffix != "*") {
@@ -231,7 +271,13 @@ QString File::resolveAndPrepareFilePath(const QString& filePath, const QString& 
 
 QString File::saveAsTextFile(const QString& data, const QString& filePath, const QString& basePath, const QString& fileSuffix)
 {
-    const QString& path = resolveAndPrepareFilePath(filePath, basePath, fileSuffix);
+    const QString& path = resolveFilePath(filePath, basePath, fileSuffix);
+    if(path.isEmpty()) {
+        return {};
+    }
+    if(!QDir().mkpath(QFileInfo(path).absolutePath())){
+        return {};
+    }
 
     auto file = QSaveFile(path);
     if(!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
@@ -248,7 +294,13 @@ QString File::saveAsTextFile(const QString& data, const QString& filePath, const
 
 QString File::saveAsTextFile(const QStringList& data, const QString& filePath, const QString& basePath, const QString& fileSuffix)
 {
-    const QString& path = resolveAndPrepareFilePath(filePath, basePath, fileSuffix);
+    const QString& path = resolveFilePath(filePath, basePath, fileSuffix);
+    if(path.isEmpty()) {
+        return {};
+    }
+    if(!QDir().mkpath(QFileInfo(path).absolutePath())){
+        return {};
+    }
 
     auto file = QSaveFile(path);
     if(!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
@@ -264,34 +316,65 @@ QString File::saveAsTextFile(const QStringList& data, const QString& filePath, c
 }
 
 
-QStringList File::readAsStringList(const QString& absoluteFilePath)
+QStringList File::readAsStringList(const QString& filePath, const QString& basePath, const QString& fileSuffix, bool* ok, QString* resultingFullPath)
 {
-    QFile f(absoluteFilePath);
-    if(!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    if(ok) {
+        *ok = false;
+    }
+
+    // Using filePath, basePath and fileSuffix generate the resulting path
+    const QString resolvedPath = resolveFilePath(filePath, basePath, fileSuffix);
+    if(resultingFullPath) {
+        *resultingFullPath = resolvedPath;
+    }
+    if(resolvedPath.isEmpty()) {
         return {};
     }
-    QTextStream stream(&f);
+
+    QFile inFile(resolvedPath);
+    if(!inFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return {};
+    }
+    QTextStream stream(&inFile);
 
     QStringList lines;
     while (!stream.atEnd()) {
         lines << stream.readLine();
     }
+    inFile.close();
 
-    f.close();
-
+    if(ok) {
+        *ok = true;
+    }
     return lines;
 }
 
-QString File::readAsString(const QString& absoluteFilePath)
+QString File::readAsString(const QString& filePath, const QString& basePath, const QString& fileSuffix, bool* ok, QString* resultingFullPath)
 {
-    QFile f(absoluteFilePath);
-    if(!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    if(ok) {
+        *ok = false;
+    }
+
+    const QString resolvedPath = resolveFilePath(filePath, basePath, fileSuffix);
+    if(resultingFullPath) {
+        *resultingFullPath = resolvedPath;
+    }
+    if(resolvedPath.isEmpty()) {
         return {};
     }
-    QTextStream stream(&f);
+
+    QFile inFile(resolvedPath);
+    if(!inFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return {};
+    }
+    QTextStream stream(&inFile);
 
     QString content = stream.readAll();
-    f.close();
+    inFile.close();
+
+    if(ok) {
+        *ok = true;
+    }
     return content;
 }
 

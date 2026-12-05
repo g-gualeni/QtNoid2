@@ -22,7 +22,7 @@ As a sibling of the `QtNoid::Common::File` class:
 	- Runs in a worker thread and reports progress via signals
 	  (files processed, bytes processed, current file name)
 	- Can be cancelled at any time
-	- Used by QtNoid::UiCommon::FileMarshalDialog
+	- Used by `QtNoid::UiCommon::FileOperationDialog`
 
 ## QtNoidApp library
 -> No planned updates
@@ -86,6 +86,10 @@ this is a collection of simple functionality that all desktop application need, 
 - [ ] **QtNoid::UiCommon::Yaml**: 
 	- help the creation of a YAML script.
 
+- [ ] **QtNoid::UiCommon::Compare**: rework from JsonYamlToJsonTestSuite
+	- Given 2 folders
+	- Compares files content and create a UI that can be used to manually updated changed files.
+	- It opens also a compare text view to spot the differences
 
 
 ---
@@ -93,7 +97,7 @@ this is a collection of simple functionality that all desktop application need, 
 ## QtNoid::UiLogger:
 this is a library with all you need to get logger from a device, save them, merge, display, rotate log files, search and so on
 
-## QtNoid::UiDisplay:
+## QtNoid::UiImageDisplay:
 this is a library that handle image display:  ImageViewer with all functionality: Zoom, Pan, Keystone, Pixel value zoom, Histogram, Image Component, Histogram Stretching using CLAHE
 	 **Keystone**: When a projector is tilted up, down, or sideways relative to the wall, the image stops being a perfect rectangle and becomes a **trapezoid** (narrower at one end, wider at the other). The term comes from its resemblance to the wedge-shaped keystone in stone arches.
 
