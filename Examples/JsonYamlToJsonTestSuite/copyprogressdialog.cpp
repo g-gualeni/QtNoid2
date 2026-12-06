@@ -41,6 +41,9 @@ CopyProgressDialog::CopyProgressDialog(QWidget* parent)
 
 void CopyProgressDialog::startCopy(const QString& baseFolder, const QStringList& relPathFiles, const QString& destinationFolder)
 {
+    // qDebug() << __func__ << "baseFolder:" << baseFolder
+    //          << "\ndestinationFolder:" << destinationFolder;
+
     m_baseFolder = baseFolder.endsWith('/') ? baseFolder : baseFolder + '/';
     m_files = relPathFiles;
     m_destinationFolder = destinationFolder;

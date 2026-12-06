@@ -518,8 +518,12 @@ bool MainWindow::generateTestDataFromResource(const QString& dataPrefix)
 
     // Destination path is in CWD + dataPrefix
     QString baseOutputPath = dataPrefix;
-    baseOutputPath.remove(":");
+    baseOutputPath.remove(":/"); // Make it a relative path
+    // qDebug() << __func__ << baseOutputPath;
     baseOutputPath = QtNoid::App::Core::appExeOrAppBundlePathAsDir().absoluteFilePath(baseOutputPath);
+    // qDebug() << __func__ << baseOutputPath;
+    // qDebug() << __func__ << QtNoid::App::Core::appExeOrAppBundlePathAsDir();
+
 
     QtNoid::Common::File QtNoidFile;
     const QStringList testDataFiles = QtNoidFile.listSubPathRecursively(dataPrefix);
