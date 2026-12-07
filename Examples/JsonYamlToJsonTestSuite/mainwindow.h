@@ -66,6 +66,7 @@ private:
     void saveSingleFile();
     void saveAsSingleFile();
 
+    void updateUI_loadSingleYamlFile(const QString& yamlFile);
     void updateUI_loadYamlFile(const QString& testPath);
     void updateUI_loadExpectedFiles(const QString& testPath);
     void updateUI_loadDescription(const QString& testPath);

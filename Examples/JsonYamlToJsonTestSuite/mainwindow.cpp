@@ -333,8 +333,7 @@ void MainWindow::tabWidgetSourceUiUpdate()
     if(ui->tabWidgetSource->currentWidget() == ui->tabSingleFile) {
         ui->verticalLayoutWidget->setVisible(false);
         QString singlePath = singleFilePath();
-        const QString &testPath = QFileInfo(singlePath).absolutePath();
-        updateUI_loadYamlFile(testPath);
+        updateUI_loadSingleYamlFile(singlePath);
         updateUI_tabInputYamlTitle();
         updateUI_convertYamlToJson();
         updateUI_statusBar(singlePath);
@@ -361,6 +360,9 @@ void MainWindow::tabWidgetSourceUiUpdate()
 void MainWindow::fileOpenSingleFile()
 {
     QString currentPath = singleFilePath();
+
+    // qDebug() << __func__ << "currentPath" << currentPath;
+
     QString fileName = QFileDialog::getOpenFileName(this,
                                                     tr("Load YAML File"), currentPath,
                                                     tr("YAML Files (*.yml *.yaml);;All Files (*)"));
@@ -505,7 +507,7 @@ void MainWindow::updateUI_tabExpectedTokensTitle()
 
 void MainWindow::onActionLoadYAMLTriggered()
 {
-    qDebug()<< __func__;
+    // qDebug()<< __func__;
     if(!confirmDiscardTestDatasetChanges()) {
         return;
     }
@@ -867,7 +869,7 @@ void MainWindow::saveSingleFile()
 
 void MainWindow::saveAsSingleFile()
 {    
-    qDebug() << __func__;
+    // qDebug() << __func__;
     const QString currentPath = singleFilePath();
 
     const QString fileName = QFileDialog::getSaveFileName(this,
@@ -880,6 +882,14 @@ void MainWindow::saveAsSingleFile()
 
     setSingleFilePath(fileName);
     saveSingleFile();
+}
+
+void MainWindow::updateUI_loadSingleYamlFile(const QString &yamlFile)
+{
+    // qDebug() << __func__ << yamlFile;
+    QString yamlContent = QtNoid::Common::File::readAsString(yamlFile);
+    ui->txtYAML->setPlainText(yamlContent);
+    ui->txtYAML->setToolTip(yamlFile);
 }
 
 
@@ -1159,20 +1169,18 @@ QString MainWindow::collectionFolderPath() const
 
 void MainWindow::setSingleFilePath(const QString& path)
 {
-    QString rel = QtNoid::App::Core::appExeOrAppBundlePathAsDir().relativeFilePath(path);
-
-    bool inside = QDir::isRelativePath(rel) && !rel.startsWith("../") && rel != "..";
-    if(inside) {
-        ui->txtSingleFilePath->setText(rel);
-    }
-    else {
-        ui->txtSingleFilePath->setText(path);
-    }
+    const QString &rel = QtNoid::Common::File::tryToGetSubFolderOfAppFolder(path);
+    ui->txtSingleFilePath->setText(rel);
 }
 
 QString MainWindow::singleFilePath() const
 {
-    return ui->txtSingleFilePath->text();
+    QString current = ui->txtSingleFilePath->text();
+    // qDebug() << __func__ << current <<"isRelativePath:" << QDir::isRelativePath(current);
+    if(QDir::isRelativePath(current)){
+        current = QtNoid::App::Core::appExeOrAppBundlePathAsDir().absoluteFilePath(current);
+    }
+    return current;
 }
 
 QString MainWindow::currentTestAbsolutePath() const
@@ -1225,8 +1233,7 @@ void MainWindow::setCurrentSourceWidget(QWidget* widget)
     if(ui->tabWidgetSource->currentWidget() == ui->tabSingleFile){
         // Single File Tab
         const QString fileName = singleFilePath();
-        const QString &testPath = QFileInfo(fileName).path();
-        updateUI_loadYamlFile(testPath);
+        updateUI_loadSingleYamlFile(fileName);
         updateUI_tabInputYamlTitle();
         updateUI_convertYamlToJson();
         updateUI_recentFiles(fileName);

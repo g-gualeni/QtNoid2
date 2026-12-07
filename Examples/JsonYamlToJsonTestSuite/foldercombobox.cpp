@@ -137,7 +137,8 @@ bool FolderComboBox::createNewFolder()
 
 void FolderComboBox::selectFolder()
 {
-    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this);
+    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) <<
+    //     "absolutePath:" << absolutePath();
 
     if(m_confirmDiscardChanges && !m_confirmDiscardChanges()){
         return;
@@ -148,32 +149,37 @@ void FolderComboBox::selectFolder()
         this,
         tr("Select Destination Folder"),
         absolutePath()
+        // QtNoid::App::Core::appExeOrAppBundleDirPath() + "/TestData/QtNoid-yaml2Json-test/QtNoid-2.2.0"
         );
 
     if (newPath.isEmpty()) {
         return;
     }
 
-    // Check if relative or absolute
-    QString relPath = QtNoid::Common::File::tryToGetSubFolderOf(m_baseAbsoluteDir, newPath);
+    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) <<
+    //     "newPath:" << newPath;
 
     if (m_validator) {
         QString custom;
-        if (!m_validator(relPath, &custom)) {
+        if (!m_validator(newPath, &custom)) {
             QString error = custom.isEmpty() ? tr("Folder not accepted") : custom;
             // qDebug() << __func__ << error << relPath;
 
             QMessageBox::warning(this, tr("Folder not valid"),
                                  tr("The folder:\n%1\n\nIs not acceptable.\n\n%2")
-                                     .arg(QDir::toNativeSeparators(relPath), error));
+                                     .arg(QDir::toNativeSeparators(newPath), error));
 
             return;
         }
     }
 
+    QString relPath;
     if (m_refiner) {
-        relPath = m_refiner(relPath);
+        relPath = m_refiner(newPath);
     }
+
+    // Check if relative or absolute
+    relPath = QtNoid::Common::File::tryToGetSubFolderOf(m_baseAbsoluteDir, relPath);
 
     // Check if it is the same path
     // if (QFileInfo(relPath) == QFileInfo(path())) { - not usable for relative path

@@ -102,3 +102,4 @@ set(PROJECT_DOCS
 add_custom_target(${PROJECT_NAME}Docs SOURCES ${PROJECT_DOCS})
 
 
+add_subdirectory(spikes/TetsOpenFolder)

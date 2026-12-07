@@ -390,7 +390,13 @@ Passa a QtNoidJson - Yaml2Json
 * 
 
  
-
+## Testing JsonYamlToJsonTestSuite con macOS
+- [ ] Non va il refine del JsonYamlToJsonTestSuite
+- [x] Sistemare config default per il single file
+- [x] Creare un esempio base per il single file
+- [x] Non va il calcolo del path relativo per SingleFile
+- [ ] I pacchetti che genera non possono essere eseguiti
+- [ ] 
 
 
 

@@ -5,10 +5,10 @@
                 "MainWindow": {
                     "parameters": [
                         {
-                            "geometry": "AdnQywADAAAAAAC6AAABUwAAA3QAAANtAAAAugAAAXIAAAN0AAADbQAAAAAAAAAAB4AAAAC6AAABcgAAA3QAAANt"
+                            "geometry": "AdnQywADAAAAAAGi///81gAABCn///7xAAABov///PYAAAQp///+8QAAAAEAAAAAB4AAAAGi///89gAABCn///7x"
                         },
                         {
-                            "splitter": "AAAA/wAAAAEAAAADAAAAhQAAAIUAAACFAf////8BAAAAAQA="
+                            "splitter": "AAAA/wAAAAEAAAADAAAAlQAAAIUAAACVAf////8BAAAAAQA="
                         },
                         {
                             "collectionFolderList": {
@@ -20,16 +20,17 @@
                             }
                         },
                         {
-                            "yamlTestCollectionListCurrent": -1
+                            "yamlTestCollectionListCurrent": 0
                         },
                         {
                             "sourceMode": "tabCollection"
                         },
                         {
-                            "singleFilePath": "D:/TestModel/pippo.yaml"
+                            "singleFilePath": "TestData/SingleFileExamples/SingleFileTest.yaml"
                         },
                         {
                             "recentSingleFiles": [
+                                "/Users/QtQb/GitHub/g-gualeni QtNoid2 public/build/Qt_6_12_1_for_macOS_Debug/Examples/JsonYamlToJsonTestSuite/TestData/SingleFileExamples/SingleFileTest.yaml",
                                 "D:/TestModel/pippo.yaml"
                             ]
                         }
