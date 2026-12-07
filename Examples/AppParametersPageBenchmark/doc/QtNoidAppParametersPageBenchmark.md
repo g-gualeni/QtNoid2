@@ -15,7 +15,7 @@ The last 2 test are to compare how faster is binding compared to the classical S
 
 ## macOS
 
-![AppParameterListBenchmark-macOS](AppParameterListBenchmark-macOS.png)
+![AppParameterListBenchmark-macOS](QtNoidAppParametersPageBenchmark-macos.png)
 
 
 ⬆[Examples](../../Examples.md)

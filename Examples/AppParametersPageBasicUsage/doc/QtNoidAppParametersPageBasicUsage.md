@@ -9,7 +9,7 @@ And when each single paramter is modified, it is printed in bold.
 
 ## ==macOS - UPDATE
 
-![AppParameterListBasicUsage-macOS](AppParameterListBasicUsage-macOS.png)
+![AppParameterListBasicUsage-macOS](QtNoidAppParametersPageBasicUsage-macos.png)
 
 ⬆[Examples](../../Examples.md)
 

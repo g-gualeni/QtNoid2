@@ -40,19 +40,19 @@ Passa a QtNoidJson - Yaml2Json
 - [x] Revisione QtNoid::App::Parameter
 - [x] Rinominare la classe ParameterList in ParametersPage per renderla più comprensibile
 
-- [ ] Esempio **QtNoid Core Basic Usage** 
+- [x] Esempio **QtNoid Core Basic Usage** 
 	**[QtNoidCoreBasicUsage](Examples/CoreBasicUsage/doc/QtNoidCoreBasicUsage.md)**
-	- [ ] Aggiornare screenshot macOS
-- [ ] Esempio **QtNoid::Common Basic Usage**  
+	- [x] Aggiornare screenshot macOS
+- [x] Esempio **QtNoid::Common Basic Usage**  
 	- [x] Dialog review with testing for relative and absolute path
 	- [x] Form Geometry stored in JSON
 	- [x] Recent folder list stored
 	- [x] Example documentation
 	- [x] Screenshot Win11
 	- [x] Inserire save restore combo box
-	- [ ] Aggiornare screenshot macOS
+	- [x] Aggiornare screenshot macOS
 
-- [ ] Esempio **QtNoid Common Text Basic Usage
+- [x] Esempio **QtNoid Common Text Basic Usage
 	[QtNoidCommonTextBasicUsage](Examples/CommonTextBasicUsage/doc/QtNoidCommonTextBasicUsage.md)**
 	- [x] Creare esempio per QtNoid::Common::Text Basic Usage
 	- [x] `tokenize()`
@@ -60,17 +60,17 @@ Passa a QtNoidJson - Yaml2Json
 	- [x] `convertToSnakeCase()`
 	- [x] Inserire Screenshot Win11
 	- [x] Aggiornare Doc
-	- [ ] Inserire screenshot macOS
+	- [x] Inserire screenshot macOS
 
-- [ ] Esempio **QtNoid App Core Basic Usage**  [QtNoidAppCoreBasicUsage](Examples/AppCoreBasicUsage/doc/QtNoidAppCoreBasicUsage.md)
+- [x] Esempio **QtNoid App Core Basic Usage**  [QtNoidAppCoreBasicUsage](Examples/AppCoreBasicUsage/doc/QtNoidAppCoreBasicUsage.md)
 	- [x] update to support the new `appExeOrAppBundleDirPath()` API
 	- [x] Aggiornare UI
 	- [x] Update labels using bold 
 	- [x] Update Screenshot win11
 	- [x] Aggiornare Doc
-	- [ ] Aggiornare screenshot macOS
+	- [x] Aggiornare screenshot macOS
 
-- [ ] Esempio **QtNoid App Parameter Basic Usage [QtNoidAppParameterBasicUsage](Examples/AppParameterBasicUsage/doc/QtNoidAppParameterBasicUsage.md)**
+- [x] Esempio **QtNoid App Parameter Basic Usage [QtNoidAppParameterBasicUsage](Examples/AppParameterBasicUsage/doc/QtNoidAppParameterBasicUsage.md)**
 	- [x] Fare in modo che la modifica al preset salvi la configurazione nel json
 	- [x] Modificare la funzione updateStatusBar() per gestire messaggio e value
 	- [x] Log rivisto per renderlo più intelleggibile
@@ -82,18 +82,18 @@ Passa a QtNoidJson - Yaml2Json
 	- [x] Aggiornare Doc
 	- [x] Aggiornare screenshot macOS
 
-- [ ] Esempio **QtNoid App ParametersPage Basic Usage 
+- [x] Esempio **QtNoid App ParametersPage Basic Usage 
     [QtNoidAppParametersPageBasicUsage](Examples/AppParametersPageBasicUsage/doc/QtNoidAppParametersPageBasicUsage.md)
 	- [x] Aggiornare UI
 	- [x] Aggiornare documentazione
 	- [x] Aggiornare screenshot Win11
-	- [ ] Aggiornare screenshot macOS
+	- [x] Aggiornare screenshot macOS
 
-- [ ] Esempio **QtNoid App ParametersPage Benchmark** [QtNoidAppParametersPageBenchmark](Examples/AppParametersPageBenchmark/doc/QtNoidAppParametersPageBenchmark.md)
+- [x] Esempio **QtNoid App ParametersPage Benchmark** [QtNoidAppParametersPageBenchmark](Examples/AppParametersPageBenchmark/doc/QtNoidAppParametersPageBenchmark.md)
 	- [x] Aggiornare UI
 	- [x] Scrivere la documentazione
 	- [x] Screenshot Win11
-	- [ ] Screenshot macOS
+	- [x] Screenshot macOS
 
 * [x] Libreria **`QtNoidCore`**
 	* [x] Check again
