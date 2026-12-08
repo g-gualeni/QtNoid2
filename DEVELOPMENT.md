@@ -290,16 +290,7 @@ Passa a QtNoidJson - Yaml2Json
 	- [x] Rimuovere JSON Txt2Json Basic Usage example
 	- [x] QtNoidJson.md - aggiungere pagina per Yaml2Json
 	- [x] Incorporare rapidyaml come libreria
-	- [ ] Creare un metodo per fare da json a yaml
-	- [ ] Provare a compilare su macOS
-	- [ ] ==🟡Come faccio a rendere esplicita la dipendenza da rapidyaml?==
-	- [ ] Non mi piace dipendere da GitHub per compilare, meglio qualcosa di statico
-	- [ ] Form Creazione nuovi test case
-	- [ ] Aggiornare gli usecase usando 2 livelli
-	- [ ] 
 
-
- 
 
 # QtNoidJson-DEV
 - [ ] Esempio **QtNoid::Json::Yaml2Json JsonYamlToJsonTestSuite**
@@ -377,28 +368,25 @@ Passa a QtNoidJson - Yaml2Json
 		- [x] Mettere le intestazioni della tabella in bold per renderle più leggibili
 		- [x] Gestire il caso cancellazione ovvero dal lato del file esistente orfano mettere ->x come comando per cancellarlo
 		- [x] Gestire il file compare nel caso in cui il file sia solo da un lato aprendo solo il file esistente, mentre adesso non apre niente
-	- [ ] Implementare il caso in cui voglio cancellare un test case. Creare una piccola form con i nomi dei file che vengono cancellati e il nome della cartella da cancellare
+	- [x] Implementare il caso in cui voglio cancellare un test case. 
+	- [x] Implementare cancellazione di un yaml file singolo
+	- [ ] Gestione Help
+		- [x] Creazione automatica risorse dalla cartella
+		- [x] Creazione file user guide .md
+		- [x] Integrazione nel visualizzatore
+		- [x] Generare una classe per visualizzare file md
+		- [ ] Aggiornare screenshot usando modalità release
+	- [ ] C'è un problema con il calcolo del path quando creo un nuovo  test set.
+
 
 	- [ ] Capire come far funzionare il doppio click per aprire la ricerca della cartella
 
 
-	- [ ] Mostrare un messaggio se il file atteso e quello caricato non sono gli stessi, usando confronto tra modelli json
-	
- 
-* Creare il dataset per i numeri
-* Creare il dataset per gli oggetti
-* 
-
- 
 ## Testing JsonYamlToJsonTestSuite con macOS
-- [ ] Non va il refine del JsonYamlToJsonTestSuite
+- [x] Non va il refine del JsonYamlToJsonTestSuite
 - [x] Sistemare config default per il single file
 - [x] Creare un esempio base per il single file
 - [x] Non va il calcolo del path relativo per SingleFile
-- [ ] I pacchetti che genera non possono essere eseguiti
-- [ ] 
-
-
 
 
 
@@ -418,13 +406,7 @@ Passa a QtNoidJson - Yaml2Json
 - [x] Ctrl+S to save
 - [x] Ctrl+J to convert to Json
 - [x] Create new Dataset command and dialog
-
-- [ ] Add automation to init new folder and description
-- [ ] Create a resource manager to copy files into resouces end generate list
-     - [ ] File Copy to prject folder
-     - [ ] Scroll of all prefix
-     - [ ] Update of prefix content
-     
+   
 ## Yaml to Json validation test
 - [ ] Add a run feature that run through all examples and generate a report
 
@@ -439,8 +421,14 @@ Passa a QtNoidJson - Yaml2Json
 - [ ] Run the CLOC-Report.bat and update CLOC-REPORT.md
 - [ ] Update CLOC Report
 - [ ] Update the ReleaseNotes.txt
-- [ ] Cancel the build folder and run the build from scratch for both Debug and 
-    Release, on both windows and macOS
+- [ ] Cancel the build folder and run the build from scratch for both Debug and Release, on both windows and macOS
+- [ ] Under the QtNoid_2_2_0_Win_Qt_6_12_1_llvm_mingw_64_bit
+	- [ ] Zip the library folder as QtNoid2-2.2.0-Win.7z
+	- [ ] Zip the Release\Examples folder as QtNoid2-2.2.0-Win-Examples.7z
+- [ ] Under the QtNoid_2_2_0_macOS_Qt_6_12_1_llvm_mingw_64_bit
+	- [ ] Zip the library folder as QtNoid2-2.2.0-macOS.7z
+	- [ ] Zip the Release\Examples folder as QtNoid2-2.2.0-macOS-Examples.7z
+    
     
 
 

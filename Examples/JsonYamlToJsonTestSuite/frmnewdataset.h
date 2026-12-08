@@ -3,6 +3,8 @@
 
 #include <QDialog>
 
+
+class QShortcut;
 namespace Ui {
 class frmNewDataset;
 }
@@ -34,6 +36,7 @@ private:
 
 private:
     Ui::frmNewDataset* ui;
+    QShortcut* m_screenshotShortcut;
 };
 
 #endif // FRMNEWDATASET_H

@@ -14,6 +14,7 @@ frmNewDataset::frmNewDataset(QWidget* parent)
 {
     ui->setupUi(this);
 
+    m_screenshotShortcut = QtNoid::App::Development::initFullDialogGrabShortcut(this);
 
     connect(ui->cmdBrowseRootFolder, &QToolButton::clicked, ui->txtRootFolder, &FolderComboBox::selectFolder);
     connect(ui->cmdBrowseDatasetFolder, &QToolButton::clicked, ui->txtDatasetFolder, &FolderComboBox::selectFolder);
@@ -27,14 +28,14 @@ frmNewDataset::frmNewDataset(QWidget* parent)
 
     auto newFolderIcon = style()->standardIcon(QStyle::SP_FileDialogNewFolder);
     ui->cmdNewDatasetFolder->setIcon(newFolderIcon);
-    ui->cmdNewDatasetFolder->setIconSize({16,16});
+    ui->cmdNewDatasetFolder->setIconSize({24,24});
 
     auto browseFolderIcon = style()->standardIcon(QStyle::SP_DialogOpenButton);
     ui->cmdBrowseRootFolder->setIcon(browseFolderIcon);
-    ui->cmdBrowseRootFolder->setIconSize({16,16});
+    ui->cmdBrowseRootFolder->setIconSize({24,24});
 
     ui->cmdBrowseDatasetFolder->setIcon(browseFolderIcon);
-    ui->cmdBrowseDatasetFolder->setIconSize({16,16});
+    ui->cmdBrowseDatasetFolder->setIconSize({24,24});
 
 
 

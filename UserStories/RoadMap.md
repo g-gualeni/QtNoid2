@@ -8,6 +8,7 @@
 * [QtNoidApp library](#QtNoidApp%20library)
 * [QtNoid::Json library](#QtNoid%20Json%20library)
 * [QtNoid::UiCommon:](#QtNoid%20UiCommon)
+* Examples
 * **[New Libraries](#New%20Libraries)**
 
 
@@ -25,10 +26,13 @@ As a sibling of the `QtNoid::Common::File` class:
 	- Used by `QtNoid::UiCommon::FileOperationDialog`
 
 ## QtNoidApp library
--> No planned updates
+- [ ] **QtNoid::App::Development**
+	- initFullDialogGrabShortcut improve capability to grab modal dialog using the dialog title or the dialog object name for the destination file name.
+
 
 ## QtNoid::Json library
--> No planned updates
+- [ ] Implement json to yaml method
+- [ ] I don't like the dependency based on GitHub I want something static that can be a backup if the connection to GitHub is not available.
 
 ## QtNoid::UiCommon:
 this is a collection of simple functionality that all desktop application need, so the name common.
@@ -77,25 +81,40 @@ this is a collection of simple functionality that all desktop application need, 
 - [ ] **QtNoid::UiCommon::Log**
 	- UI for log display (Clear / Save to file / load from file)
 
-- [ ] **QtNoid::UiCommon::Doc**
+- [ ] **QtNoid::UiCommon::MdDoc**
 	- Mark Down viewer for documentation with hyperlink triggering web browser
+	- This should be able to read a file from application compiled resources.
+	- This is perfect to create an help file connected to F1.
 
 - [ ] **QtNoid::UiCommon::Settings:**
 	- merge schema and value into an automatically generated dialog.
 
 - [ ] **QtNoid::UiCommon::Yaml**: 
 	- help the creation of a YAML script.
+	- 
 
 - [ ] **QtNoid::UiCommon::Compare**: rework from JsonYamlToJsonTestSuite
 	- Given 2 folders
 	- Compares files content and create a UI that can be used to manually updated changed files.
 	- It opens also a compare text view to spot the differences
 
+---
+# Examples
+# macOS
+- [ ] Examples created for macOS cannot run stand-alone.
+## JsonYamlToJsonTestSuite
+- [ ] Automatic test and report
+- [ ] Show a message if the expected JSON and the calculated JSON are not equal
+- [ ] Implement JSON to YAML
+
+
+
 
 ---
 # New Libraries
 ## QtNoid::UiLogger:
 this is a library with all you need to get logger from a device, save them, merge, display, rotate log files, search and so on
+
 
 ## QtNoid::UiImageDisplay:
 this is a library that handle image display:  ImageViewer with all functionality: Zoom, Pan, Keystone, Pixel value zoom, Histogram, Image Component, Histogram Stretching using CLAHE

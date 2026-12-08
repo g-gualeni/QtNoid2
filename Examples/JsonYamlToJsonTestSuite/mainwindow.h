@@ -28,9 +28,12 @@ private slots:
     void onActionLoadYAMLTriggered();
     void onActionManageProjectResourcesTriggered();
     void onActionOpen_JsonYamlToJsonTestSuite_mdTriggered();
+    void onActionAboutTriggered();
 
     void onActionTestFileListTriggered();
     void onCmdConvertToYAMLClicked();
+
+
 
 private:
     Ui::MainWindow* ui;
@@ -45,6 +48,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     void setCollectionFolderPath(const QString& path);
     QString collectionFolderPath() const;
+    void deleteTestDataset();
     void setSingleFilePath(const QString& path);
     QString singleFilePath() const;
     QString currentTestAbsolutePath() const;
@@ -65,7 +69,9 @@ private:
     void saveTestDataset_updateCurrentSelectedFile(const QString& collectionFolder, const QString& datasetFolder);
     void saveSingleFile();
     void saveAsSingleFile();
+    void deleteSingleFile();
 
+    void updateUI_loadCurrentTest();
     void updateUI_loadSingleYamlFile(const QString& yamlFile);
     void updateUI_loadYamlFile(const QString& testPath);
     void updateUI_loadExpectedFiles(const QString& testPath);
@@ -90,7 +96,9 @@ private:
     void restoreFromAppConfig();
     void saveToAppConfig();
     void createNewFile();
+    void clearSingleFile();
 
+    bool isTestDatasetModified() const;
 
 };
 #endif // MAINWINDOW_H

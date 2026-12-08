@@ -72,6 +72,16 @@
           </property>
          </widget>
         </item>
+        <item>
+         <widget class="QToolButton" name="cmdDeleteSingleFile">
+          <property name="toolTip">
+           <string>Delete current YAML File</string>
+          </property>
+          <property name="text">
+           <string>Del</string>
+          </property>
+         </widget>
+        </item>
        </layout>
       </widget>
       <widget class="QWidget" name="tabCollection">
@@ -187,6 +197,16 @@
             </property>
             <property name="text">
              <string>New</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QToolButton" name="cmdDeleteTestDataset">
+            <property name="toolTip">
+             <string>Delete Current Dataset</string>
+            </property>
+            <property name="text">
+             <string>Del</string>
             </property>
            </widget>
           </item>
@@ -414,6 +434,12 @@
         </item>
         <item>
          <widget class="QPushButton" name="cmdConvertToYAML">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
+          <property name="toolTip">
+           <string>Currently not implemented</string>
+          </property>
           <property name="text">
            <string>&lt;- Convert to YAML</string>
           </property>
@@ -454,11 +480,20 @@
      <string>Development</string>
     </property>
     <addaction name="actionManageProjectResources"/>
+   </widget>
+   <widget class="QMenu" name="menuHelp">
+    <property name="title">
+     <string>Help</string>
+    </property>
     <addaction name="actionOpen_JsonYamlToJsonTestSuite_md"/>
+    <addaction name="separator"/>
+    <addaction name="actionAbout"/>
+    <addaction name="actionAboutQt"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuTest"/>
    <addaction name="menuDevelopment"/>
+   <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="actionLoadYAML">
@@ -521,7 +556,29 @@
   </action>
   <action name="actionOpen_JsonYamlToJsonTestSuite_md">
    <property name="text">
-    <string>Open JsonYamlToJsonTestSuite.md</string>
+    <string>User Guide</string>
+   </property>
+   <property name="statusTip">
+    <string>Open the documentation of the application</string>
+   </property>
+   <property name="shortcut">
+    <string>F1</string>
+   </property>
+  </action>
+  <action name="actionAbout">
+   <property name="text">
+    <string>About...</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::AboutRole</enum>
+   </property>
+  </action>
+  <action name="actionAboutQt">
+   <property name="text">
+    <string>About Qt...</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::AboutQtRole</enum>
    </property>
   </action>
   <action name="actionNew_File_Dataset">

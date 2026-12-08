@@ -5,6 +5,7 @@
 #include "frmmanageprojectresources.h"
 #include "testdatacollections.h"
 #include "copyprogressdialog.h"
+#include "frmdisplaymdfile.h"
 #include "QtNoidJson/QtNoidJson"
 #include "QtNoidCommon/QtNoidCommon"
 #include "QtNoidApp/QtNoidApp"
@@ -22,7 +23,6 @@
 #include <QColorSpace>
 #include <QSaveFile>
 #include <QStringLiteral>
-#include <QTextBrowser>
 
 
 
@@ -31,7 +31,6 @@ MainWindow::MainWindow(QWidget* parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-
 
     m_screenshotShortcut = QtNoid::App::Development::initFullDialogGrabShortcut(this);
     setWindowTitle("QtNoid::Json::YamlToJson Test Suite");
@@ -61,7 +60,6 @@ MainWindow::MainWindow(QWidget* parent)
         }
     });
 
-
     connect(ui->tabWidgetSource, &QTabWidget::currentChanged, this, [&](){
         tabWidgetSourceUiUpdate();
     });
@@ -69,8 +67,6 @@ MainWindow::MainWindow(QWidget* parent)
     updateUI_recentFiles(QString());
     updateUI_txtCurrentFile();
     updateUI_cmdPrevNext();
-
-
 }
 
 MainWindow::~MainWindow()
@@ -95,18 +91,12 @@ void MainWindow::saveToAppConfig()
 
 void MainWindow::createNewFile()
 {
-    qDebug() << __func__;
+    // qDebug() << __func__;
     if(!confirmDiscardTestDatasetChanges()) {
         return;
     }
-    ui->txtSingleFilePath->clear();
-    ui->txtYAML->clear();
-    ui->txtYAML->document()->setModified(false);
-    updateUI_tabInputYamlTitle();
-    ui->txtJsonOutput->clear();
+    clearSingleFile();
 }
-
-
 
 void MainWindow::restoreFromAppConfig()
 {
@@ -136,19 +126,16 @@ void MainWindow::restoreFromAppConfig()
     tabWidgetSourceUiUpdate();
 }
 
-
-
-
 void MainWindow::customizeUI()
 {
     // ui->cmdPrevious->setText("\u2B05");
     // ui->cmdNext->setText("\u27a1\ufe0f"); // ➡️
     const QIcon  save_icon = style()->standardIcon(QStyle::SP_DialogSaveButton);
     ui->cmdSaveTestDataset->setIcon(save_icon);
-    ui->cmdSaveTestDataset->setIconSize({16,16});
+    ui->cmdSaveTestDataset->setIconSize({24,24});
     connect(ui->cmdSaveTestDataset, &QPushButton::clicked, this, &MainWindow::saveTestDataset);
     ui->cmdSaveSingleFile->setIcon(save_icon);
-    ui->cmdSaveSingleFile->setIconSize({16,16});
+    ui->cmdSaveSingleFile->setIconSize({24,24});
     connect(ui->cmdSaveSingleFile, &QPushButton::clicked, this, [&](){
         if(ui->txtSingleFilePath->text().isEmpty()) saveAsSingleFile();
         else saveSingleFile();
@@ -156,10 +143,10 @@ void MainWindow::customizeUI()
 
     const QIcon newFile_icon = style()->standardIcon(QStyle::SP_FileIcon);
     ui->cmdNewTestDataset->setIcon(newFile_icon);
-    ui->cmdNewTestDataset->setIconSize({16,16});
+    ui->cmdNewTestDataset->setIconSize({24,24});
     connect(ui->cmdNewTestDataset, &QToolButton::clicked, this, &MainWindow::createNewTestDataset);
     ui->cmdCreateNewFile->setIcon(newFile_icon);
-    ui->cmdCreateNewFile->setIconSize({16,16});
+    ui->cmdCreateNewFile->setIconSize({24,24});
     connect(ui->cmdCreateNewFile, &QToolButton::clicked, this, &MainWindow::createNewFile);
 
     const QIcon  iconArrowLeft = style()->standardIcon(QStyle::SP_ArrowLeft);
@@ -176,10 +163,22 @@ void MainWindow::customizeUI()
 
     auto browseFolderIcon = style()->standardIcon(QStyle::SP_DialogOpenButton);
     ui->cmdBrowseFolder->setIcon(browseFolderIcon);
-    ui->cmdBrowseFolder->setIconSize({16,16});
+    ui->cmdBrowseFolder->setIconSize({24,24});
 
+    const QIcon deleteFile_icon = style()->standardIcon(QStyle::SP_DialogDiscardButton);
+    ui->cmdDeleteSingleFile->setIcon(deleteFile_icon);
+    ui->cmdDeleteSingleFile->setIconSize({24,24});
+    connect(ui->cmdDeleteSingleFile, &QToolButton::clicked, this, &MainWindow::deleteSingleFile);
+    connect(ui->txtSingleFilePath, &QLineEdit::textChanged, this, [&](const QString& text){
+        ui->cmdDeleteSingleFile->setEnabled(!text.isEmpty());
+    });
+
+    ui->cmdDeleteTestDataset->setIcon(deleteFile_icon);
+    ui->cmdDeleteTestDataset->setIconSize({24,24});
+    connect(ui->cmdDeleteTestDataset, &QToolButton::clicked, this, &MainWindow::deleteTestDataset);
 
     ui->cmdBrowseSingleFile->setText("...");
+    ui->cmdBrowseSingleFile->setFixedSize(ui->cmdSaveSingleFile->sizeHint());
     connect(ui->cmdBrowseSingleFile, &QPushButton::clicked, this, [&](){
         if(!confirmDiscardTestDatasetChanges()) return;
         fileOpenSingleFile();
@@ -190,11 +189,8 @@ void MainWindow::customizeUI()
     connect(ui->cmdConvertToJson, &QPushButton::clicked, this, &MainWindow::updateUI_convertYamlToJson);
     connect(ui->cmdConvertToYAML, &QPushButton::clicked, this, &MainWindow::onCmdConvertToYAMLClicked);
 
-
-
     ui->tabWidgetSource->installEventFilter(this);
     ui->tabWidgetSource->tabBar()->installEventFilter(this);
-
 
     ui->txtDescription->clear();
     connect(ui->txtDescription, &QLineEdit::textEdited, this, [&](){
@@ -214,8 +210,6 @@ void MainWindow::customizeUI()
         updateUI_tabExpectedTokensTitle();
     });
 
-
-
     ui->txtCollectionFolder->setConfirmDiscardChanges([&](){
         // qDebug() << "setConfirmDiscardChanges hook";
         return confirmDiscardTestDatasetChanges();
@@ -230,20 +224,7 @@ void MainWindow::customizeUI()
             return;
         }
         updateUI_scanTestCollectionFolder(collectionFolderPath());
-        updateUI_progressBar();
-        updateUI_txtCurrentFile();
-        updateUI_cmdPrevNext();
-        const QString &testPath = currentTestAbsolutePath();
-        updateUI_loadDescription(testPath);
-        updateUI_descriptionLabel();
-        updateUI_loadYamlFile(testPath);
-        updateUI_tabInputYamlTitle();
-        updateUI_loadExpectedFiles(testPath);
-        updateUI_tabExpectedJsonTitle();
-        updateUI_tabExpectedErrorTitle();
-        updateUI_tabExpectedTokensTitle();
-        updateUI_convertYamlToJson();
-        updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
+        updateUI_loadCurrentTest();
     });
 
     connect(ui->txtCurrentFile, &QComboBox::currentIndexChanged, this, [&](int index){
@@ -251,25 +232,14 @@ void MainWindow::customizeUI()
             return;
         }
         m_yamlTestCollectionListCurrent = index;
-        updateUI_progressBar();
-        updateUI_txtCurrentFile();
-        updateUI_cmdPrevNext();
-        const QString &testPath = currentTestAbsolutePath();
-        updateUI_loadDescription(testPath);
-        updateUI_descriptionLabel();
-        updateUI_loadYamlFile(testPath);
-        updateUI_tabInputYamlTitle();
-        updateUI_loadExpectedFiles(testPath);
-        updateUI_tabExpectedJsonTitle();
-        updateUI_tabExpectedErrorTitle();
-        updateUI_tabExpectedTokensTitle();
-        updateUI_convertYamlToJson();
-        updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
+        updateUI_loadCurrentTest();
     });
 
     // QAction
     connect(ui->actionManageProjectResources, &QAction::triggered, this, &MainWindow::onActionManageProjectResourcesTriggered);
     connect(ui->actionOpen_JsonYamlToJsonTestSuite_md, &QAction::triggered, this, &MainWindow::onActionOpen_JsonYamlToJsonTestSuite_mdTriggered);
+    connect(ui->actionAbout, &QAction::triggered, this, &MainWindow::onActionAboutTriggered);
+    connect(ui->actionAboutQt, &QAction::triggered, qApp, &QApplication::aboutQt);
 
     connect(ui->actionConvert_To_Json, &QAction::triggered, this, &MainWindow::updateUI_convertYamlToJson);
     connect(ui->actionSave_As, &QAction::triggered, this, &MainWindow::saveAsSingleFile);
@@ -417,6 +387,8 @@ void MainWindow::updateUI_cmdPrevNext()
 
     enabled = (!m_yamlTestCollectionList.isEmpty()) && (m_yamlTestCollectionListCurrent+1 < m_yamlTestCollectionList.count());
     ui->cmdNext->setEnabled(enabled);
+
+    ui->cmdDeleteTestDataset->setEnabled(!m_yamlTestCollectionList.isEmpty());
 }
 
 void MainWindow::updateUI_txtCurrentFile()
@@ -821,20 +793,7 @@ void MainWindow::saveTestDataset_updateCurrentSelectedFile(const QString &collec
     qsizetype index = std::distance(m_yamlTestCollectionList.cbegin(), it);
     // qDebug() << Q_FUNC_INFO << "index:" << index << "target:" << target;
     m_yamlTestCollectionListCurrent = index;
-    updateUI_txtCurrentFile();
-    updateUI_progressBar();
-    updateUI_cmdPrevNext();
-    const QString &testPath = currentTestAbsolutePath();
-    updateUI_loadDescription(testPath);
-    updateUI_descriptionLabel();
-    updateUI_loadYamlFile(testPath);
-    updateUI_tabInputYamlTitle();
-    updateUI_loadExpectedFiles(testPath);
-    updateUI_tabExpectedJsonTitle();
-    updateUI_tabExpectedErrorTitle();
-    updateUI_tabExpectedTokensTitle();
-    updateUI_convertYamlToJson();
-    updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
+    updateUI_loadCurrentTest();
 }
 
 void MainWindow::saveSingleFile()
@@ -982,24 +941,9 @@ void MainWindow::onPreviousTest()
     if(!confirmDiscardTestDatasetChanges()) {
         return;
     }
-
     auto current = m_yamlTestCollectionListCurrent;
     setYamlTestCollectionListCurrent(--current);
-
-    const QString &testPath = currentTestAbsolutePath();
-    updateUI_loadDescription(testPath);
-    updateUI_descriptionLabel();
-    updateUI_loadYamlFile(testPath);
-    updateUI_tabInputYamlTitle();
-    updateUI_loadExpectedFiles(testPath);
-    updateUI_tabExpectedJsonTitle();
-    updateUI_tabExpectedErrorTitle();
-    updateUI_tabExpectedTokensTitle();
-    updateUI_progressBar();
-    updateUI_txtCurrentFile();
-    updateUI_cmdPrevNext();
-    updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
-    updateUI_convertYamlToJson();
+    updateUI_loadCurrentTest();
 }
 
 
@@ -1008,24 +952,9 @@ void MainWindow::onNextTest()
     if(!confirmDiscardTestDatasetChanges()) {
         return;
     }
-
     auto current = m_yamlTestCollectionListCurrent;
     setYamlTestCollectionListCurrent(++current);
-
-    const QString &testPath = currentTestAbsolutePath();
-    updateUI_loadDescription(testPath);
-    updateUI_descriptionLabel();
-    updateUI_loadYamlFile(testPath);
-    updateUI_tabInputYamlTitle();
-    updateUI_loadExpectedFiles(testPath);
-    updateUI_tabExpectedJsonTitle();
-    updateUI_tabExpectedErrorTitle();
-    updateUI_tabExpectedTokensTitle();
-    updateUI_progressBar();
-    updateUI_txtCurrentFile();
-    updateUI_cmdPrevNext();
-    updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
-    updateUI_convertYamlToJson();
+    updateUI_loadCurrentTest();
 }
 
 
@@ -1101,29 +1030,30 @@ void MainWindow::createNewTestDataset()
 
 void MainWindow::onActionOpen_JsonYamlToJsonTestSuite_mdTriggered()
 {
-    QDialog dialog(this);
-    QString fileName = QtNoid::Common::Text::convertToCamelCase(windowTitle()) + ".md";;
-    dialog.setWindowTitle(this->windowTitle() + ": " +  fileName);
-    dialog.resize(800, 600);
-    dialog.restoreGeometry(appConfig->restoreAsByteArray("geometry", dialog.saveGeometry(), "MdViewer"));
+    // User Guide embedded in the resources (resources/Help, prefix /Help)
+    const QString userGuide = QStringLiteral(":/Help/JsonYamlToJsonTestSuiteUserGuide.md");
 
-    auto* browser = new QTextBrowser(&dialog);
-    auto* layout = new QVBoxLayout(&dialog);
-    layout->addWidget(browser);
-
-    QString path = QStringLiteral(SOURCE_FILES_PATH  "/doc/");
-    QFile file(path + fileName);
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QMessageBox::warning(this, "Error", "Unable to open: " + path);
+    frmDisplayMdFile dialog(this);
+    dialog.setWindowTitle(tr("%1: User Guide").arg(windowTitle().remove(QStringLiteral("[*]"))));
+    if (!dialog.setMdFile(userGuide)) {
+        QMessageBox::warning(this, tr("Error"), tr("Unable to open: %1").arg(userGuide));
         return;
     }
-    QString markdown = QString::fromUtf8(file.readAll());
-    browser->setMarkdown(markdown);
-    browser->setOpenExternalLinks(false);
-    browser->setOpenLinks(false);
-
     dialog.exec();
-    appConfig->saveValue("geometry", dialog.saveGeometry(), "MdViewer");
+}
+
+void MainWindow::onActionAboutTriggered()
+{
+    const QString text = tr(
+        "<h3>%1</h3>"
+        "<p>Example application of the <b>QtNoid</b> libraries: it tests the YAML to JSON "
+        "conversion of <code>QtNoid::Json::Yaml2Json</code> against collections of test data, "
+        "such as the official YAML test suite.</p>"
+        "<p>Built with Qt %2, running on Qt %3.</p>"
+        "<p><a href=\"https://github.com/g-gualeni/QtNoid2\">github.com/g-gualeni/QtNoid2</a></p>")
+        .arg(windowTitle().remove(QStringLiteral("[*]")), QStringLiteral(QT_VERSION_STR), QString::fromLatin1(qVersion()));
+
+    QMessageBox::about(this, tr("About %1").arg(windowTitle().remove(QStringLiteral("[*]"))), text);
 }
 
 void MainWindow::setCollectionFolderPath(const QString& path)
@@ -1275,14 +1205,7 @@ bool MainWindow::isSourceChangeRequest(QObject *watched, QEvent *event) const
 
 bool MainWindow::confirmDiscardTestDatasetChanges()
 {
-    bool isModified = false;
-    isModified |= ui->txtYAML->document()->isModified();
-    isModified |= ui->txtDescription->isModified();
-    isModified |= ui->txtJsonExpected->document()->isModified();
-    isModified |= ui->txtErrorExpected->document()->isModified();
-    isModified |= ui->txtTokensExpected->document()->isModified();
-
-    if (!isModified) {
+    if (!isTestDatasetModified()) {
         // No need to ask the user
         return true;
     }
@@ -1322,3 +1245,139 @@ void MainWindow::onCmdConvertToYAMLClicked()
 
 
 
+
+void MainWindow::deleteSingleFile()
+{
+    // singleFilePath() returns the application folder when the path is empty
+    if(ui->txtSingleFilePath->text().isEmpty()) {
+        return;
+    }
+
+    const QString fileName = singleFilePath();
+    const QString nativeName = QDir::toNativeSeparators(fileName);
+
+    if(!QFileInfo(fileName).isFile()) {
+        QMessageBox::warning(this, tr("Delete YAML File"),
+                             tr("%1 does not exist.").arg(nativeName));
+        m_recentFiles.removeFile(fileName);
+        clearSingleFile();
+        return;
+    }
+
+    QString question = tr("Move %1 to the trash?").arg(nativeName);
+    if(ui->txtYAML->document()->isModified()) {
+        question += tr("\n\nThe unsaved changes will be lost.");
+    }
+    const auto answer = QMessageBox::question(this, tr("Delete YAML File"), question,
+                                              QMessageBox::Yes | QMessageBox::No,
+                                              QMessageBox::No);
+    if(answer != QMessageBox::Yes) {
+        return;
+    }
+
+    if(!QFile::moveToTrash(fileName)) {
+        QMessageBox::warning(this, tr("Delete YAML File"),
+                             tr("Cannot move %1 to the trash.").arg(nativeName));
+        return;
+    }
+
+    m_recentFiles.removeFile(fileName);
+    clearSingleFile();
+    updateUI_statusBar(tr("Moved to the trash: %1").arg(nativeName));
+}
+
+void MainWindow::updateUI_loadCurrentTest()
+{
+    updateUI_txtCurrentFile();
+    updateUI_progressBar();
+    updateUI_cmdPrevNext();
+    const QString &testPath = currentTestAbsolutePath();
+    updateUI_loadDescription(testPath);
+    updateUI_descriptionLabel();
+    updateUI_loadYamlFile(testPath);
+    updateUI_tabInputYamlTitle();
+    updateUI_loadExpectedFiles(testPath);
+    updateUI_tabExpectedJsonTitle();
+    updateUI_tabExpectedErrorTitle();
+    updateUI_tabExpectedTokensTitle();
+    updateUI_convertYamlToJson();
+    updateUI_statusBar(yamlStatusBarMsgFromCollectionList());
+}
+
+
+void MainWindow::deleteTestDataset()
+{
+    const QString yamlRelPath = m_yamlTestCollectionList.value(m_yamlTestCollectionListCurrent);
+    if(yamlRelPath.isEmpty()) {
+        return;
+    }
+
+    // Dataset folder relative to the collection, e.g. "Array-001"
+    const QString datasetFolder = QDir::cleanPath(QFileInfo(yamlRelPath).path());
+
+    // in.yaml directly in the collection folder: deleting its folder
+    // would delete the whole collection
+    if(datasetFolder == ".") {
+        QMessageBox::warning(this, tr("Delete Dataset"),
+                             tr("The test is in the root of the collection folder.\n"
+                                "Delete it from the file manager."));
+        return;
+    }
+
+    const QString datasetPath = currentTestAbsolutePath();
+    const QString nativePath = QDir::toNativeSeparators(QDir::cleanPath(datasetPath));
+
+    // Other tests inside the dataset folder (e.g. "UKK6/00/in.yaml") are deleted too
+    const QString prefix = datasetFolder + '/';
+    const auto nestedTests = std::count_if(m_yamlTestCollectionList.cbegin(), m_yamlTestCollectionList.cend(),
+                                           [&](const QString& path) { return path.startsWith(prefix); });
+
+    QString question = tr("Move the dataset folder to the trash?\n\n%1").arg(nativePath);
+    if(nestedTests > 0) {
+        question += tr("\n\nThe folder contains %1 other tests, they will be deleted too.").arg(nestedTests);
+    }
+    if(isTestDatasetModified()) {
+        question += tr("\n\nThe unsaved changes will be lost.");
+    }
+
+    const auto answer = QMessageBox::question(this, tr("Delete Dataset"), question,
+                                              QMessageBox::Yes | QMessageBox::No,
+                                              QMessageBox::No);
+    if(answer != QMessageBox::Yes) {
+        return;
+    }
+
+    if(!QFile::moveToTrash(datasetPath)) {
+        QMessageBox::warning(this, tr("Delete Dataset"),
+                             tr("Cannot move %1 to the trash.").arg(nativePath));
+        return;
+    }
+
+    // Rescan the collection and stay at the same position (or on the last test)
+    const qsizetype oldIndex = m_yamlTestCollectionListCurrent;
+    updateUI_scanTestCollectionFolder(collectionFolderPath());
+    setYamlTestCollectionListCurrent(oldIndex);
+    updateUI_loadCurrentTest();
+    updateUI_statusBar(tr("%1 moved to trash").arg(nativePath));
+
+}
+
+bool MainWindow::isTestDatasetModified() const
+{
+    return ui->txtDescription->isModified()
+        || ui->txtYAML->document()->isModified()
+        || ui->txtJsonExpected->document()->isModified()
+        || ui->txtErrorExpected->document()->isModified()
+        || ui->txtTokensExpected->document()->isModified();
+}
+
+
+void MainWindow::clearSingleFile()
+{
+    ui->txtSingleFilePath->clear();
+    ui->txtYAML->clear();
+    ui->txtYAML->document()->setModified(false);
+    updateUI_tabInputYamlTitle();
+    ui->txtJsonOutput->clear();
+    ui->txtErrorOutput->clear();
+}
