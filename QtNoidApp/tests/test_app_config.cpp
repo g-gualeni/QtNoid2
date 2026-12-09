@@ -22,6 +22,7 @@ private slots:
     void testDefaultConstructor();
     void testConstructorWithName();
     void testConstructorWithJson();
+    void testConstructorWithJsonReadOnlyParameterKeepsPersistedValue();
     void testConfigUniqueId();
 
     // Property tests
@@ -266,6 +267,38 @@ void TestQtNoidAppConfig::testConstructorWithJson()
     QCOMPARE(config.count(), 1);
     QVERIFY(config.contains("Settings"));
     QCOMPARE(config.parametersCount("Settings"), 2);
+}
+
+void TestQtNoidAppConfig::testConstructorWithJsonReadOnlyParameterKeepsPersistedValue()
+{
+    // Schema: one page "Settings" with one readOnly parameter "deviceId"
+    QJsonObject deviceIdSchema({{"deviceId", QJsonObject({{"readOnly", true}})}});
+    QJsonObject page1Main({{"parameters", QJsonArray({deviceIdSchema})}});
+    QJsonObject page1Schema({{"settings", page1Main}});
+    QJsonObject schemaMain({{"pages", QJsonArray({page1Schema})}});
+    QJsonObject schema({{"testConfig", schemaMain}});
+
+    // Value: the same page/parameter, with the persisted value that should survive the load
+    QJsonObject deviceIdValue({{"deviceId", "ABC123"}});
+    QJsonObject valuePage1Main({{"parameters", QJsonArray({deviceIdValue})}});
+    QJsonObject valuePage1({{"settings", valuePage1Main}});
+    QJsonObject valueMain({{"pages", QJsonArray({valuePage1})}});
+    QJsonObject value({{"testConfig", valueMain}});
+
+    Config config(schema, value, this);
+
+    // qDebug() << config.toJsonValues();
+
+    // Sanity: the parameter schema was applied (readOnly took effect)
+    auto* page = config.page("settings");
+    QVERIFY(page != nullptr);
+    Parameter* param = page->parameter("deviceId");
+    if(param == nullptr) QFAIL("...");
+    QVERIFY(param->readOnly());
+
+    // This is the actual regression check: the persisted value "ABC123"
+    // must survive the load even though the parameter is readOnly.
+    QCOMPARE(config.restoreAsString("deviceId", "", "settings"), QString("ABC123"));
 }
 
 void TestQtNoidAppConfig::testConfigUniqueId()

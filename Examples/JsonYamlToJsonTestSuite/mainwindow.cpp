@@ -77,8 +77,7 @@ MainWindow::~MainWindow()
 
 void MainWindow::saveToAppConfig()
 {
-    const QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(this);
-    appConfig->setName(windowTitle());
+    const QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(this);    
     appConfig->saveValue("geometry", saveGeometry(), pageName);
     appConfig->saveValue("splitter", ui->splitter->saveState(), pageName);
     auto comboJ = QtNoid::UiCommon::Core::saveComboBoxTextItems(ui->txtCollectionFolder);
@@ -973,6 +972,7 @@ void MainWindow::initAppConfigFile()
     if(!appConfig->load()) {
         qDebug() << __func__ << "Fail to load " << appConfig->fileName();
     }
+    appConfig->setName(windowTitle());
 }
 
 

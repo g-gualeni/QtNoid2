@@ -383,13 +383,17 @@
 		- [x] Gestire il file compare nel caso in cui il file sia solo da un lato aprendo solo il file esistente, mentre adesso non apre niente
 	- [x] Implementare il caso in cui voglio cancellare un test case. 
 	- [x] Implementare cancellazione di un yaml file singolo
-	- [ ] Gestione Help
+	- [x] Gestione Help
 		- [x] Creazione automatica risorse dalla cartella
 		- [x] Creazione file user guide .md
 		- [x] Integrazione nel visualizzatore
 		- [x] Generare una classe per visualizzare file md
-		- [ ] Aggiornare screenshot usando modalità release
+		- [x] Aggiornare screenshot usando modalità release
 	- [x] C'è un problema con il calcolo del path quando creo un nuovo  test set.
+- [x] Documentation of **QtNoid::Json::Yaml2Json JsonYamlToJsonTestSuite**
+	- [ ] Creare screenshot Win11
+	- [ ] Creare screenshot macOS
+	- [ ] Aggiornare doc QtNoidJsonYamlToJsonTestSuite.md in modo che sia allineato con gli altri esempi.
 
 ## Testing JsonYamlToJsonTestSuite con macOS
 - [x] Non va il refine del JsonYamlToJsonTestSuite
@@ -397,8 +401,11 @@
 - [x] Creare un esempio base per il single file
 - [x] Non va il calcolo del path relativo per SingleFile
 
-
-
+# Final analysis 
+- [ ] There is an error with QtNoid::App::Config, in the constructor using JSON and Schema. Since schema is applied before value, read only values are always empty.
+- [ ] Risolto problema di ricerca dati - finire di sistemare i warnings
+- [ ] ![](Pasted%20image%2020261209132841.png)
+ 
 
 
 ---

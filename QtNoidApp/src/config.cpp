@@ -121,10 +121,9 @@ Config::Config(const QJsonObject &schemaConfig, const QJsonObject &valueConfig, 
         return;
     }
 
-    schemaFromJson(schemaConfig);
     valuesFromJson(valueConfig);
+    schemaFromJson(schemaConfig);
     captureBaseline();
-
 }
 
 Config::~Config()
@@ -382,14 +381,14 @@ void Config::setSchemaModified(bool modified)
 void Config::resetSchemaModifications()
 {
     const QMetaObject *mo = metaObject();
-    for (const QByteArray &propName : m_schemaBaseline.keys()) {
+    for (const auto& [propName, baselineValue] : m_schemaBaseline.asKeyValueRange()) {
         auto idx = mo->indexOfProperty(propName);
         if (idx < 0) {
             continue;
         }
         QMetaProperty prop = mo->property(idx);
         if (prop.isWritable()) {
-            prop.write(this, m_schemaBaseline.value(propName));
+            prop.write(this, baselineValue);
         }
     }
 
