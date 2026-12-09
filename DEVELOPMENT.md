@@ -19,7 +19,7 @@
 - Implementation of QtNoid::App::Development class to help the application    development
 - Implementation of `QtNoid::UiCommon::Core` class with just 2 methods: `restoreComboBoxTextItems() saveComboBoxTextItems()`
 - Review of Parameter / ParametersPage after deriving Config / ConfigFile / ConfigGlobal
-- New release using Qt 5.12
+- New release using Qt 5.12.1
 - Release of QtNoid2 version 2.2.0
 
 # Library Hierarchy
@@ -30,9 +30,6 @@
 * QtNoidJson
 
 
-
-# Da fare
-Passa a QtNoidJson - Yaml2Json
 
 # Progress Status
 
@@ -242,7 +239,7 @@ Passa a QtNoidJson - Yaml2Json
 		- [x] Controllo generale
 		- [x] Controllo dei test
 		- [x] Controllo documentazione
-	- [ ] Classe **`QtNoid::App::Development`**
+	- [x] Classe **`QtNoid::App::Development`**
 		- [x] move initFullDialogGrabShortcut to Development  
 		- [x] initFullDialogGrabShortcut(): 
 			- [x] Add -windows and -macOs to the screenshot and update doc
@@ -268,7 +265,7 @@ Passa a QtNoidJson - Yaml2Json
 			 - [x] Controllo documentazione
 			 - [x] Rivedere il salvatagio usando QSaveFile e provare il file prima di cancellare il vecchio. Potrei anche mostrare un pop-up per segnalare che tutto è andato bene o che c'è stato un errore
 
-- [ ] Libreria **`QtNoidUiCommon`**
+- [x] Libreria **`QtNoidUiCommon`**
 	- [x] classe **`QtNoid::UiCommon::Core`** 
 		- [x] Documentare `restoreComboBoxTextItems()` 
 		- [x] Documentare `saveComboBoxTextItems()` 
@@ -285,15 +282,31 @@ Passa a QtNoidJson - Yaml2Json
 		* [x] aggiorna la lista quando viene inserito un nuovo file, che diventa il primo della lista e poi controlla che il file non fosse già presente e controlla che la lunghezza della lista sia di ... 10 elementi
 		* [x] inserire setter/getter per numero di elementi della lista
 
-- [ ]  Libreria **`QtNoidJson`**
+- [x]  Libreria **`QtNoidJson`**
 	- [x] Rimuovere Txt2Json
 	- [x] Rimuovere JSON Txt2Json Basic Usage example
 	- [x] QtNoidJson.md - aggiungere pagina per Yaml2Json
 	- [x] Incorporare rapidyaml come libreria
 
 
-# QtNoidJson-DEV
-- [ ] Esempio **QtNoid::Json::Yaml2Json JsonYamlToJsonTestSuite**
+# QtNoidJson
+
+# YAML to JSON test suite example
+- [x] Scaffolding
+	- [x] Store all the yaml suite in a config file and add a method to
+	          generate in the installation folder
+	- [x] App Configuration management using QtNoid::App::Config (appConfig)
+	     - [x] Save/Restore Geometry
+	     - [x] Save restore recent file
+	- [x] Add the screenshot command
+	- [x] Add the debug menu that can save current config to app resources?
+	- [x] Restore app config file from resources, the first time.
+	- [x] Save Dataset command and dialog
+	- [x] Ctrl+S to save
+	- [x] Ctrl+J to convert to Json
+	- [x] Create new Dataset command and dialog
+
+- [x] Development of **QtNoid::Json::Yaml2Json JsonYamlToJsonTestSuite**
 	- [x] Sistemare save / restore dei parametri iniziali
 	- [x] Inserire Tab per selezionale modalità file o collection
 		- [x] Crea il tab
@@ -376,11 +389,7 @@ Passa a QtNoidJson - Yaml2Json
 		- [x] Integrazione nel visualizzatore
 		- [x] Generare una classe per visualizzare file md
 		- [ ] Aggiornare screenshot usando modalità release
-	- [ ] C'è un problema con il calcolo del path quando creo un nuovo  test set.
-
-
-	- [ ] Capire come far funzionare il doppio click per aprire la ricerca della cartella
-
+	- [x] C'è un problema con il calcolo del path quando creo un nuovo  test set.
 
 ## Testing JsonYamlToJsonTestSuite con macOS
 - [x] Non va il refine del JsonYamlToJsonTestSuite
@@ -390,38 +399,22 @@ Passa a QtNoidJson - Yaml2Json
 
 
 
----
-# YAML to JSON test suite example
-- [x] Scaffolding
-- [x] Store all the yaml suite in a config file and add a method to
-          generate in the installation folder
-- [x] App Configuration management using QtNoid::App::Config (appConfig)
-     - [x] Save/Restore Geometry
-     - [x] Save restore recent file
-     
-- [x] Add the screenshot command
-- [x] Add the debug menu that can save current config to app resources?
-- [x] Restore app config file from resources, the first time.
-- [x] Save Dataset command and dialog
-- [x] Ctrl+S to save
-- [x] Ctrl+J to convert to Json
-- [x] Create new Dataset command and dialog
-   
-## Yaml to Json validation test
-- [ ] Add a run feature that run through all examples and generate a report
-
-
 
 
 ---
 
 
 # Release Drafting
+- [x] Align Version from `QtNoidCoreVersion.h` with `TestQtNoidCore::testVersion() / testBuildInfo()`
+- [x] Check the `LEGAL_COPYRIGHT` year
 - [ ] Doc update
+- [ ] Move the DEVELOPMENT doc to DEVELOPMENT_2.2.0
 - [ ] Run the CLOC-Report.bat and update CLOC-REPORT.md
 - [ ] Update CLOC Report
 - [ ] Update the ReleaseNotes.txt
-- [ ] Cancel the build folder and run the build from scratch for both Debug and Release, on both windows and macOS
+- [ ] Build verification: Cancel the build folder
+	- [ ] macOS Build from scratch for both Debug and Release, 
+	- [ ] windows Build from scratch for both Debug and Release
 - [ ] Under the QtNoid_2_2_0_Win_Qt_6_12_1_llvm_mingw_64_bit
 	- [ ] Zip the library folder as QtNoid2-2.2.0-Win.7z
 	- [ ] Zip the Release\Examples folder as QtNoid2-2.2.0-Win-Examples.7z
@@ -430,17 +423,3 @@ Passa a QtNoidJson - Yaml2Json
 	- [ ] Zip the Release\Examples folder as QtNoid2-2.2.0-macOS-Examples.7z
     
     
-
-
-
-
-
-
-
-
-
-
-
----
-# Known Issue
-* [ ] fullDialogGrab()  wrong display captured on macOs. It take a screenshot from the main display of the computer.

@@ -40,7 +40,7 @@ frmNewDataset::frmNewDataset(QWidget* parent)
 
 
     ui->txtDatasetFolder->setValidator([this](const QString &folder, QString *error){
-        // qDebug() << "VALIDATOR HOOK" << folder;
+        // 'qDebug'() << "VALIDATOR HOOK" << folder;
         *error = tr("Dataset Folder Cannot be Absolute");
         return QDir::isRelativePath(folder);
     });

@@ -144,7 +144,6 @@ void FolderComboBox::selectFolder()
         return;
     }
 
-
     QString newPath = QFileDialog::getExistingDirectory(
         this,
         tr("Select Destination Folder"),
@@ -157,16 +156,21 @@ void FolderComboBox::selectFolder()
     }
 
     // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) <<
-    //     "newPath:" << newPath;
+    //      "newPath:" << newPath << "absolutePath" << absolutePath();
 
 
     QString relPath;
     if (m_refiner) {
-        relPath = m_refiner(newPath);
+        newPath = m_refiner(newPath);
     }
+    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) <<
+    //     "After refiner relPath:" << newPath;
 
     // Check if relative or absolute
-    relPath = QtNoid::Common::File::tryToGetSubFolderOf(m_baseAbsoluteDir, relPath);
+    relPath = QtNoid::Common::File::tryToGetSubFolderOf(m_baseAbsoluteDir, newPath);
+
+    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) <<
+    //    "After subfolder relPath:" << relPath;
 
     if (m_validator) {
         QString custom;
@@ -183,8 +187,8 @@ void FolderComboBox::selectFolder()
     }
 
     // Check if it is the same path
-    qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) <<
-        "relPath:" << relPath << "path():" << path();
+    // qDebug() << __func__ << QtNoid::App::Core::groupNameFromObjectOrClass(this) <<
+    //    "relPath:" << relPath << "path():" << path();
     // if (QFileInfo(relPath) == QFileInfo(path())) { - not usable for relative path
     if (relPath == path()) {
         return;

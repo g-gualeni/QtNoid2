@@ -8,9 +8,18 @@
 * [QtNoidApp library](#QtNoidApp%20library)
 * [QtNoid::Json library](#QtNoid%20Json%20library)
 * [QtNoid::UiCommon:](#QtNoid%20UiCommon)
-* Examples
+* [Examples](#Examples) 
 * **[New Libraries](#New%20Libraries)**
 
+
+
+---
+# Known Issue
+* [ ] fullDialogGrab()  wrong display captured on macOS. It take a screenshot from the main display of the computer.
+* [ ] Examples created for macOS cannot run stand-alone.
+
+
+---
 
 ## QtNoid::Core library
 -> No planned updates
@@ -106,6 +115,7 @@ this is a collection of simple functionality that all desktop application need, 
 - [ ] Automatic test and report
 - [ ] Show a message if the expected JSON and the calculated JSON are not equal
 - [ ] Implement JSON to YAML
+- [ ] Improve the double click command for FolderComboBox
 
 
 
