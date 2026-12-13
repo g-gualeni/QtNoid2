@@ -402,9 +402,11 @@
 - [x] Non va il calcolo del path relativo per SingleFile
 
 # Final analysis 
-- [ ] There is an error with QtNoid::App::Config, in the constructor using JSON and Schema. Since schema is applied before value, read only values are always empty.
-- [ ] Risolto problema di ricerca dati - finire di sistemare i warnings
+- [x] There is an error with QtNoid::App::Config, in the constructor using JSON and Schema. Since schema is applied before value, read only values are always empty.
+- [x] Risolto problema di ricerca dati - finire di sistemare i warnings
 - [ ] ![](Pasted%20image%2020261209132841.png)
+- [ ] Risolvere il problema numero 7
+- [ ] 
  
 
 

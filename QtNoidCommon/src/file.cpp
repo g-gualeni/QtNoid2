@@ -76,7 +76,7 @@ QFileInfo QtNoid::Common::File::autoNaming(const QFileInfo& fileInfo)
     if(!fileInfo.exists())
         return fileInfo;
 
-    QString newFileName = fileInfo.fileName();
+    QString newFileName = fileInfo.absoluteFilePath();
 
     do {
         newFileName = autoNamingNextName(newFileName);
@@ -124,6 +124,12 @@ bool File::compareIfEqual(const QFileInfo& fileInfo1, const QFileInfo& fileInfo2
 
     uchar* f1Buff = f1.map(0, size);
     uchar* f2Buff = f2.map(0, size);
+
+    if(f1Buff == nullptr || f2Buff == nullptr){
+        if(f1Buff) f1.unmap(f1Buff);
+        if(f2Buff) f2.unmap(f2Buff);
+        return false;
+    }
 
     int res = memcmp(f1Buff, f2Buff, static_cast<unsigned int>(size));
 
@@ -251,7 +257,8 @@ QString File::resolveFilePath(const QString& filePath, const QString& basePath, 
         newPath = filePath;
     }
     else {
-        newPath = QDir(basePath).filePath(filePath);
+        // newPath = QDir(basePath).filePath(filePath);
+        newPath = QDir::cleanPath(basePath + "/" + filePath);
     }
     QFileInfo fileInfo(newPath);
 

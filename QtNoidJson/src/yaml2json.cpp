@@ -50,13 +50,6 @@ Yaml2Json::Yaml2Json(QObject* parent)
 {
 }
 
-Yaml2Json::Yaml2Json(const QString& yaml, QObject* parent)
-    : QObject(parent)
-    , m_yaml(yaml)
-{
-    update();
-}
-
 void Yaml2Json::setYaml(const QString& newYaml)
 {
     if (m_yaml == newYaml)

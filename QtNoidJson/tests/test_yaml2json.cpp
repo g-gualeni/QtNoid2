@@ -55,7 +55,8 @@ void TestQtNoidJsonYaml2Json::cleanup()
 
 void TestQtNoidJsonYaml2Json::testSimpleString()
 {
-    QtNoid::Json::Yaml2Json converter("name: John Space");
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml("name: John Space");
 
     QJsonObject expected({{"name","John Space"}});
     QCOMPARE(converter.json(), expected);
@@ -65,7 +66,8 @@ void TestQtNoidJsonYaml2Json::testSimpleString()
 
 void TestQtNoidJsonYaml2Json::testSimpleInteger()
 {
-    QtNoid::Json::Yaml2Json converter("age: 55");
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml("age: 55");
 
     QJsonObject expected({{"age", 55}});
     QCOMPARE(converter.json(), expected);
@@ -75,7 +77,8 @@ void TestQtNoidJsonYaml2Json::testSimpleInteger()
 
 void TestQtNoidJsonYaml2Json::testSimpleFloat()
 {
-    QtNoid::Json::Yaml2Json converter("price: 55.55");
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml("price: 55.55");
 
     QJsonObject expected({{"price", 55.55}});
     QCOMPARE(converter.json(), expected);
@@ -85,7 +88,8 @@ void TestQtNoidJsonYaml2Json::testSimpleFloat()
 
 void TestQtNoidJsonYaml2Json::testSimpleBoolean()
 {
-    QtNoid::Json::Yaml2Json converter("visible: true");
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml("visible: true");
 
     QJsonObject expected({{"visible", true}});
     QCOMPARE(converter.json(), expected);
@@ -95,7 +99,8 @@ void TestQtNoidJsonYaml2Json::testSimpleBoolean()
 
 void TestQtNoidJsonYaml2Json::testSimpleNull()
 {
-    QtNoid::Json::Yaml2Json converter("value: null");
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml("value: null");
 
     QJsonObject expected({{"value", QJsonValue()}});
     QCOMPARE(converter.json(), expected);
@@ -105,7 +110,8 @@ void TestQtNoidJsonYaml2Json::testSimpleNull()
 
 void TestQtNoidJsonYaml2Json::testSimpleMap()
 {
-    QtNoid::Json::Yaml2Json converter(
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml(
         R"(Name: Johan Koradì)"         "\n"
         R"(Age: 125)"                   "\n"
         R"(Active: true)"               "\n"
@@ -125,12 +131,13 @@ void TestQtNoidJsonYaml2Json::testSimpleMap()
 
 void TestQtNoidJsonYaml2Json::testSimpleSequence()
 {
-    QtNoid::Json::Yaml2Json converter(
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml(
         R"(ToBuy:)"     "\n"
         R"( - Sugar)"   "\n"
         R"( - Apples)"  "\n"
         R"( - Bananas)" "\n"
-        );
+    );
 
     // qDebug() << converter.yaml();
     // qDebug() << converter.json();
@@ -148,7 +155,8 @@ void TestQtNoidJsonYaml2Json::testSimpleSequence()
 
 void TestQtNoidJsonYaml2Json::testFlowSequence()
 {
-    QtNoid::Json::Yaml2Json converter("numbers: [1, 2, 3, 4, 5]");
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml("numbers: [1, 2, 3, 4, 5]");
 
     QJsonObject expected({{"numbers",
                            QJsonArray({1,2,3,4,5})}
@@ -160,15 +168,16 @@ void TestQtNoidJsonYaml2Json::testFlowSequence()
 
 void TestQtNoidJsonYaml2Json::testNestedSequenceOrArrayOfNestedObjects()
 {
-    QtNoid::Json::Yaml2Json converter(
-R"(User:
-  - Name: Bella Lee
-  - Age: 123
-  - Email: bella.lee@vala.com
-  - Address:
-    - Street: Via Della Scimmia
-    - City: Salcapperovo
-)");
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml(
+    R"(User:)"
+    R"( - Name: Bella Lee)"
+    R"( - Age: 123)"
+    R"( - Email: bella.lee@vala.com)"
+    R"( - Address:)"
+    R"(  - Street: Via Della Scimmia)"
+    R"(  - City: Salcapperovo)"
+    );
 
     QJsonArray address = {
         QJsonObject({{"Street", "Via Della Scimmia"}}),
@@ -197,16 +206,15 @@ R"(User:
 
 void TestQtNoidJsonYaml2Json::testNestedMapOrNestedObjects()
 {
-    QtNoid::Json::Yaml2Json converter(
-R"(
-User Object:
-  Name: Bella Lee
-  Age: 123
-  Email: bella.lee@vala.com
-  Address:
-    Street: Via Della Scimmia
-    City: Salcapperovo
-)");
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml(
+        R"(User Object:)"
+        R"(  Name: Bella Lee)"
+        R"(  Age: 123)"
+        R"(  Email: bella.lee@vala.com)"
+        R"(  Address:)"
+        R"(    Street: Via Della Scimmia)"
+        R"(    City: Salcapperovo)");
 
     // qDebug() << converter.tokens();
     // qDebug() << converter.json();
@@ -234,7 +242,8 @@ User Object:
 
 void TestQtNoidJsonYaml2Json::testDeepNesting()
 {
-    QtNoid::Json::Yaml2Json converter(
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml(
         "a:\n"
         "  b:\n"
         "    c:\n"
@@ -326,7 +335,8 @@ void TestQtNoidJsonYaml2Json::testMixedStructures()
     QFETCH(QString, path);
     QFETCH(QVariant, expected);
 
-    QtNoid::Json::Yaml2Json converter(yaml);
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml(yaml);
     QVERIFY2(converter.isValid(), qPrintable(converter.errorString()));
 
     QJsonValue value = converter.json();
@@ -354,7 +364,7 @@ void TestQtNoidJsonYaml2Json::testYaml2Json()
     converter.setYaml("ok: true");
     QVERIFY(converter.isValid());
     QVERIFY(converter.errorString().isEmpty());
-    QCOMPARE(converter.json()["ok"].toBool(), true);
+    QCOMPARE(converter.json().value("ok").toBool(), true);
 
     // Empty text gives an empty object
     converter.setYaml("");
@@ -376,7 +386,7 @@ void TestQtNoidJsonYaml2Json::testYaml2Json()
     QString error;
     QJsonDocument doc = QtNoid::Json::Yaml2Json::convert("k: v", &error);
     QVERIFY(error.isEmpty());
-    QCOMPARE(doc.object()["k"].toString(), QString("v"));
+    QCOMPARE(doc.object().value("k").toString(), QString("v"));
 }
 
 

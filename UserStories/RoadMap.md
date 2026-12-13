@@ -22,6 +22,7 @@
 ---
 
 ## QtNoid::Core library
+This is just the library version.
 -> No planned updates
 
 ## QtNoid::Common library
@@ -126,7 +127,7 @@ this is a collection of simple functionality that all desktop application need, 
 this is a library with all you need to get logger from a device, save them, merge, display, rotate log files, search and so on
 
 
-## QtNoid::UiImageDisplay:
+## QtNoid::UiDisplay:
 this is a library that handle image display:  ImageViewer with all functionality: Zoom, Pan, Keystone, Pixel value zoom, Histogram, Image Component, Histogram Stretching using CLAHE
 	 **Keystone**: When a projector is tilted up, down, or sideways relative to the wall, the image stops being a perfect rectangle and becomes a **trapezoid** (narrower at one end, wider at the other). The term comes from its resemblance to the wedge-shaped keystone in stone arches.
 
@@ -136,11 +137,12 @@ this is a library with all widget and class necessary to play with files with a 
 - [ ] File preview as tiles
 - [ ] File selection
 
-## QtNoid::ImgCollection library
+## QtNoid::ImgCollection
 Library to handle images as a collection creating a database of thumbnails, smart thumbnails, pre calculated preview
 The resulting collection can be feed into UICommander or UI Display for a fast image browsing
 
-## QtNoid::JsonUI library
+## QtNoid::UiJson
+Library to display JSON files with code highlighting
 - [ ] Yaml / JSON UI editor
 - [ ] Apply syntax highlighting
 - [ ] Simplify creation using snippets

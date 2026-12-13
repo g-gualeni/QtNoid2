@@ -493,7 +493,8 @@ bool MainWindow::generateTestDataFromResource(const QString& dataPrefix)
     QString baseOutputPath = dataPrefix;
     baseOutputPath.remove(":/"); // Make it a relative path
     // qDebug() << __func__ << baseOutputPath;
-    baseOutputPath = QtNoid::App::Core::appExeOrAppBundlePathAsDir().absoluteFilePath(baseOutputPath);
+    // baseOutputPath = QtNoid::App::Core::appExeOrAppBundlePathAsDir().absoluteFilePath(baseOutputPath);
+    baseOutputPath =QDir::cleanPath(QtNoid::App::Core::appExeOrAppBundleDirPath() + "/" + baseOutputPath);
     // qDebug() << __func__ << baseOutputPath;
     // qDebug() << __func__ << QtNoid::App::Core::appExeOrAppBundlePathAsDir();
 
@@ -923,7 +924,9 @@ void MainWindow::updateUI_convertYamlToJson()
         return;
     }
 
-    auto converter = QtNoid::Json::Yaml2Json(yamlText, this);
+
+    QtNoid::Json::Yaml2Json converter(this);
+    converter.setYaml(yamlText);
     ui->txtJsonOutput->setPlainText(converter.jsonAsString());
     ui->txtErrorOutput->setPlainText(converter.errorString());
 

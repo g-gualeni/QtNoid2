@@ -24,6 +24,8 @@ private slots:
     void testAutoNamingFileInfo_data();
     void testAutoNamingFileInfo();
 
+    void testAutoNamingFileInfoOverloadKeepsOriginalDirectory();
+
     void testCompareIfEqual_data();
     void testCompareIfEqual();
 
@@ -52,6 +54,8 @@ private slots:
 
     void testResolveFilePath_EmptyFilePathReturnsEmptyString();
     void testResolveFilePath_EmptyBasePathStillReturnsAbsolutePath();
+    void testResolveFilePath_filePathStartingWithSeparatorStillUsesBasePath();
+
 
     void testReadAsStringList();
     void testReadAsStringList_FileDoesNotExistReturnsEmptyList();
@@ -261,6 +265,25 @@ void TestQtNoidCommonFile::testAutoNamingFileInfo()
     auto result = File::autoNaming(dir.absoluteFilePath(newFile));
 
     QCOMPARE(result, dir.absoluteFilePath(expected));
+}
+
+
+void TestQtNoidCommonFile::testAutoNamingFileInfoOverloadKeepsOriginalDirectory()
+{
+    QDir dir = testDataDir(__func__);
+    QStringList fileList({"saturn 1.txt", "saturn 2.txt"});
+    auto res = testDataDirInit(dir, fileList);
+    QCOMPARE(res, true);
+
+    QFileInfo input(dir.absoluteFilePath("saturn 1.txt"));
+    QVERIFY(input.exists());
+
+    QFileInfo result = File::autoNaming(input);
+
+    // The new name must still live in the SAME folder as the original file.
+    QCOMPARE(result.fileName(), QString("saturn 3.txt"));
+    QCOMPARE(result.absolutePath(), dir.absolutePath());
+    QCOMPARE(result.absoluteFilePath(), dir.absoluteFilePath("saturn 3.txt"));
 }
 
 void TestQtNoidCommonFile::testCompareIfEqual_data()
@@ -607,6 +630,26 @@ void TestQtNoidCommonFile::testResolveFilePath_EmptyBasePathStillReturnsAbsolute
     QVERIFY2(QFileInfo(result).isAbsolute(),
               "Result must be absolute even when basePath is empty and fileSuffix is \"*\"");
     QCOMPARE(QFileInfo(result).fileName(), fileName);
+}
+
+void TestQtNoidCommonFile::testResolveFilePath_filePathStartingWithSeparatorStillUsesBasePath()
+{
+    // Regression test for the QDir::filePath()/absoluteFilePath() pitfall:
+    // on Linux/macOS, any string starting with '/' is considered an
+    // absolute path, so QDir(basePath).filePath(filePath) would silently
+    // discard basePath entirely and return filePath unchanged. On Windows
+    // the same filePath is NOT absolute (no drive letter), so the bug was
+    // invisible there. resolveFilePath() must always honor basePath,
+    // regardless of what filePath looks like.
+    QDir dir = testDataDir(__func__);
+    dir.removeRecursively();
+
+    QString result = File::resolveFilePath("/sub/file.txt", dir.absolutePath(), "*");
+
+    QVERIFY2(!result.isEmpty(), "resolveFilePath should not fail on a valid request");
+    QVERIFY2(result.startsWith(dir.absolutePath()),
+             "basePath must not be discarded even when filePath starts with '/'");
+    QCOMPARE(QFileInfo(result).fileName(), QString("file.txt"));
 }
 
 void TestQtNoidCommonFile::testReadAsStringList()
