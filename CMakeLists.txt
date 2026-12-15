@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
+set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "Minimum macOS version")
+
 project(QtNoid
     VERSION 2.2.0
     DESCRIPTION "${PROJECT_NAME} - Modular Qt Library version 2"
@@ -18,6 +20,7 @@ option(BUILD_JSON "Build QtNoidJson library" ON)
 option(BUILD_TESTS "Build tests" ON)
 
 option(BUILD_EXAMPLES "Build examples" ON)
+option(INSTALL_EXAMPLES "Installa and deploy examples after release build" ON)
 
 
 # =============================================================================

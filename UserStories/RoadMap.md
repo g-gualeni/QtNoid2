@@ -16,7 +16,6 @@
 ---
 # Known Issue
 * [ ] fullDialogGrab()  wrong display captured on macOS. It take a screenshot from the main display of the computer.
-* [ ] Examples created for macOS cannot run stand-alone.
 
 
 ---

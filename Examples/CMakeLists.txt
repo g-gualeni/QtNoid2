@@ -1,13 +1,10 @@
-cmake_minimum_required(VERSION 3.20)
 
-find_package(Qt6 REQUIRED COMPONENTS Core)
+
+# Evaluate the QtNoid Version
 #
 # Example Installation folder evaluation aligned with the final release folder
 # like: QtNoid_2_1_0_Win_Qt_6_9_2_llvm_mingw_64_bit
 #
-
-
-# Evaluate the QtNoid Version
 set(_qtnoid_version "${PROJECT_VERSION_MAJOR}_${PROJECT_VERSION_MINOR}_${PROJECT_VERSION_PATCH}")
 
 if(WIN32)
