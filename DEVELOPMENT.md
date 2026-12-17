@@ -5,6 +5,8 @@
 > See also **[QtNoidJson - DEV](#qtnoidjson-dev)**
 > 
 > See also [**Gestione Risorse**](GestioneRisorse.md)
+> Punti aperti trovati dal [SOMMO[[sommo]]]()
+> [[sommo]]
 
 
 
@@ -404,8 +406,8 @@
 # Final analysis 
 - [x] There is an error with QtNoid::App::Config, in the constructor using JSON and Schema. Since schema is applied before value, read only values are always empty.
 - [x] Risolto problema di ricerca dati - finire di sistemare i warnings
-- [ ] ![](Pasted%20image%2020261209132841.png)
-- [ ] Risolvere il problema numero 7
+- [x] ![](Pasted%20image%2020261209132841.png)
+- [x] Risolvere il problema numero 7
 - [x] Imposta la versione minima di macOS da usare per le applicazioni. Deve essere allineata a quella richiesta da Qt
 	set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "Minimum macOS version")
  
@@ -417,6 +419,8 @@
 - [x] Semplificare cmake degli esempi creando una funzione per install
 - [x] Rendere tutti gli esempi compilabili standalone
 - [ ] Rework per copiare le librerie anche nela cartella release assieme agli esempi per semplificare il rilascio.
+- [ ] C'è un problema con Spikes. L'exe viene copiato in libreria Ripensare
+- [ ] 
 
 
 
@@ -431,9 +435,11 @@
 - [ ] Run the CLOC-Report.bat and update CLOC-REPORT.md
 - [ ] Update CLOC Report
 - [ ] Update the ReleaseNotes.txt
-- [ ] Build verification: Cancel the build folder
-	- [ ] macOS Build from scratch for both Debug and Release, 
-	- [ ] windows Build from scratch for both Debug and Release
+- [ ] Build verification: 
+	- [ ] Cancel the build folder
+	- [ ] Cancel the library folder
+		- [ ] macOS Build from scratch for both Debug and Release, 
+		- [ ] windows Build from scratch for both Debug and Release
 - [ ] Create artifacts:
 	- [ ] Release Notes.txt
 	- [ ] Under the QtNoid_2_2_0_Win_Qt_6_12_1_llvm_mingw_64_bit

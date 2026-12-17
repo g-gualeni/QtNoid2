@@ -80,43 +80,61 @@ QStringList Text::tokenizeCamelCase(const QString& text)
     // Scan for start / stop upper case or digit
     int startUpper = -1;
     int readIndex = 0;
-
     int ii=0;
     QString nextName;
-    for(auto c : text){
+
+    // Lambda function used to close the token after an uppercase starts it
+    auto closeUpperRun = [&](int endIndex) {
+        if(startUpper - readIndex > 0) {
+            outTokenList.append(nextName + text.mid(readIndex, startUpper - readIndex));
+            nextName.clear();
+        }
+        QString upperSection = text.mid(startUpper, endIndex - startUpper);
+        if(upperSection.length() == 1) {
+            // Just one upper char
+            nextName = upperSection;
+        }
+        else if(upperSection.length() == 2) {
+            // 2 uppercase means a prefix and an initial letter
+            // like in QLabel
+            outTokenList.append(upperSection.first(1));
+            nextName = upperSection.last(1);
+        }
+        else {
+            // More Upper chars
+            outTokenList.append(upperSection);
+            // nextName = upperSection.last(1);
+        }
+        readIndex = endIndex;
+        startUpper = -1;
+    };
+
+    for(auto c : text) {
         if(c.isUpper()) {
-            // There is an upper case
             if(startUpper == -1) {
                 startUpper = ii;
             }
         }
-        else if(startUpper>=0) {
-            // No more upper case (after at least one)
-            // Before Upper Case (if there is something)
-            if(startUpper-readIndex > 0) {
-                outTokenList.append(nextName + text.mid(readIndex, startUpper-readIndex));
-                nextName.clear();
-            }
-            QString upperSection = text.mid(startUpper, ii-startUpper);
-            if(upperSection.length() == 1) {
-                // Just one upper char
-                nextName = upperSection;
-            }
-            else {
-                // More Upper chars
-                outTokenList.append(upperSection.chopped(1));
-                nextName = upperSection.last(1);
-            }
-            readIndex = ii;
-            startUpper = -1;
+        else if(startUpper >= 0) {
+            closeUpperRun(ii);
         }
         ii++;
     }
 
+    // Check if we end the string with an upperCASE
+    if(startUpper >= 0) {
+        //  qDebug() << __func__ << "ii" << ii << "of" << text.length() << "readIndex" << readIndex << "startUpper" << startUpper;
+        closeUpperRun(ii);
+    }
+
     // Add tail
-    outTokenList.append(nextName + text.mid(readIndex));
+    QString tail = nextName + text.mid(readIndex);
+    if(!tail.isEmpty()) {
+        outTokenList.append(nextName + text.mid(readIndex));
+    }
     return outTokenList;
 }
+
 
 QStringList Text::tokenizeCamelCase(const QStringList& list)
 {
@@ -208,6 +226,7 @@ QStringList Text::tokenize(const QString& text, const QString& splittersString,
     tokenList = newStr.split(splitChar, Qt::SkipEmptyParts);
 
     if(splitCamelCase) {
+        // qDebug() << __func__ << tokenList;
         tokenList = tokenizeCamelCase(tokenList);
     }
 

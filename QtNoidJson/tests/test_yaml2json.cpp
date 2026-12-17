@@ -170,14 +170,15 @@ void TestQtNoidJsonYaml2Json::testNestedSequenceOrArrayOfNestedObjects()
 {
     QtNoid::Json::Yaml2Json converter;
     converter.setYaml(
-    R"(User:)"
-    R"( - Name: Bella Lee)"
-    R"( - Age: 123)"
-    R"( - Email: bella.lee@vala.com)"
-    R"( - Address:)"
-    R"(  - Street: Via Della Scimmia)"
-    R"(  - City: Salcapperovo)"
+    R"(User:)" "\n"
+    R"( - Name: Bella Lee)" "\n"
+    R"( - Age: 123)" "\n"
+    R"( - Email: bella.lee@vala.com)" "\n"
+    R"( - Address:)" "\n"
+    R"(   - Street: Via Della Scimmia)" "\n"
+    R"(   - City: Salcapperovo)" "\n"
     );
+    // qDebug() << converter.yaml();
 
     QJsonArray address = {
         QJsonObject({{"Street", "Via Della Scimmia"}}),
@@ -196,7 +197,6 @@ void TestQtNoidJsonYaml2Json::testNestedSequenceOrArrayOfNestedObjects()
     QCOMPARE(converter.json(), expected);
 
     // qDebug() << converter.tokens();
-    // qDebug() << converter.yaml();
     // qDebug() << converter.json();
     // qDebug() << expected;
 
@@ -208,13 +208,13 @@ void TestQtNoidJsonYaml2Json::testNestedMapOrNestedObjects()
 {
     QtNoid::Json::Yaml2Json converter;
     converter.setYaml(
-        R"(User Object:)"
-        R"(  Name: Bella Lee)"
-        R"(  Age: 123)"
-        R"(  Email: bella.lee@vala.com)"
-        R"(  Address:)"
-        R"(    Street: Via Della Scimmia)"
-        R"(    City: Salcapperovo)");
+        R"(User Object:)" "\n"
+        R"(  Name: Bella Lee)" "\n"
+        R"(  Age: 123)" "\n"
+        R"(  Email: bella.lee@vala.com)" "\n"
+        R"(  Address:)" "\n"
+        R"(    Street: Via Della Scimmia)" "\n"
+        R"(    City: Salcapperovo)"  "\n");
 
     // qDebug() << converter.tokens();
     // qDebug() << converter.json();

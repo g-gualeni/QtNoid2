@@ -21,7 +21,7 @@ option(BUILD_TESTS "Build tests" ON)
 
 option(BUILD_EXAMPLES "Build examples" ON)
 option(INSTALL_EXAMPLES "Installa and deploy examples after release build" ON)
-
+option(BUILD_SPIKES "Add the Spikes folder to the project" ON)
 
 # =============================================================================
 # Installation Configuration
@@ -104,5 +104,6 @@ set(PROJECT_DOCS
 )
 add_custom_target(${PROJECT_NAME}Docs SOURCES ${PROJECT_DOCS})
 
-
-add_subdirectory(spikes/TetsOpenFolder)
+if(BUILD_SPIKES)
+    add_subdirectory(spikes/TetsOpenFolder)
+endif()

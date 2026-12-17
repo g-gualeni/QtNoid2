@@ -139,6 +139,7 @@ QString Core::groupNameFromObjectOrClass(const QObject* ref)
 
     auto groupName = ref->objectName();
     if(groupName.isEmpty()) {
+        // qDebug() << __func__ << ref->metaObject()->className();
         return QtNoid::Common::Text::convertToCamelCase(ref->metaObject()->className());
     }
     else {
