@@ -153,7 +153,7 @@ QJsonObject ParametersPage::toJsonSchema() const
 }
 
 /**
- * @brief ParameterList::valuesFromJson load or update values using an JSON file
+ * @brief ParametersPage::valuesFromJson load or update values using an JSON file
  * @param json
  * @return
  */
@@ -511,8 +511,8 @@ void ParametersPage::removeParameterInternal(Parameter* parameter)
     disconnect(parameter, &Parameter::isSchemaModifiedChanged, this, &ParametersPage::onParameterIsSchemaModifiedChanged);
 
 
-    emit parameterRemoved(parameter);
     m_count = m_parametersByIndex.count();
+    emit parameterRemoved(parameter);
 
     if (m_parametersByIndex.isEmpty()) {
         m_nextParameterIndex = 0;
@@ -554,25 +554,16 @@ void ParametersPage::clear()
 {
     if(isEmpty()) return;
 
-    for (auto it = m_parametersByIndex.begin(); it != m_parametersByIndex.end(); ++it) {
-        Parameter* param = it.value();
-        disconnect(param, &Parameter::aboutToBeDestroyed, this, &ParametersPage::onParameterAboutToBeDestroyed);
-        disconnect(param, &Parameter::nameEdited, this, &ParametersPage::onParameterNameEdited);
-        disconnect(param, &Parameter::isValueModifiedChanged, this, &ParametersPage::onParameterIsValueModifiedChanged);
-        disconnect(param, &Parameter::isSchemaModifiedChanged, this, &ParametersPage::onParameterIsSchemaModifiedChanged);
-        emit parameterRemoved(param);
+    const QList<Parameter*> removeList = m_parametersByIndex.values();
+
+    for(Parameter* param : removeList){
+        removeParameterInternal(param);
     }
 
     m_valueModifiedCounter = 0;
     m_isValueModified = false;
     m_parameterSchemaModifiedCounter = 0;
     updateIsSchemaModified();
-
-    m_parametersByUniqueId.clear();
-    m_parametersByIndex.clear();
-    m_parameterToIndex.clear();
-    m_parametersByName.clear();
-
     m_nextParameterIndex = 0;
     m_count = 0;
 }
@@ -729,8 +720,8 @@ void ParametersPage::appendParameterAndUpdateIndexs(Parameter* parameter)
         onParameterIsSchemaModifiedChanged(true);
     }
 
-    emit parameterAdded(parameter);
     m_count = m_parametersByIndex.count();
+    emit parameterAdded(parameter);
 }
 
 void ParametersPage::onOwnPropertyChanged()
@@ -758,8 +749,8 @@ void ParametersPage::onParameterAboutToBeDestroyed(Parameter* parameter)
         onParameterIsSchemaModifiedChanged(false);
     }
 
-    emit parameterRemoved(parameter);
     m_count = m_parametersByIndex.count();
+    emit parameterRemoved(parameter);
     if (isEmpty()) {
         m_nextParameterIndex = 0;
     }

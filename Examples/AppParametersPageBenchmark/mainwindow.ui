@@ -47,6 +47,9 @@
         <property name="showGroupSeparator" stdset="0">
          <bool>true</bool>
         </property>
+        <property name="minimum">
+         <number>1</number>
+        </property>
         <property name="maximum">
          <number>100000000</number>
         </property>
@@ -122,6 +125,9 @@
         </property>
         <property name="showGroupSeparator" stdset="0">
          <bool>true</bool>
+        </property>
+        <property name="minimum">
+         <number>1</number>
         </property>
         <property name="maximum">
          <number>100000000</number>
@@ -199,6 +205,9 @@
         <property name="showGroupSeparator" stdset="0">
          <bool>true</bool>
         </property>
+        <property name="minimum">
+         <number>1</number>
+        </property>
         <property name="maximum">
          <number>100000000</number>
         </property>
@@ -271,6 +280,9 @@
         </property>
         <property name="showGroupSeparator" stdset="0">
          <bool>true</bool>
+        </property>
+        <property name="minimum">
+         <number>1</number>
         </property>
         <property name="maximum">
          <number>100000000</number>
@@ -345,6 +357,9 @@
         <property name="showGroupSeparator" stdset="0">
          <bool>true</bool>
         </property>
+        <property name="minimum">
+         <number>1</number>
+        </property>
         <property name="maximum">
          <number>100000000</number>
         </property>
@@ -418,6 +433,9 @@
         <property name="showGroupSeparator" stdset="0">
          <bool>true</bool>
         </property>
+        <property name="minimum">
+         <number>1</number>
+        </property>
         <property name="maximum">
          <number>100000000</number>
         </property>
@@ -474,16 +492,7 @@
     </item>
    </layout>
   </widget>
-  <widget class="QMenuBar" name="menubar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>854</width>
-     <height>22</height>
-    </rect>
-   </property>
-  </widget>
+  <widget class="QMenuBar" name="menubar"/>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>
  <resources/>

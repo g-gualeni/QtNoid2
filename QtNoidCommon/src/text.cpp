@@ -184,7 +184,7 @@ QStringList Text::tokenizeNumberBlocks(const QString& txt, int numberBlockLen)
             outTokenList.append(txt.mid(readIndex, startBlock-readIndex));
         }
         // Append the block
-        outTokenList.append(txt.mid(startBlock, startBlock-ii));
+        outTokenList.append(txt.mid(startBlock, ii-startBlock));
     }
     else {
         // no blocks

@@ -27,7 +27,7 @@ Remove all exe files from the library
 **Sanity check:**
 - [ ] Close the project, clear the build folder and reopen the project
 - [ ] Build the project in release
-- [ ] Run the test (they must be successfull - or notify it in release notes)
+- [ ] Run the test (they must be successful - or notify it in release notes)
 - [ ] Build and Run all the examples in the examples folder, for all supported OS
 - [ ] Update screenshot for examples
 - [ ] Update screenshot for old examples

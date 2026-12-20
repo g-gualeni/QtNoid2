@@ -28,6 +28,7 @@ private slots:
 
     void testCompareIfEqual_data();
     void testCompareIfEqual();
+    void testCompareIfEqualBothExistingAndEmptyShouldBeEqual();
 
     void testIsTextFileShouldBeTrue_data();
     void testIsTextFileShouldBeTrue();
@@ -194,6 +195,12 @@ void TestQtNoidCommonFile::testAutoNamingNextName_data()
     QTest::newRow("Full Path no Counters") << "C:/a/file.xyp" << "C:/a/file 001.xyp";
     QTest::newRow("Full file path2") << "./a/file-01-01.xyp" << "./a/file-01-02.xyp";
     QTest::newRow("No Extension") << "ReadMe01" << "ReadMe02";
+    // Regression test: with NO existing counter and NO extension, the
+    // 'no counter, append 001' branch builds the name as "%1 001.%2"
+    // with a literal dot before the (here empty) suffix placeholder,
+    // producing a trailing dot ("README 001.") instead of the
+    // extension-less "README 001".
+    QTest::newRow("No Extension No Counter") << "README" << "README 001";
 }
 
 void TestQtNoidCommonFile::testAutoNamingNextName()
@@ -294,7 +301,7 @@ void TestQtNoidCommonFile::testCompareIfEqual_data()
     QTest::newRow("BothNonExisting"  ) << QStringList({"",""}) << true;
     QTest::newRow("FirstNonExisting"  ) << QStringList({"","SECOND"}) << false;
     QTest::newRow("LastNonExisting"  ) << QStringList({"FIRST",""}) << false;
-    QTest::newRow("EqualButSize"     ) << QStringList({"AA_AAA","AA_AAA "}) << false;
+    QTest::newRow("EqualBut+space"   ) << QStringList({"AA_AAA","AA_AAA "}) << false;
     QTest::newRow("ExpectIsEqual"    ) << QStringList({"AAAAA","AAAAA"}) << true;
     QTest::newRow("ExpectIsDifferent") << QStringList({"AAAAA","BBBBB"}) << false;
 }
@@ -316,6 +323,39 @@ void TestQtNoidCommonFile::testCompareIfEqual()
 
     res = File::compareIfEqual(dir.absoluteFilePath(path1), dir.absoluteFilePath(path2));
     QCOMPARE(res, expected);
+}
+
+void TestQtNoidCommonFile::testCompareIfEqualBothExistingAndEmptyShouldBeEqual()
+{
+    // testDataFileInit() treats an empty QByteArray as "do not create this
+    // file at all" (that's how testCompareIfEqual_data's *NonExisting rows
+    // get a genuinely missing file), so it cannot express "the file exists
+    // on disk but is zero bytes long". This case needs the files created
+    // directly, bypassing that helper.
+    QDir dir = testDataDir(__func__);
+    dir.removeRecursively();
+    QVERIFY(dir.mkpath(dir.absolutePath()));
+
+    auto path1 = "empty1.txt";
+    auto path2 = "empty2.txt";
+
+    QFile f1(dir.absoluteFilePath(path1));
+    QVERIFY(f1.open(QIODevice::WriteOnly));
+    f1.close();
+
+    QFile f2(dir.absoluteFilePath(path2));
+    QVERIFY(f2.open(QIODevice::WriteOnly));
+    f2.close();
+
+    // Both files genuinely exist on disk, both are 0 bytes: they must be
+    // considered equal, since neither has any content to differ on.
+    QCOMPARE(QFileInfo(f1).exists(), true);
+    QCOMPARE(f1.size(), qint64(0));
+    QCOMPARE(QFileInfo(f2).exists(), true);
+    QCOMPARE(f2.size(), qint64(0));
+
+    bool res = File::compareIfEqual(dir.absoluteFilePath(path1), dir.absoluteFilePath(path2));
+    QCOMPARE(res, true);
 }
 
 void TestQtNoidCommonFile::testIsTextFileShouldBeTrue_data()

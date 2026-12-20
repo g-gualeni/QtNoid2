@@ -30,6 +30,7 @@ public:
     static QImage fullDialogGrab(QWidget* ref);
 
 private:
+    static QString resolveAppBundleRoot(const QString& appFilePath);
 };
 
 

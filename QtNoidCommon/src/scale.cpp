@@ -105,7 +105,10 @@ QString Scale::nanoSecsUpToDays(quint64 ns)
 
 QString Scale::nanoSecsUpToDays(qint64 ns)
 {
-    return nanoSecsUpToDays(static_cast<quint64>(ns));
+    if(ns >= 0) {
+        return nanoSecsUpToDays(static_cast<quint64>(ns));
+    }
+    return "-" + nanoSecsUpToDays(static_cast<quint64>(-ns));
 }
 
 QString Scale::removeBracketsAndSpacesFromUnitOfMeasure(const QString& unitOfMeasure)

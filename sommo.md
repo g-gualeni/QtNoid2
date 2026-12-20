@@ -1,20 +1,53 @@
-Ecco l'elenco di tutto quello che resta aperto, dal più rilevante al più marginale:
 
-1. **`QtNoidJson/include/QtNoidJson/yaml2json.h:22`** — il costruttore di comodo `Yaml2Json(const QString& yaml, QObject* parent)` non è stato rimosso. Nessun chiamante lo usa più, quindi il rischio pratico è nullo, ma resta una trappola per chi lo userà in futuro collegandosi a `errorOccurred`.
-2. **`Examples/JsonYamlToJsonTestSuite/mainwindow.cpp:1000`** (`createNewTestDataset()`) — `QDir(dialog.rootFolder()).filePath(dialog.datasetFolder())` non ha la guardia `QDir::cleanPath(base+"/"+sub)` già applicata al call site gemello di riga 497. Stesso bug di scarto del base path su macOS/Linux.
-3. **`Examples/JsonYamlToJsonTestSuite/mainwindow.cpp:772`** (`saveTestDataset_updateCurrentSelectedFile()`) — `QSignalBlocker blocker(this)` blocca i segnali di `MainWindow`, non quelli dei widget figli (`txtCollectionFolder`) che in realtà vengono emessi subito dopo: può far scattare un dialogo "scarta modifiche?" inatteso durante il salvataggio.
-4. **`Examples/JsonYamlToJsonTestSuite/mainwindow.cpp:1005` e dintorni** (`saveTestDataset()`, `createNewTestDataset()`) — i fallimenti di `QSaveFile::open()`/`commit()` vanno solo in `qDebug()`, mai in un `QMessageBox`; `createNewTestDataset()` inoltre non ha nemmeno il blocco `do/while(false)+break` che `saveTestDataset()` ha, quindi continua a scrivere anche dopo un fallimento.
-5. **`QtNoidCommon/src/text.cpp:253`** (`convertToCamelCase`) — `word.at(0)` non protetto da `isEmpty()`. Ha ora due call site di produzione reali: `Core::groupNameFromObjectOrClass` (`QtNoidApp/src/core.cpp`) e `Development` (`QtNoidApp/src/development.cpp`), entrambi su testi "liberi" (`objectName()`, `windowTitle()`).
-6. **`QtNoidApp/src/config.cpp:415`** — `Config::append(ParametersPage*)` non ha il controllo su `uniqueId` che invece `ParametersPage::append(Parameter*)` ha. Asimmetria minore, rischio pratico basso.
-7. ==🟡**`QtNoidApp/src/config.cpp:537`** — `Config::clear()` aggiorna `m_pagesByIndex`/`m_count` solo dopo l'intero ciclo di `emit pageRemoved()`, non prima (il resto della bookkeeping è già stato sistemato).==
-8. **`QtNoidApp/src/config.cpp:668`** — commento doxygen di `saveValue` ancora copiato da `setValue`, con un `@param listName` inesistente.
-9. **`QtNoidApp/src/parameterspage.cpp:156`** — commento doxygen di `valuesFromJson` cita ancora `ParameterList` invece di `ParametersPage`.
-10. **`QtNoidApp/src/core.cpp:26,49,71`** — rilevamento bundle macOS (`.app/Contents/MacOS`) ancora triplicato in tre funzioni, mai fattorizzato.
-11. **`Examples/JsonYamlToJsonTestSuite/foldercombobox.cpp:47`** — `qDebug()` attivo (non commentato) su ogni doppio click, a differenza del resto della codebase.
-12. **`Examples/JsonYamlToJsonTestSuite/frmsavedataset.cpp:102`** — commento TODO obsoleto ("CONTROLLA CHE SIA UN FIGLIO") sopra un controllo già implementato.
-13. **`Examples/AppParametersPageBasicUsage/mainwindow.cpp`** (`on_cmdLoadFromJson_clicked`) — manca un `return` dopo l'errore di parsing JSON, probabile doppio messaggio di errore.
-14. **`QtNoidCommon/tests/test_text.cpp`** — manca un test per il caso a 2 maiuscole in `tokenizeCamelCase` (`"QLabel"`/`"ACamel"`), proprio quello che ha richiesto l'ultima riscrittura.
-15. **`QtNoidCommon/tests/test_file.cpp`** — manca un test per `compareIfEqual` su due file esistenti a dimensione zero (il caso che eserciterebbe il guard su `QFile::map()==nullptr`).
-16. **`QtNoidCommon/src/scale.cpp`** — la sottrazione invertita in `tokenizeNumberBlocks` (landmine, oggi innocua per un dettaglio di `QString::mid()`) resta invariata.
 
-I punti 14 e 15 sono test che posso scriverti io quando vuoi, essendo file di test. Il resto tocca codice di produzione, quindi lo lascio a te.
+Fatto — ho lanciato 5 revisioni parallele (QtNoidCore+Common, QtNoidApp+UiCommon, QtNoidJson, tutti gli 8 esempi, tutta la documentazione) e ho consolidato i risultati sopra, dal più grave al meno grave.
+
+Prima la buona notizia: i correttivi che avevamo chiuso nella sessione precedente (i punti 1-16: guard uniqueId in `Config::append`, ordine `m_count`/`emit` in `Config::remove`/`onPageAboutToBeDestroyed`/`appendPageAndUpdateIndexs`, i doxygen di `saveValue`/`valuesFromJson`, il refactor `Core::resolveAppBundleRoot`, i commenti stale in `foldercombobox.cpp`/`frmsavedataset.cpp`, il `return` mancante in `AppParametersPageBasicUsage`) sono stati tutti riverificati sul codice live e sono tutti effettivamente applicati correttamente.
+
+Le cose nuove più importanti trovate:
+
+- **Crash reale e facile da riprodurre**: in `AppParametersPageBenchmark`, tutti e 6 i pulsanti di benchmark fanno una divisione per il valore di uno spinbox senza controllo — se lo metti a 0, division by zero.
+- ~~**`ParametersPage::clear()` ha esattamente lo stesso bug che abbiamo appena sistemato in `Config::clear()`** (ordine bookkeeping/emit), ma non è mai stato toccato — e lo stesso bug di ordine `emit`/`m_count` esiste ancora in `removeParameterInternal`, `onParameterAboutToBeDestroyed` e `appendParameterAndUpdateIndexs` di `ParametersPage`. Praticamente il lavoro fatto su `Config` va "copiato" su `ParametersPage`.~~
+
+- In `Yaml2Json`, gli errori che arrivano da `tree.resolve()` (es. alias YAML che punta a un anchor inesistente) perdono riga/colonna rispetto agli errori di parsing normali — inconsistenza nel reporting, e zero test lo coprono.
+- ~~`QtNoidUiCommon::Core::restoreComboBoxTextItems()` modifica la combobox anche quando poi segnala fallimento.~~
+-
+
+Ho anche trovato e sistemato subito (è documentazione, non codice di produzione) un problema nel file che avevo appena aggiornato per te: avevi incollato gli screenshot ma un path di Windows si era infilato a metà frase nella descrizione, e le sezioni macOS erano senza riferimento immagine — ora è pulito e segue lo stesso schema placeholder già usato altrove.
+
+Altri dettagli minori (link rotto in `AppCoreBasicUsage.md`, snippet CMake del README senza `QtNoidUiCommon`, un `#include` senza `#` nel README, uno spinbox read-only che resta cliccabile sulle frecce in `AppParametersPageBasicUsage`, arrotondamento double→qint64 al bordo Exa in `Scale`) sono nella lista sopra ma pesano meno.
+
+Vuoi che andiamo punto per punto come l'altra volta, partendo dal crash del benchmark?
+
+
+------------
+
+Ho trovato il punto che probabilmente ricordi: è in `QtNoidApp/src/development.cpp`, dentro `Development::createSaveCurrentConfigToProjectMenuAction()`.
+
+cpp
+
+```cpp
+const QStringList& resourcesList = Common::File::listSubPathRecursively(projectFolder, {".qrc"});
+if(resourcesList.isEmpty()) {
+    return {};
+}
+// Skip all possible qrc that are part of build
+QString resourceFileAbsPath;
+for (const QString& candidateFile : resourcesList) {
+    const QStringList parts = QDir::fromNativeSeparators(candidateFile).split('/', Qt::SkipEmptyParts);
+    if(!parts.contains("build", Qt::CaseInsensitive)) {
+        resourceFileAbsPath = QDir(projectFolder).absoluteFilePath(candidateFile);
+        break;
+    }
+}
+```
+
+Questa funzione cerca il `.qrc` del progetto per poi riscrivere dentro le resources la copia aggiornata di `appConfig`, e scarta deliberatamente ogni `.qrc` il cui percorso (relativo a `projectFolder`, grazie a `listSubPathRecursively`) contiene una componente letterale `"build"` — per non prendere per sbaglio una copia generata/shadow-build invece di quella vera nei sorgenti.
+
+Buone notizie: c'è già un test dedicato esattamente a questo, `testCreateSaveCurrentConfigToProjectMenuAction_skipsQrcInBuildFolder` (righe ~365-420 di `test_app_development.cpp`), che crea un `.qrc` decoy sotto `build/resources/` e uno vero sotto `resources/`, e verifica che venga aggiornato solo quello vero. L'ho riletto ora ed è corretto.
+
+C'è però un buco di copertura che ho verificato tracciando il codice: se TUTTI i `.qrc` trovati stanno sotto `build/` (nessuna copia "vera" fuori da build), il `for` non assegna mai `resourceFileAbsPath`, che resta una stringa vuota. Non va in crash — `Common::File::listPathRecursively("")` ha già un guard esplicito (`if(path.isEmpty()) return {};`), quindi la funzione degrada correttamente restituendo `nullptr` e un `qDebug()` — ma questo comportamento non è coperto da nessun test oggi, quindi nulla impedirebbe a qualcuno di romperlo in futuro senza accorgersene.
+
+Vuoi che scriva un test per questo caso (tutti i `.qrc` sotto `build/`, nessuno "vero")? Oppure intendevi qualcos'altro — magari il vecchio problema del test che sembrava "appeso" (`testCreateSaveCurrentConfigToProjectMenuAction`, risolto poi come falso allarme del debugger)?
+
+

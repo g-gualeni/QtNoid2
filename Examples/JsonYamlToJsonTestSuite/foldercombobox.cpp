@@ -44,7 +44,7 @@ bool FolderComboBox::eventFilter(QObject *watched, QEvent *ev)
 bool FolderComboBox::event(QEvent* event)
 {
     if (event->type() == QEvent::MouseButtonDblClick) {
-        qDebug() << __func__ << event;
+        // qDebug() << __func__ << event;
         QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
         if (mouseEvent->button() == Qt::LeftButton) {
             selectFolder();

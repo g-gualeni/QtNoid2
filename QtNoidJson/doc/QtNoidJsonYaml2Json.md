@@ -1,5 +1,5 @@
 # Class: Yaml2Json
-This class parses a YAML text and converts it into a `QJsonDocument`. The basic application is to help humans generate JSON files using YAML, which is more readable, less redundant and faster to write. The conversion is performed automatically every time the YAML text is set, either through the constructor or through `setYaml()`, so the result is immediately available with `json()`, `jsonArray()`, `document()` or `jsonAsString()`.
+This class parses a YAML text and converts it into a `QJsonDocument`. The basic application is to help humans generate JSON files using YAML, which is more readable, less redundant and faster to write. The conversion is performed automatically every time the YAML text is set through `setYaml()`, so the result is immediately available with `json()`, `jsonArray()`, `document()` or `jsonAsString()`.
 
 The YAML parsing is done by [rapidyaml](https://github.com/biojppm/rapidyaml) (MIT license):
 
@@ -20,9 +20,6 @@ rapidyaml is downloaded by `FetchContent` (tag `v0.16.0`) at configure time, bui
 
 ## Constructors
 - `Yaml2Json(QObject *parent = nullptr)`: Creates an empty converter. Use `setYaml()` to provide the text to convert.
-
-- `Yaml2Json(const QString &yaml, QObject *parent = nullptr)`: Creates a converter and immediately converts the given YAML text. Check `isValid()` to know if the conversion succeeded.
-
 ## Destructors
 - `~Yaml2Json()`: Default destructor.
 
@@ -46,7 +43,9 @@ rapidyaml is downloaded by `FetchContent` (tag `v0.16.0`) at configure time, bui
 #include "QtNoidJson/QtNoidJson"
 using namespace QtNoid::Json;
 
-Yaml2Json converter(yamlText);
+Yaml2Json converter;
+converter.setYaml(yamlText);
+
 if (converter.isValid()) {
     QJsonObject obj = converter.json();
     qDebug().noquote() << converter.jsonAsString();

@@ -178,6 +178,7 @@ void TestQtNoidCommonText::testTokenizeCamelCase_data()
     QTest::newRow("Text ending with UCASE") << "SimpleTextUCASE" << QStringList({"Simple", "Text", "UCASE"});
     QTest::newRow("Text ending with U") << "SimpleTextU" << QStringList({"Simple", "Text", "U"});
     QTest::newRow("UCase prefix") << "ASimpleText" << QStringList({"A", "Simple", "Text"});
+    QTest::newRow("QLabel for Qt Objects") << "QLabel" << QStringList({"Q", "Label"});
 }
 
 void TestQtNoidCommonText::testTokenizeCamelCase()

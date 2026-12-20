@@ -38,7 +38,12 @@ QString File::autoNamingNextName(const QString& currentName)
 
     // If no counter just add 001
     if(currentCounter.isEmpty()){
-        newFileName = QString("%1 001.%2").arg(baseName, FI.completeSuffix());
+        if(FI.completeSuffix().isEmpty()) {
+            newFileName = QString("%1 001").arg(baseName);
+        }
+        else {
+            newFileName = QString("%1 001.%2").arg(baseName, FI.completeSuffix());
+        }
         if(FI.filePath() != FI.fileName()) {
             // There is also a path
             newFileName = FI.path() + "/" + newFileName;
@@ -98,19 +103,24 @@ bool File::compareIfEqual(const QFileInfo& fileInfo1, const QFileInfo& fileInfo2
     }
     // If one is not existing then they are different
     if (!fileInfo1.exists() || !fileInfo2.exists()) {
-        return false; // Solo uno inesistente = diversi
+        return false;
     }
-    // Size check
+    // Different Size means are different
     qint64 size = fileInfo1.size();
     if (size != fileInfo2.size()) {
         return false;
     }
 
-    // is the same fisical path?
-    if (fileInfo1.canonicalFilePath() == fileInfo2.canonicalFilePath()) {
+    if (size == 0) {
+        // Two existing, equally-sized, zero-byte files have no content to
+        // differ on - QFile::map() cannot map 0 bytes anyway.
         return true;
     }
 
+    // same fisical path are equals
+    if (fileInfo1.canonicalFilePath() == fileInfo2.canonicalFilePath()) {
+        return true;
+    }
 
     QFile f1(fileInfo1.absoluteFilePath());
     QFile f2(fileInfo2.absoluteFilePath());

@@ -504,8 +504,8 @@ void Config::remove(ParametersPage *page)
     disconnect(page, &ParametersPage::isValueModifiedChanged, this, &Config::onPageIsValueModifiedChanged);
     disconnect(page, &ParametersPage::isSchemaModifiedChanged, this, &Config::onPageIsSchemaModifiedChanged);
 
-    emit pageRemoved(page);
     m_count = m_pagesByIndex.count();
+    emit pageRemoved(page);
 }
 
 
@@ -521,24 +521,11 @@ void Config::remove(const QString &pageName)
 
 void Config::clear()
 {
-
     if(isEmpty()) return;
 
-    for (auto it = m_pagesByIndex.begin(); it != m_pagesByIndex.end(); ) {
-        ParametersPage* page = it.value();
-        m_pagesByUniqueId.remove(page->uniqueId());
-        m_pagesByName.remove(page->name());
-        m_pageToIndex.remove(page);
-
-        disconnect(page, &ParametersPage::aboutToBeDestroyed, this, &Config::onPageAboutToBeDestroyed);
-        disconnect(page, &ParametersPage::nameEdited, this, nullptr);
-        disconnect(page, &ParametersPage::isValueModifiedChanged, this, &Config::onPageIsValueModifiedChanged);
-        disconnect(page, &ParametersPage::isSchemaModifiedChanged, this, &Config::onPageIsSchemaModifiedChanged);
-
-        it = m_pagesByIndex.erase(it);
-        m_count = m_pagesByIndex.count();
-
-        // emit pageRemoved(page);
+    const QList<ParametersPage*> removeList = m_pagesByIndex.values();
+    for(ParametersPage* page : removeList){
+        remove(page);
     }
     m_valueModifiedCounter = 0;
     m_isValueModified = false;
@@ -667,10 +654,10 @@ bool Config::restoreAsBool(const QString &paramName, bool defaultValue, const QS
 
 
 /**
- * @brief Config::setValue: save and create if not exists
+ * @brief Config::saveValue: save and create if not exists
  * @param paramName
  * @param value
- * @param listName
+ * @param pageName
  * @return
  */
 bool Config::saveValue(const QString &paramName, bool value, const QString &pageName)
@@ -862,8 +849,8 @@ void Config::onPageAboutToBeDestroyed(ParametersPage *page)
         onPageIsSchemaModifiedChanged(false);
     }
 
-    emit pageRemoved(page);
     m_count = m_pagesByIndex.count();
+    emit pageRemoved(page);
     if (isEmpty()) {
         m_nextPageIndex = 0;
     }
@@ -933,8 +920,8 @@ void Config::appendPageAndUpdateIndexs(ParametersPage *page)
         onPageIsSchemaModifiedChanged(true);
     }
 
-    emit pageAdded(page);
     m_count = m_pagesByIndex.count();
+    emit pageAdded(page);
 }
 
 

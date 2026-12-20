@@ -393,9 +393,9 @@
 		- [x] Aggiornare screenshot usando modalità release
 	- [x] C'è un problema con il calcolo del path quando creo un nuovo  test set.
 - [x] Documentation of **QtNoid::Json::Yaml2Json JsonYamlToJsonTestSuite**
-	- [ ] Creare screenshot Win11
+	- [x] Creare screenshot Win11
 	- [ ] Creare screenshot macOS
-	- [ ] Aggiornare doc QtNoidJsonYamlToJsonTestSuite.md in modo che sia allineato con gli altri esempi.
+	- [x] Aggiornare doc QtNoidJsonYamlToJsonTestSuite.md in modo che sia allineato con gli altri esempi.
 
 ## Testing JsonYamlToJsonTestSuite con macOS
 - [x] Non va il refine del JsonYamlToJsonTestSuite
@@ -419,8 +419,8 @@
 - [x] Semplificare cmake degli esempi creando una funzione per install
 - [x] Rendere tutti gli esempi compilabili standalone
 - [ ] Rework per copiare le librerie anche nela cartella release assieme agli esempi per semplificare il rilascio.
-- [x] C'è un problema con Spikes. L'exe viene copiato in libreria Ripensare
-- [ ] 
+- [x] C'è un problema con Spikes. L'exe viene copiato in libreria, sistemare
+
 
 
 

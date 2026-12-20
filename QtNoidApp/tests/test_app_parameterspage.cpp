@@ -33,10 +33,12 @@ private slots:
     void testRemovingParameters();
     void testRemoveParameterByNameAtIndexZeroShouldUpdateCountAndIndex();
     void testParametersPageClear();
+    void testClearKeepsBookkeepingConsistentDuringSignal();
     void testEmplaceAfterRemoveParameterShouldAddAtIndexZero();
     void testAppendAfterRemoveParameterShouldAddAtIndexZero();
 
     void testUsingDeleteDirectlyOnTheParameterPointer();
+    void testDirectParameterDeletionKeepsBookkeepingConsistentDuringSignal();
 
     void testParameterAccess();
 
@@ -559,10 +561,16 @@ void TestQtNoidAppParametersPage::testParametersPageClear()
 
     // Verify signals were emitted for each parameter removal
     QCOMPARE(removedSpy.count(), 3);
-    QCOMPARE(countSpy.count(), 1); // Final count change signal
-
-    // Verify final count change signal has correct value
-    QList<QVariant> arguments = countSpy.takeLast();
+    // clear() now delegates to removeParameterInternal() per parameter, so
+    // countChanged fires once per removed parameter (consistent with
+    // parameterRemoved's own granularity), not once for the whole bulk
+    // operation.
+    QCOMPARE(countSpy.count(), 3);
+    QList<QVariant> arguments = countSpy.takeFirst();
+    QCOMPARE(arguments.at(0).toInt(), 2);
+    arguments = countSpy.takeFirst();
+    QCOMPARE(arguments.at(0).toInt(), 1);
+    arguments = countSpy.takeFirst();
     QCOMPARE(arguments.at(0).toInt(), 0);
 
     // Test clearing empty list (should not emit signals)
@@ -571,6 +579,40 @@ void TestQtNoidAppParametersPage::testParametersPageClear()
     page.clear();
     QCOMPARE(countSpy.count(), 0);
     QCOMPARE(removedSpy.count(), 0);
+}
+
+void TestQtNoidAppParametersPage::testClearKeepsBookkeepingConsistentDuringSignal()
+{
+    // ParametersPage::clear() must keep bookkeeping consistent during the
+    // process, mirroring Config::clear()'s own guarantee
+    // (testClearPagesKeepsBookkeepingConsistentDuringSignal in test_app_config.cpp).
+    ParametersPage page(this);
+
+    page.emplace(100.0, "Param1");
+    page.emplace(200.0, "Param2");
+    page.emplace(300.0, "Param3");
+    QCOMPARE(page.count(), 3);
+
+    QList<int> countsSeenDuringSignal;
+    QList<bool> isEmptySeenDuringSignal;
+    connect(&page, &ParametersPage::parameterRemoved, this, [&](Parameter*){
+        countsSeenDuringSignal.append(page.count());
+        isEmptySeenDuringSignal.append(page.isEmpty());
+    });
+
+    page.clear();
+
+    QCOMPARE(countsSeenDuringSignal.size(), 3);
+    // Each parameterRemoved must see count() already decremented for that
+    // one parameter -- not the stale, pre-clear total of 3 repeated three
+    // times.
+    QCOMPARE(countsSeenDuringSignal, QList<int>({2, 1, 0}));
+    QVERIFY(!isEmptySeenDuringSignal.at(0));
+    QVERIFY(!isEmptySeenDuringSignal.at(1));
+    QVERIFY(isEmptySeenDuringSignal.at(2));
+
+    QCOMPARE(page.count(), 0);
+    QVERIFY(page.isEmpty());
 }
 
 void TestQtNoidAppParametersPage::testEmplaceAfterRemoveParameterShouldAddAtIndexZero()
@@ -642,6 +684,39 @@ void TestQtNoidAppParametersPage::testUsingDeleteDirectlyOnTheParameterPointer()
     // Check the the first parameter of an empty list is 0
     Parameter* emPlace = page.emplace(123, "Emplace");
     QCOMPARE(page.indexOf(emPlace), 0);
+}
+
+void TestQtNoidAppParametersPage::testDirectParameterDeletionKeepsBookkeepingConsistentDuringSignal()
+{
+    // onParameterAboutToBeDestroyed() handles the case where a Parameter
+    // still tracked by a ParametersPage is destroyed directly (not via
+    // removeParameter()/clear()). It must update count()/isEmpty() BEFORE
+    // emitting parameterRemoved(), exactly like removeParameterInternal()
+    // and appendParameterAndUpdateIndexs() already do.
+    ParametersPage page(this);
+
+    Parameter* param1 = page.emplace(100.0, "Param1");
+    page.emplace(200.0, "Param2");
+    QCOMPARE(page.count(), 2);
+
+    int countSeenDuringSignal = -1;
+    bool isEmptySeenDuringSignal = true;
+    bool signalFired = false;
+    connect(&page, &ParametersPage::parameterRemoved, this, [&](Parameter*){
+        countSeenDuringSignal = page.count();
+        isEmptySeenDuringSignal = page.isEmpty();
+        signalFired = true;
+    });
+
+    delete param1;
+
+    QVERIFY(signalFired);
+    // parameterRemoved must see count() already decremented to 1, not the
+    // stale pre-removal value of 2.
+    QCOMPARE(countSeenDuringSignal, 1);
+    QVERIFY(!isEmptySeenDuringSignal);
+
+    QCOMPARE(page.count(), 1);
 }
 
 void TestQtNoidAppParametersPage::testParameterAccess()

@@ -1872,7 +1872,9 @@ void TestQtNoidAppConfig::testCountChangedSignal()
     QCOMPARE(arguments.at(0).toInt(), 2);
 
     config.clear();
-    QCOMPARE(spy.count(), 1);
+    QCOMPARE(spy.count(), 2);
+    arguments = spy.takeFirst();
+    QCOMPARE(arguments.at(0).toInt(), 1);
     arguments = spy.takeFirst();
     QCOMPARE(arguments.at(0).toInt(), 0);
 }

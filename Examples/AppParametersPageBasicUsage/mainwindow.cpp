@@ -258,13 +258,13 @@ void MainWindow::on_cmdLoadFromJson_clicked()
     if (error.error != QJsonParseError::NoError) {
         QMessageBox::warning(this, "Error",
                              "Invalid JSON file: " + error.errorString());
+        return;
     }
 
     bool res = m_list.valuesFromJson(doc.object());
     if (!res) {
         QMessageBox::warning(this, "Error", "Invalid JSON file");
     }
-
 }
 
 

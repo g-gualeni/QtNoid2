@@ -96,11 +96,6 @@ void frmSaveDataset::onCmdBrowseDestinationClicked()
         return;
     }
 
-    // QDir::isAbsolutePath()
-
-
-    /// CONTROLLA CHE SIA UN FIGLIO
-
     auto datasetPath = collectionFolderDir.relativeFilePath(currentFolder);
     if(!currentFolder.isEmpty()
         && datasetPath != "."

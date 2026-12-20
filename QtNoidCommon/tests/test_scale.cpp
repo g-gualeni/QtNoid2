@@ -162,6 +162,17 @@ void TestQtNoidCommonScale::testNanoSecsUpToDays_data()
     QTest::newRow("4 h") << 4LL * 60 * 60 * 1000 * 1000 * 1000 << "04:00:00";
     QTest::newRow("2 gg 2h") << 50LL * 60 * 60 * 1000 * 1000 * 1000 << "002 02:00:00";
     QTest::newRow("59.22 s") << 59LL * 1000 * 1000 * 1000 + 220 * 1000 * 1000 << "59.22 [s]";
+
+    // Regression test: nanoSecsUpToDays(qint64) currently casts straight to
+    // quint64 with no sign check (scale.cpp:106-109), so a negative value
+    // wraps around to a huge unsigned number and is reported as an absurd
+    // multi-day duration instead of a small negative one. The expected
+    // behaviour, agreed to stay consistent with autoUpToExa()/
+    // autoUpToExaByte() (which already handle negative values symmetrically,
+    // e.g. "-1.90 [kg]"), is to keep the sign and format the magnitude the
+    // same way a positive value would.
+    QTest::newRow("-1999 ns") << -1999LL << "-2.00 [µs]";
+    QTest::newRow("-2 gg 2h") << -(50LL * 60 * 60 * 1000 * 1000 * 1000) << "-002 02:00:00";
 }
 
 void TestQtNoidCommonScale::testNanoSecsUpToDays()

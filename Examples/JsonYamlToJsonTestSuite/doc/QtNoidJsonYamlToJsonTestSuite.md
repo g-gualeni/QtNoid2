@@ -1,46 +1,28 @@
-# JsonYamlToJsonTestSuite
+# QtNoid::Json::YamlToJson Test Suite
+This example tests the YAML to JSON conversion of [QtNoid::Json::Yaml2Json](../../../QtNoidJson/doc/QtNoidJsonYaml2Json.md) against single YAML files or whole collections of test data, such as the official [YAML test suite](https://github.com/yaml/yaml-test-suite).
 
-## Overview
+It has two working modes, selected with the tabs at the top of the window:
+* **Single File test**: open or paste a YAML file, convert it to JSON and inspect the result or the conversion errors.
+* **Dataset collection**: browse a folder of tests (each made of a YAML input and its expected JSON/error/tokens), run the conversion automatically on each one, and compare it against the expected result. New tests can be created or edited and saved back to disk.
 
-This example provides a comprehensive test suite for YAML to JSON conversion features.
+Some ready-to-use test collections, including the official YAML test suite, are embedded in the application and can be extracted via **Test > Generate TestData Collection**.
 
-## Description
+## Windows 11 - Single File
 
-JsonYamlToJsonTestSuite provides a Qt application that tests and validates the YAML to JSON conversion functionality from QtNoidJson library, ensuring correct handling of various YAML formats and edge cases.
+![](SingleFile%20Windows.png)
 
-## Screenshots
-### Windows 11 - Single file
-### Windows 11 - Test Collection
-![](QtNoidJsonYamlToJsonTestSuite-windows.png)
+## Windows 11 - Dataset Collection
 
+![](Collection%20Windows.png)
 
-### macOS - Single file
-### macOS - Test Collection
+## ==macOS - Single File - UPDATE
 
+![](SingleFile%20macOS.png)
 
+## ==macOS - Dataset Collection - UPDATE
 
-## Building
+![](Collection%20macOS.png)
 
-This example uses CMake for building. Ensure you have:
-- Qt 6.x installed
-- QtNoidJson library available
-- QtNoidCommon library available
-
-## Usage
-
-Build and run the application to execute the test suite and validate YAML to JSON conversion functionality.
-
-## Documentation Structure
-
-- **JsonYamlToJsonTestSuite.md** - Main documentation file (this file)
-
-## See Also
-
-- QtNoidJson library documentation
-- YAML to JSON conversion documentation
-- JsonTxt2JsonBasicUsage example
-- Other examples in the Examples directory
-
-
+⬆[Examples](../../Examples.md)
 
 [← Back to README](../../../README.md)

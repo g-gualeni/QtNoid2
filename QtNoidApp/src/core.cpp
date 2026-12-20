@@ -22,17 +22,7 @@ namespace App {
  */
 QDir Core::appExeOrAppBundlePathAsDir()
 {
-    const QString &appFilePath = qApp->applicationDirPath();
-    if(appFilePath.contains(".app/Contents/MacOS")){
-        // This is a bundle for macOS
-        QFileInfo FI(appFilePath);
-        QDir dir;
-        FI.setFile(dir.cleanPath(FI.filePath() + "/../../../"));
-        return QDir(FI.filePath());
-    }
-    else {
-        return QDir(appFilePath);
-    }
+    return QDir(resolveAppBundleRoot(qApp->applicationDirPath()));
 }
 
 
@@ -45,17 +35,7 @@ QDir Core::appExeOrAppBundlePathAsDir()
  */
 QString Core::appExeOrAppBundleDirPath()
 {
-    const QString &appFilePath = qApp->applicationDirPath();
-    if(appFilePath.contains(".app/Contents/MacOS")){
-        // This is a bundle for macOS
-        QFileInfo FI(appFilePath);
-        QDir dir;
-        FI.setFile(dir.cleanPath(FI.filePath() + "/../../../"));
-        return FI.filePath();
-    }
-    else {
-        return appFilePath;
-    }
+    return resolveAppBundleRoot(qApp->applicationDirPath());
 }
 
 
@@ -67,17 +47,7 @@ QString Core::appExeOrAppBundleDirPath()
  */
 QString Core::appExeOrAppBundleFilePath()
 {
-    const QString &appFilePath = qApp->applicationFilePath();
-    if(appFilePath.contains(".app/Contents/MacOS")){
-        // This is a bundle for macOS
-        QFileInfo FI(appFilePath);
-        QDir dir;
-        FI.setFile(dir.cleanPath(FI.filePath() + "/../../../"));
-        return FI.filePath();
-    }
-    else {
-        return appFilePath;
-    }
+    return resolveAppBundleRoot(qApp->applicationFilePath());
 }
 
 
@@ -191,6 +161,18 @@ QImage Core::fullDialogGrab(QWidget* ref)
     QImage img = pixMap.toImage();
     img.setColorSpace(QColorSpace());
     return img;
+}
+
+QString Core::resolveAppBundleRoot(const QString &appFilePath)
+{
+    if(appFilePath.contains(".app/Contents/MacOS")){
+        // This is a bundle for macOS
+        QFileInfo FI(appFilePath);
+        QDir dir;
+        FI.setFile(dir.cleanPath(FI.filePath() + "/../../../"));
+        return FI.filePath();
+    }
+    return appFilePath;
 }
 
 
