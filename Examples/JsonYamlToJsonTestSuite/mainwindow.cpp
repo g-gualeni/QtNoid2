@@ -643,14 +643,18 @@ void MainWindow::saveTestDataset()
         const QString description = ui->txtDescription->text();
         QSaveFile descriptionFile(outFolderPath + "===");
         if (!descriptionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            qDebug() << __func__ << "Error Opening" << descriptionFile.fileName() << descriptionFile.errorString();;
+            QMessageBox::warning(this, tr("Error"),
+                                 tr("Cannot open file %1: %2").arg(descriptionFile.fileName(),
+                                                                   descriptionFile.errorString()));
             break;
         }
         QTextStream out(&descriptionFile);
         out << description;
         out.flush();
         if(!descriptionFile.commit()){
-            qDebug() << __func__ << "Error saving" << descriptionFile.fileName() << descriptionFile.errorString();
+            QMessageBox::warning(this, tr("Error"),
+                                 tr("Error saving file %1: %2").arg(descriptionFile.fileName(),
+                                                                   descriptionFile.errorString()));
             break;
         }
         ui->txtDescription->setModified(false);
@@ -666,14 +670,20 @@ void MainWindow::saveTestDataset()
         const QString inYaml = ui->txtYAML->toPlainText();
         QSaveFile yamlFile(outFolderPath + "in.yaml");
         if (!yamlFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            qDebug() << __func__ << "Error Opening" << yamlFile.fileName() << yamlFile.errorString();;
+            QMessageBox::warning(this, tr("Error"),
+                                 tr("Cannot open file %1: %2")
+                                     .arg(yamlFile.fileName(),
+                                          yamlFile.errorString()));
             break;
         }
         QTextStream out(&yamlFile);
         out << inYaml;
         out.flush();
         if(!yamlFile.commit()){
-            qDebug() << __func__ << "Error saving" << yamlFile.fileName() << yamlFile.errorString();
+            QMessageBox::warning(this, tr("Error"),
+                                 tr("Cannot save file %1: %2")
+                                     .arg(yamlFile.fileName(),
+                                          yamlFile.errorString()));
             break;
         }
         ui->txtYAML->document()->setModified(false);
@@ -689,14 +699,20 @@ void MainWindow::saveTestDataset()
         const QString inJson = ui->txtJsonExpected->toPlainText();
         QSaveFile jsonFile(outFolderPath + "in.json");
         if (!jsonFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            qDebug() << __func__ << "Error Opening" << jsonFile.fileName() << jsonFile.errorString();;
+            QMessageBox::warning(this, tr("Error"),
+                                 tr("Cannot open file %1: %2")
+                                     .arg(jsonFile.fileName(),
+                                          jsonFile.errorString()));
             break;
         }
         QTextStream out(&jsonFile);
         out << inJson;
         out.flush();
         if(!jsonFile.commit()){
-            qDebug() << __func__ << "Error saving" << jsonFile.fileName() << jsonFile.errorString();
+            QMessageBox::warning(this, tr("Error"),
+                                 tr("Cannot save file %1: %2")
+                                     .arg(jsonFile.fileName(),
+                                          jsonFile.errorString()));
             break;
         }
         ui->txtJsonExpected->document()->setModified(false);
@@ -711,7 +727,10 @@ void MainWindow::saveTestDataset()
         const QString inTokens = ui->txtTokensExpected->toPlainText();
         QSaveFile tokensFile(outFolderPath + "test.event");
         if (!tokensFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            qDebug() << __func__ << "Error Opening" << tokensFile.fileName() << tokensFile.errorString();
+            QMessageBox::warning(this, tr("Error"),
+                                 tr("Cannot open file %1: %2")
+                                     .arg(tokensFile.fileName(),
+                                          tokensFile.errorString()));
             break;
         }
         QTextStream out(&tokensFile);
@@ -719,7 +738,10 @@ void MainWindow::saveTestDataset()
         out.flush();
 
         if(!tokensFile.commit()){
-            qDebug() << __func__ << "Error saving" << tokensFile.fileName() << tokensFile.errorString();
+            QMessageBox::warning(this, tr("Error"),
+                                 tr("Cannot save file %1: %2")
+                                     .arg(tokensFile.fileName(),
+                                          tokensFile.errorString()));
             break;
         }
         ui->txtTokensExpected->document()->setModified(false);
@@ -735,21 +757,30 @@ void MainWindow::saveTestDataset()
             // Delete the file if exists
             QFile errorFile(outFolderPath + "error");
             if(errorFile.exists() && !errorFile.remove()){
-                qDebug() << __func__ << "Error removing" << errorFile.fileName() << errorFile.errorString();
+                QMessageBox::warning(this, tr("Error"),
+                                     tr("Cannot remove file %1: %2")
+                                         .arg(errorFile.fileName(),
+                                              errorFile.errorString()));
                 break;
             }
         }
         else {
             QSaveFile errorFile(outFolderPath + "error");
             if (!errorFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-                qDebug() << __func__ << "Error Opening" << errorFile.fileName() << errorFile.errorString();
+                QMessageBox::warning(this, tr("Error"),
+                                     tr("Cannot open file %1: %2")
+                                         .arg(errorFile.fileName(),
+                                              errorFile.errorString()));
                 break;
             }
             QTextStream out(&errorFile);
             out << inErrors;
             out.flush();
             if(!errorFile.commit()){
-                qDebug() << __func__ << "Error saving" << errorFile.fileName() << errorFile.errorString();
+                QMessageBox::warning(this, tr("Error"),
+                                     tr("Cannot save file %1: %2")
+                                         .arg(errorFile.fileName(),
+                                              errorFile.errorString()));
                 break;
             }
         }
@@ -774,7 +805,7 @@ void MainWindow::saveTestDataset_updateCurrentSelectedFile(const QString &collec
 {
     // qDebug() << Q_FUNC_INFO << collectionFolder;
 
-    QSignalBlocker blocker(this);
+    QSignalBlocker blocker(ui->txtCollectionFolder);
     setCollectionFolderPath(collectionFolder);
     updateUI_scanTestCollectionFolder(collectionFolderPath());
 
@@ -995,9 +1026,8 @@ void MainWindow::createNewTestDataset()
     // qDebug() << __func__ << dialog.rootFolder();
     // qDebug() << __func__ << dialog.datasetFolder();
     // qDebug() << __func__ << dialog.description();
-    // qDebug() << __func__ << dialog.yamlInput();
-
-    QString collectionPath = QDir(dialog.rootFolder()).filePath(dialog.datasetFolder());
+    // qDebug() << __func__ << dialog.yamlInput();    
+    QString collectionPath = QDir::cleanPath(dialog.rootFolder() + "/" + dialog.datasetFolder());
     const QDir collectionDir(collectionPath);
 
     // Save description as specified in the dialog

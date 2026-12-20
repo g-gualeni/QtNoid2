@@ -419,7 +419,7 @@
 - [x] Semplificare cmake degli esempi creando una funzione per install
 - [x] Rendere tutti gli esempi compilabili standalone
 - [ ] Rework per copiare le librerie anche nela cartella release assieme agli esempi per semplificare il rilascio.
-- [ ] C'è un problema con Spikes. L'exe viene copiato in libreria Ripensare
+- [x] C'è un problema con Spikes. L'exe viene copiato in libreria Ripensare
 - [ ] 
 
 

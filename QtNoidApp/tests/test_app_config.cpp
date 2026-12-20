@@ -64,6 +64,7 @@ private slots:
     void testRenamingRemovedPageDoesNotAffectConfig();
     void testRenamingClearedPageDoesNotAffectConfig();
     void testClearPages();
+    void testClearPagesKeepsBookkeepingConsistentDuringSignal();
     void testIsEmpty();
 
     // Access methods tests
@@ -1253,6 +1254,37 @@ void TestQtNoidAppConfig::testClearPages()
     config.clear();
     QCOMPARE(config.count(), 0);
 
+}
+
+void TestQtNoidAppConfig::testClearPagesKeepsBookkeepingConsistentDuringSignal()
+{
+    // Config::clear() must keep bookkeeping consistent during the process.
+    Config config(this);
+
+    config.emplace("Page1");
+    config.emplace("Page2");
+    config.emplace("Page3");
+    QCOMPARE(config.count(), 3);
+
+    QList<int> countsSeenDuringSignal;
+    QList<bool> isEmptySeenDuringSignal;
+    connect(&config, &Config::pageRemoved, this, [&](ParametersPage*){
+        countsSeenDuringSignal.append(config.count());
+        isEmptySeenDuringSignal.append(config.isEmpty());
+    });
+
+    config.clear();
+
+    QCOMPARE(countsSeenDuringSignal.size(), 3);
+    // Each pageRemoved must see count() already decremented for that one
+    // page -- not the stale, pre-clear total of 3 repeated three times.
+    QCOMPARE(countsSeenDuringSignal, QList<int>({2, 1, 0}));
+    QVERIFY(!isEmptySeenDuringSignal.at(0));
+    QVERIFY(!isEmptySeenDuringSignal.at(1));
+    QVERIFY(isEmptySeenDuringSignal.at(2));
+
+    QCOMPARE(config.count(), 0);
+    QVERIFY(config.isEmpty());
 }
 
 void TestQtNoidAppConfig::testIsEmpty()

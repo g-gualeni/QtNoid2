@@ -19,7 +19,6 @@ class QTNOIDJSON_EXPORT Yaml2Json : public QObject
 
 public:
     explicit Yaml2Json(QObject* parent = nullptr);
-    explicit Yaml2Json(const QString& yaml, QObject* parent = nullptr);
 
     bool isValid() const { return m_isValid; }
     QString errorString() const { return m_error; }

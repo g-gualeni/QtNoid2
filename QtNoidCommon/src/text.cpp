@@ -250,6 +250,9 @@ QString Text::convertToCamelCase(const QString& text)
     // Convert first character to UpperCase
     camelCase = std::accumulate(tokenList.begin(), tokenList.end(), QString(),
                                 [](const QString& camelCase, const QString& word){
+                                    if(word.isEmpty()) {
+                                        return camelCase;
+                                    }
                                     return camelCase + word.at(0).toUpper() + word.mid(1);
                                 });
     // -> std::accumulate should be better! At least this is what CPP Check says!

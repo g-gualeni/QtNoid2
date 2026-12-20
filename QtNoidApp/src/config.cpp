@@ -417,6 +417,10 @@ bool Config::append(ParametersPage *page)
         return false;
     }
 
+    if (m_pagesByUniqueId.contains(page->uniqueId())) {
+        return false;
+    }
+
     auto pageName = page->name();
     if(pageName.isEmpty()){
         return false;
@@ -520,7 +524,7 @@ void Config::clear()
 
     if(isEmpty()) return;
 
-    for (auto it = m_pagesByIndex.begin(); it != m_pagesByIndex.end(); ++it) {
+    for (auto it = m_pagesByIndex.begin(); it != m_pagesByIndex.end(); ) {
         ParametersPage* page = it.value();
         m_pagesByUniqueId.remove(page->uniqueId());
         m_pagesByName.remove(page->name());
@@ -531,17 +535,15 @@ void Config::clear()
         disconnect(page, &ParametersPage::isValueModifiedChanged, this, &Config::onPageIsValueModifiedChanged);
         disconnect(page, &ParametersPage::isSchemaModifiedChanged, this, &Config::onPageIsSchemaModifiedChanged);
 
-        emit pageRemoved(page);
-    }
-    // After removing all - it's time to clear also last index
-    m_pagesByIndex.clear();
+        it = m_pagesByIndex.erase(it);
+        m_count = m_pagesByIndex.count();
 
+        // emit pageRemoved(page);
+    }
     m_valueModifiedCounter = 0;
     m_isValueModified = false;
     m_schemaModifiedCounter = 0;
     updateIsSchemaModified();
-
-    m_count = 0;
 }
 
 

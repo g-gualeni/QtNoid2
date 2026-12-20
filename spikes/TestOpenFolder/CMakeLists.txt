@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(TetsOpenFolder VERSION 0.1 LANGUAGES CXX)
+project(TestOpenFolder VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
@@ -71,12 +71,6 @@ set_target_properties(TetsOpenFolder PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-include(GNUInstallDirs)
-install(TARGETS TetsOpenFolder
-    BUNDLE DESTINATION .
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-)
 
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(TetsOpenFolder)

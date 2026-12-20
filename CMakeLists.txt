@@ -79,6 +79,9 @@ if(BUILD_EXAMPLES)
     add_subdirectory(Examples)
 endif()
 
+if(BUILD_SPIKES)
+    add_subdirectory(spikes/TestOpenFolder)
+endif()
 
 # =============================================================================
 # Package Configuration
@@ -104,6 +107,3 @@ set(PROJECT_DOCS
 )
 add_custom_target(${PROJECT_NAME}Docs SOURCES ${PROJECT_DOCS})
 
-if(BUILD_SPIKES)
-    add_subdirectory(spikes/TetsOpenFolder)
-endif()
