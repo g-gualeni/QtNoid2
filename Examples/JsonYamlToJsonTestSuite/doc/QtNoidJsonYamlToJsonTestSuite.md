@@ -15,11 +15,11 @@ Some ready-to-use test collections, including the official YAML test suite, are 
 
 ![](Collection%20Windows.png)
 
-## ==macOS - Single File - UPDATE
+## macOS - Single File
 
 ![](SingleFile%20macOS.png)
 
-## ==macOS - Dataset Collection - UPDATE
+## macOS - Dataset Collection
 
 ![](Collection%20macOS.png)
 
