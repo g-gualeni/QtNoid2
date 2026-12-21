@@ -13,21 +13,11 @@ bool Core::restoreComboBoxTextItems(QComboBox* cbo, const QJsonObject& cboConfig
 {
     bool finalResult = false;
     do {
-        if(cbo == nullptr) {
-            break;
-        }
-
-        if(!cboConfig.contains("items")) {
-            break;
-        }
-
-        if(!cboConfig.value("items").isArray()) {
-            break;
-        }
-
-        if(!cboConfig.contains("currentText")) {
-            break;
-        }
+        // Validate cboConfig
+        if(cbo == nullptr) {break;}
+        if(!cboConfig.contains("items")) {break;}
+        if(!cboConfig.value("items").isArray()) {break;}
+        if(!cboConfig.contains("currentText")) {break;}
 
         QStringList items;
         const QJsonArray itemsArray = cboConfig.value("items").toArray();
@@ -36,20 +26,20 @@ bool Core::restoreComboBoxTextItems(QComboBox* cbo, const QJsonObject& cboConfig
         }
         items.removeDuplicates();
 
-        QString currentItem;
-        currentItem = cboConfig.value("currentText").toString();
+        QString currentItem = cboConfig.value("currentText").toString();
+
+        // Validate BEFORE touching cbo - a failed restore must leave the
+        // combobox exactly as it was.
+        if(!items.contains(currentItem)) {
+            break;
+        }
 
         // All test ok we can touch cbo
         cbo->clear();
         cbo->addItems(items);
         cbo->setCurrentText(currentItem);
 
-        // If a current item not in the list return false
-        if(!items.contains(currentItem)) {
-            break;
-        }
         finalResult = true;
-
     } while(0);
 
     return finalResult;

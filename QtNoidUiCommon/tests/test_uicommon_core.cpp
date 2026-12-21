@@ -18,6 +18,7 @@ private slots:
     void testSaveComboBoxTextItems();
     void testRestoreComboBoxTextItems();
     void testRestoreComboBoxTextItemsRemovesDuplicates();
+    void testRestoreComboBoxTextItemsLeavesComboUntouchedOnInvalidCurrentText();
 
 
 private:
@@ -88,16 +89,17 @@ void TestQtNoidUiCommonCore::testRestoreComboBoxTextItems()
     QCOMPARE(cbo1->currentText(), "Item1");
     delete cbo1;
 
-    // Create a JSON object and try with a non existing current text
+    // Create a JSON object and try with a non existing current text.
+    // currentText is validated against items BEFORE the combo box is
+    // touched, so a failed restore must leave it exactly as it started -
+    // still empty here, not populated with the rejected config's items.
     QJsonObject combo2;
     combo2["currentText"] = "Item5";
     combo2["items"] = QJsonArray::fromStringList({"Item0", "Item1"});
     QComboBox* cbo2 = new QComboBox();
     auto res2 = Core::restoreComboBoxTextItems(cbo2, combo2);
     QVERIFY(!res2);
-    QCOMPARE(cbo2->itemText(0), "Item0");
-    QCOMPARE(cbo2->itemText(1), "Item1");
-    QCOMPARE(cbo2->currentText(), "Item0");
+    QCOMPARE(cbo2->count(), 0);
     delete cbo2;
 
     // Init with an empty json
@@ -139,6 +141,32 @@ void TestQtNoidUiCommonCore::testRestoreComboBoxTextItemsRemovesDuplicates()
     QCOMPARE(cbo->itemText(1), "Item1");
     QCOMPARE(cbo->itemText(2), "Item2");
     QCOMPARE(cbo->currentText(), "Item1");
+    delete cbo;
+}
+
+void TestQtNoidUiCommonCore::testRestoreComboBoxTextItemsLeavesComboUntouchedOnInvalidCurrentText()
+{
+    // restoreComboBoxTextItems() currently clears/repopulates the combo box
+    // BEFORE checking that currentText is actually one of the items (the
+    // check happens after the mutation, not before) - so a caller that
+    // sees a false return and assumes "nothing changed" is wrong. This
+    // test documents the expected, fixed behaviour: on failure the combo
+    // box must be left exactly as it was.
+    QComboBox* cbo = new QComboBox();
+    cbo->addItems({"Original0", "Original1"});
+    cbo->setCurrentText("Original1");
+
+    QJsonObject combo;
+    combo["currentText"] = "NotInList";
+    combo["items"] = QJsonArray::fromStringList({"New0", "New1"});
+
+    auto res = Core::restoreComboBoxTextItems(cbo, combo);
+
+    QVERIFY(!res);
+    QCOMPARE(cbo->count(), 2);
+    QCOMPARE(cbo->itemText(0), "Original0");
+    QCOMPARE(cbo->itemText(1), "Original1");
+    QCOMPARE(cbo->currentText(), "Original1");
     delete cbo;
 }
 

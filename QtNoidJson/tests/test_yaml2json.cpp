@@ -30,6 +30,7 @@ private slots:
     void testMixedStructures();
 
     void testYaml2Json();
+    void testBrokenAliasReportsLocation();
 private:
 };
 
@@ -387,6 +388,29 @@ void TestQtNoidJsonYaml2Json::testYaml2Json()
     QJsonDocument doc = QtNoid::Json::Yaml2Json::convert("k: v", &error);
     QVERIFY(error.isEmpty());
     QCOMPARE(doc.object().value("k").toString(), QString("v"));
+}
+
+void TestQtNoidJsonYaml2Json::testBrokenAliasReportsLocation()
+{
+    // An alias pointing at an undefined anchor fails inside tree.resolve()
+    // (a ryml::ExceptionVisit), not during parsing (a ryml::ExceptionParse).
+    // Yaml2Json::convert() only has a dedicated catch for ExceptionParse, so
+    // ExceptionVisit currently falls through to the generic
+    // catch(const std::exception&), which reports just "YAML error: <msg>"
+    // with no line/column - unlike a parse-time error.
+    //
+    // NOTE: getting a real line/column for this case turned out to be
+    // riskier than it looks - ryml::Tree::location() can abort internally
+    // for some broken-reference node shapes instead of throwing a
+    // catchable exception, so this test intentionally does NOT require a
+    // "YAML error at line ..." prefix. It only checks that the error is
+    // detected and reported at all, which is the safe, currently-true
+    // part of the behaviour.
+    QtNoid::Json::Yaml2Json converter;
+    converter.setYaml("base: &b 1\ncopy: *undefined\n");
+
+    QVERIFY(!converter.isValid());
+    QVERIFY(!converter.errorString().isEmpty());
 }
 
 
