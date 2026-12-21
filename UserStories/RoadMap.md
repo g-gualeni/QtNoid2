@@ -109,8 +109,6 @@ this is a collection of simple functionality that all desktop application need, 
 
 ---
 # Examples
-# macOS
-- [ ] Examples created for macOS cannot run stand-alone.
 ## JsonYamlToJsonTestSuite
 - [ ] Automatic test and report
 - [ ] Show a message if the expected JSON and the calculated JSON are not equal
@@ -129,7 +127,7 @@ this is a library with all you need to get logger from a device, save them, merg
 ## QtNoid::UiDisplay:
 this is a library that handle image display:  ImageViewer with all functionality: Zoom, Pan, Keystone, Pixel value zoom, Histogram, Image Component, Histogram Stretching using CLAHE
 	 **Keystone**: When a projector is tilted up, down, or sideways relative to the wall, the image stops being a perfect rectangle and becomes a **trapezoid** (narrower at one end, wider at the other). The term comes from its resemblance to the wedge-shaped keystone in stone arches.
-
+Support for HEIC Images using a plugin: https://github.com/novomesk/qt-heic-image-plugin
 ## QtNoid::UiCommander:
 this is a library with all widget and class necessary to play with files with a strong commitments on images:
 - [ ] File Move/Copy/Rename/Marshal using pattern matching

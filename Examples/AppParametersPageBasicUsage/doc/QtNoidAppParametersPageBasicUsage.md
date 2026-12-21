@@ -7,7 +7,7 @@ And when each single paramter is modified, it is printed in bold.
 
 ![AppParameterListBasicUsage-Win11](QtNoidAppParametersPageBasicUsage-windows.png)
 
-## ==macOS - UPDATE
+## macOS
 
 ![AppParameterListBasicUsage-macOS](QtNoidAppParametersPageBasicUsage-macos.png)
 
