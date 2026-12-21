@@ -17,11 +17,11 @@ Some ready-to-use test collections, including the official YAML test suite, are 
 
 ## macOS - Single File
 
-![](SingleFile%20macOS.png)
+![](SingleFile-macOS.png)
 
 ## macOS - Dataset Collection
 
-![](Collection%20macOS.png)
+![](Collection-macOS.png)
 
 ⬆[Examples](../../Examples.md)
 
