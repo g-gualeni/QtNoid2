@@ -1,78 +1,43 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.21)
+project(CommonBasicUsage LANGUAGES CXX)
 
-project(CommonBasicUsage VERSION 2.0.0 LANGUAGES CXX)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/QtNoidExample.cmake")
 
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
-
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets)
 
 # =============================================================================
 # Search for QtNoid Installed library
 # =============================================================================
-find_package(QtNoidCommon REQUIRED HINTS "../../../ExtLibs/QtNoid2")
+find_package(QtNoidCommon REQUIRED)
+find_package(QtNoidApp REQUIRED)
+find_package(QtNoidUiCommon REQUIRED)
 
-set(PROJECT_SOURCES
-        main.cpp
-        mainwindow.cpp
-        mainwindow.h
-        mainwindow.ui
+
+qt_standard_project_setup()
+
+qt_add_executable(${PROJECT_NAME}
+    WIN32 MACOSX_BUNDLE
+    main.cpp
+    mainwindow.cpp
+    mainwindow.h
+    mainwindow.ui
 )
 
-if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_add_executable(CommonBasicUsage
-        MANUAL_FINALIZATION
-        ${PROJECT_SOURCES}
-    )
-# Define target properties for Android with Qt 6 as:
-#    set_property(TARGET CommonBasicUsage APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
-#                 ${CMAKE_CURRENT_SOURCE_DIR}/android)
-# For more information, see https://doc.qt.io/qt-6/qt-add-executable.html#target-creation
-else()
-    if(ANDROID)
-        add_library(CommonBasicUsage SHARED
-            ${PROJECT_SOURCES}
-        )
-# Define properties for Android with Qt 5 after find_package() calls as:
-#    set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android")
-    else()
-        add_executable(CommonBasicUsage
-            ${PROJECT_SOURCES}
-        )
-    endif()
-endif()
-
-target_link_libraries(CommonBasicUsage
-  PRIVATE Qt${QT_VERSION_MAJOR}::Widgets
-   QtNoid::QtNoidCommon
+target_link_libraries(${PROJECT_NAME}
+    PRIVATE
+        Qt::Widgets
+        QtNoid::QtNoidCommon
+        QtNoid::QtNoidApp
+        QtNoid::QtNoidUiCommon
 )
 
-# Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
-# If you are developing for iOS or macOS you should consider setting an
-# explicit, fixed bundle identifier manually though.
-if(${QT_VERSION} VERSION_LESS 6.1.0)
-  set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.CommonBasicUsage)
-endif()
-set_target_properties(CommonBasicUsage PROPERTIES
-    ${BUNDLE_ID_OPTION}
-    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-    MACOSX_BUNDLE TRUE
-    WIN32_EXECUTABLE TRUE
-)
+qtnoid_install_example(${PROJECT_NAME} QtNoidCommon QtNoidApp QtNoidUiCommon)
 
-include(GNUInstallDirs)
-install(TARGETS CommonBasicUsage
-    BUNDLE DESTINATION .
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-)
 
-if(QT_VERSION_MAJOR EQUAL 6)
-    qt_finalize_executable(CommonBasicUsage)
-endif()
+# =============================================================================
+# Project Docs
+# =============================================================================
+set(PROJECT_DOCS
+    doc/QtNoidCommonBasicUsage.md
+)
+add_custom_target(${PROJECT_NAME}Docs SOURCES ${PROJECT_DOCS})

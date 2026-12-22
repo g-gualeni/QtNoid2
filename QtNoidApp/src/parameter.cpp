@@ -3,16 +3,19 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QMetaProperty>
+
 
 
 namespace QtNoid {
 namespace App {
 
-QAtomicInt Parameter::s_nextUniqueId(1000);  // Inizializzazione thread-safe
+QMutex Parameter::s_uniqueIdMutex;
+int Parameter::s_nextUniqueId(2000);  // thread-safe
 
-
-QAtomicInt Parameter::getNextUniqueId()
+int Parameter::getNextUniqueId()
 {
+    QMutexLocker locker(&s_uniqueIdMutex);
     if (s_nextUniqueId == INT_MAX) {
         s_nextUniqueId = 0;  // Reset if overflow
     }
@@ -20,37 +23,74 @@ QAtomicInt Parameter::getNextUniqueId()
 }
 
 
-Parameter::Parameter(QObject *parent)
-    : QObject(parent), m_uniqueId(getNextUniqueId()), m_visible(true)
+namespace {
+bool isTrackedForIsSchemaModified(const QMetaProperty& prop)
 {
-    connectRangeChanged();
+    static const QSet<QByteArray> excluded = {
+        "objectName", "value", "range", "isValid", "isValueModified", "isSchemaModified"
+    };
+    return prop.isReadable() && !excluded.contains(prop.name());
+}
 }
 
-Parameter::Parameter(const QVariant &initialValue, QObject *parent)
+void Parameter::captureBaseline()
+{
+    const bool wasSchemaModified = m_isSchemaModified.value();
+    m_isSchemaModified.setValueBypassingBindings(m_forceSchemaModified.value());
+    m_schemaBaseline.clear();
+    const QMetaObject mo = Parameter::staticMetaObject;
+    for (int ii = 0; ii < mo.propertyCount(); ++ii) {
+        QMetaProperty prop = mo.property(ii);
+        if (isTrackedForIsSchemaModified(prop)) {
+            m_schemaBaseline.insert(prop.name(), prop.read(this));
+        }
+    }
+    if (m_isSchemaModified.value() != wasSchemaModified) {
+        m_isSchemaModified.notify();
+    }
+}
+
+
+Parameter::Parameter(QObject* parent)
+    : QObject(parent), m_uniqueId(getNextUniqueId()), m_visible(true)
+{
+    initInternalConnections();
+    captureBaseline();
+    initIsSchemaModifiedConnections();
+}
+
+Parameter::Parameter(const QVariant& initialValue, QObject* parent)
     : QObject(parent), m_initialValue(initialValue), m_uniqueId(getNextUniqueId()),
     m_value(initialValue), m_visible(true)
 {
-    connectRangeChanged();
+    initInternalConnections();
+    captureBaseline();
+    initIsSchemaModifiedConnections();
 }
 
-Parameter::Parameter(const QVariant &initialValue, const QString &name, QObject *parent)
+Parameter::Parameter(const QVariant& initialValue, const QString& name, QObject* parent)
     : QObject(parent), m_initialValue(initialValue), m_uniqueId(getNextUniqueId()),
     m_name(name), m_value(initialValue), m_visible(true)
 {
-    connectRangeChanged();
+    initInternalConnections();
+    captureBaseline();
+    initIsSchemaModifiedConnections();
 }
 
-Parameter::Parameter(const QVariant &initialValue, const QString &name, const QString &description, QObject *parent)
+Parameter::Parameter(const QVariant& initialValue, const QString& name, const QString& description, QObject* parent)
     : QObject(parent), m_initialValue(initialValue), m_uniqueId(getNextUniqueId()),
     m_name(name), m_description(description), m_value(initialValue), m_visible(true)
 {
-    connectRangeChanged();
+    initInternalConnections();
+    captureBaseline();
+    initIsSchemaModifiedConnections();
 }
 
-Parameter::Parameter(const QJsonObject &schema, const QJsonObject &value, QObject *parent)
+Parameter::Parameter(const QJsonObject& schema, const QJsonObject& value, QObject* parent)
     : QObject(parent), m_uniqueId(getNextUniqueId()), m_visible(true)
 {
-    // Extract parameter name from schema (first key) or value (first key)
+    initInternalConnections();
+    // Extract parameter name from schema Json (first key) or value Json (first key)
     QString paramName;
     if (!schema.isEmpty()) {
         paramName = schema.begin().key();
@@ -60,41 +100,16 @@ Parameter::Parameter(const QJsonObject &schema, const QJsonObject &value, QObjec
     
     if (!paramName.isEmpty()) {
         m_name = paramName;
-        
-        // Initialize from schema using paramName as key
-        if (schema.contains(paramName)) {
-            QJsonObject schemaData = schema[paramName].toObject();
-            
-            if (schemaData.contains("description")) {
-                m_description = schemaData["description"].toString();
-            }
-            if (schemaData.contains("unit")) {
-                m_unit = schemaData["unit"].toString();
-            }
-            if (schemaData.contains("tooltip")) {
-                m_tooltip = schemaData["tooltip"].toString();
-            }
-            if (schemaData.contains("readOnly")) {
-                m_readOnly = schemaData["readOnly"].toBool();
-            }
-            if (schemaData.contains("visible")) {
-                m_visible = schemaData["visible"].toBool();
-            }
-            if (schemaData.contains("min")) {
-                m_min = schemaData["min"].toVariant();
-            }
-            if (schemaData.contains("max")) {
-                m_max = schemaData["max"].toVariant();
-            }
-        }
-        
-        // Initialize value if paramName is correct
-        if (value.contains(paramName)) {
-            m_value = value[paramName].toVariant();
-        }
+        valueFromJson(value);
+        schemaFromJson(schema);
     }
-    
-    connectRangeChanged();
+    captureBaseline();
+    initIsSchemaModifiedConnections();
+}
+
+Parameter::~Parameter()
+{
+    emit aboutToBeDestroyed(this);
 }
 
 QJsonObject Parameter::toJsonValue() const
@@ -131,52 +146,66 @@ QJsonObject Parameter::toJsonSchema() const
         schema["presets"] = presetsArray;
     }
 
+    schema["label"] = m_label.value();
     QString name = m_name;
     if(name.isEmpty()) {
         name = "Name";
-    }
+    }    
 
     QJsonObject res;
     res[name] = schema;
     return res;
 }
 
-bool Parameter::fromJson(const QJsonObject &schema, const QJsonObject &value)
+bool Parameter::fromJson(const QJsonObject& schema, const QJsonObject& value)
 {
     // Override the parameter name using schema
-    if(schema.isEmpty())    return false;
+    if(schema.isEmpty())
+        return false;
+
     QString paramName = schema.begin().key();
-    if(paramName.isEmpty()) return false;
+    if(paramName.isEmpty())
+        return false;
+
     m_name = paramName;
 
-    if(!schemaFromJson(schema))         return false;
-    if(!valueFromJson(value))         return false;
+    auto resJson = valueFromJson(value);
+    auto resSchema = schemaFromJson(schema);
 
-    return true;
+    if(resJson || resSchema) {
+        // Conversion is successfull if at least one is successfull
+        return true;
+    }
+    else {
+        return false;
+    }
 }
 
 bool Parameter::valueFromJson(const QJsonObject& json)
 {
-    //
-    QString name = m_name.value();
+    QString name = m_name.value();    
     if(name.isEmpty() && (json.count() == 1)) {
         // Get the unique JSON object and use it to set the name
         name = json.begin().key();
         setName(name);
         QVariant value = json.value(name).toVariant();
-        setValue(value);
+        m_initialValue = value;
+        m_value = value;
+        captureBaseline();
         return true;
     }
 
     if(json.contains(name)) {
         QVariant value = json[name].toVariant();
-        setValue(value);
+        m_initialValue = value;
+        m_value = value;
+        captureBaseline();
         return true;
     }
     return false;
 }
 
-bool Parameter::schemaFromJson(const QJsonObject &json)
+bool Parameter::schemaFromJson(const QJsonObject& json)
 {
     // Sanity check
     if(json.isEmpty())
@@ -194,7 +223,12 @@ bool Parameter::schemaFromJson(const QJsonObject &json)
     }
     
     QJsonObject schemaData = json[paramName].toObject();
-    
+    if (schemaData.contains("label")) {
+        setLabel(schemaData["label"].toString());
+    } else {
+        setLabel(QString());
+    }
+
     // Load schema properties
     if (schemaData.contains("description")) {
         setDescription(schemaData["description"].toString());
@@ -251,19 +285,48 @@ bool Parameter::schemaFromJson(const QJsonObject &json)
         setPresets({});
     }
 
+    captureBaseline();
     return true;
 }
 
-void Parameter::connectRangeChanged()
+void Parameter::initInternalConnections()
 {
-    connect(this, &Parameter::minChanged, this, [this](const QVariant&) {
+    auto onRangeBoundaryChanged = [this](const QVariant&) {
         enforceRange();
         emit rangeChanged(m_min.value(), m_max.value());
+    };
+    connect(this, &Parameter::minChanged, this, onRangeBoundaryChanged);
+    connect(this, &Parameter::maxChanged, this, onRangeBoundaryChanged);
+
+    // This automatically track any changes in parameters used by computeIsValid()
+    m_isValid.setBinding([this]{ return computeIsValid(); });
+    m_isValueModified.setBinding([this]{
+        if (m_forceValueModified.value()) {
+            return true;
+        }
+        return m_value.value() != m_initialValue.value();
     });
 
-    connect(this, &Parameter::maxChanged, this, [this](const QVariant&) {
-        enforceRange();
-        emit rangeChanged(m_min.value(), m_max.value());
+}
+
+void Parameter::initIsSchemaModifiedConnections()
+{
+    // qDebug() << Q_FUNC_INFO;
+    // This automatically track any changes in properties used by m_isSchemaModified()
+    m_isSchemaModified.setBinding([this]{
+        if (m_forceSchemaModified.value()) {
+            return true;
+        }
+        const QMetaObject mo = Parameter::staticMetaObject;
+        bool anyChanged = false;
+        for (int ii = 0; ii < mo.propertyCount(); ++ii) {
+            QMetaProperty prop = mo.property(ii);
+            // qDebug() << "initIsSchemaModifiedConnections" << prop.name() << "current: " << prop.read(this) << "baseline" << m_schemaBaseline.value(prop.name());
+            if (isTrackedForIsSchemaModified(prop) && prop.read(this) != m_schemaBaseline.value(prop.name())) {
+                anyChanged = true;
+            }
+        }        
+        return anyChanged;
     });
 }
 
@@ -272,12 +335,13 @@ QVariant Parameter::value() const
     return m_value.value();
 }
 
-void Parameter::setValue(const QVariant &val)
+void Parameter::setValue(const QVariant& val)
 {
+    // qDebug() << __func__ << val;
     if (canModify()) {
         // No needs for checking if different or to manually emit value changed
         auto newVal = clampValue(val);
-        setNewValIfChanged(newVal);
+        m_value = newVal;
     }
 }
 QBindable<QVariant> Parameter::bindableValue()
@@ -285,12 +349,13 @@ QBindable<QVariant> Parameter::bindableValue()
     return QBindable<QVariant>(&m_value);
 }
 
+
 QVariant Parameter::min() const
 {
     return m_min.value();
 }
 
-void Parameter::setMin(const QVariant &val)
+void Parameter::setMin(const QVariant& val)
 {
     m_min = val;
 }
@@ -304,7 +369,7 @@ QVariant Parameter::max() const
 {
     return m_max.value();
 }
-void Parameter::setMax(const QVariant &val)
+void Parameter::setMax(const QVariant& val)
 {
     m_max = val;
 }
@@ -319,23 +384,30 @@ std::pair<QVariant, QVariant> Parameter::range() const
     return {m_min.value(), m_max.value()};
 }
 
-void Parameter::setRange(const QVariant &min, const QVariant &max)
+void Parameter::setRange(const QVariant& min, const QVariant& max)
 {
+    QVariant newMin = min;
+    QVariant newMax = max;
+
+    // Enoforce min lower than max
     if(min.isValid() && max.isValid()) {
-        if(compareVariants(min, max, -1)) {
-            m_min = min;
-            m_max = max;
+        if(compareVariants(min, max, 1)) {
+            std::swap(newMin, newMax);
         }
-        else {
-            m_min = max;
-            m_max = min;
-        }
-        return;
     }
 
-    // If one of the two is invalid, I have no compare terms
-    m_min = min;
-    m_max = max;
+    // Are min and max going to change value?
+    const bool minWillChange = (newMin != m_min.value());
+    const bool maxWillChange = (newMax != m_max.value());
+
+    m_min.setValueBypassingBindings(newMin);
+    m_max.setValueBypassingBindings(newMax);
+
+    // Now both value are in place, we can notify.
+    // If changed, this will call also enforceRange
+    if (minWillChange) m_min.notify();
+    if (maxWillChange) m_max.notify();
+
     return;
 }
 void Parameter::setRange(const std::pair<QVariant, QVariant>& newRange)
@@ -368,7 +440,7 @@ QVariantMap Parameter::presets() const
     return m_presets.value();
 }
 
-void Parameter::setPresets(const QVariantMap &presets)
+void Parameter::setPresets(const QVariantMap& presets)
 {
     m_presets = presets;
 }
@@ -378,7 +450,7 @@ void Parameter::clearPresets()
     m_presets = QVariantMap();
 }
 
-QVariant Parameter::preset(const QString &name) const
+QVariant Parameter::preset(const QString& name) const
 {
     if(!m_presets.value().contains(name)) {
         return QVariant();
@@ -386,14 +458,19 @@ QVariant Parameter::preset(const QString &name) const
     return m_presets.value()[name];
 }
 
-void Parameter::setPreset(const QString &name, const QVariant &value)
+void Parameter::setPreset(const QString& name, const QVariant& value)
 {
     QVariantMap current = m_presets.value();
     current[name] = value;
     m_presets = current;
 }
 
-void Parameter::removePreset(const QString &name)
+void Parameter::setPreset(const std::pair<QString, QVariant>& preset)
+{
+    setPreset(preset.first, preset.second);
+}
+
+void Parameter::removePreset(const QString& name)
 {
     if(m_presets.value().contains(name)) {
         QVariantMap currentPresets = m_presets.value();
@@ -407,7 +484,7 @@ void Parameter::removePreset(const QString &name)
  * @param name
  * @return
  */
-bool Parameter::applyPreset(const QString &name)
+bool Parameter::applyPreset(const QString& name)
 {
     if(!m_presets.value().contains(name)) {
         return false;
@@ -415,10 +492,7 @@ bool Parameter::applyPreset(const QString &name)
 
     auto val = m_presets.value()[name];
     auto newVal = clampValue(val);
-    m_initialValue = newVal;
-    resetValueIsChanged();
     m_value = newVal;
-
     return true;
 }
 
@@ -432,13 +506,15 @@ QString Parameter::name() const
     return m_name.value();
 }
 
-void Parameter::setName(const QString &newName)
+void Parameter::setName(const QString& newName)
 {
+    if(m_name == newName)
+        return;
+
     QString oldName = m_name;
-    if(oldName != newName) {
-        m_name = newName;
-        emit nameEdited(oldName, newName);
-    }
+    m_name = newName;
+
+    emit nameEdited(oldName, newName);
 }
 
 QBindable<QString> Parameter::bindableName()
@@ -446,12 +522,27 @@ QBindable<QString> Parameter::bindableName()
     return QBindable<QString>(&m_name);
 }
 
+QString Parameter::label() const
+{
+    return m_label.value();
+}
+
+void Parameter::setLabel(const QString& value)
+{
+    m_label = value;
+}
+
+QBindable<QString> Parameter::bindableLabel()
+{
+    return QBindable<QString>(&m_label);
+}
+
 QString Parameter::description() const
 {
     return m_description.value();
 }
 
-void Parameter::setDescription(const QString &value)
+void Parameter::setDescription(const QString& value)
 {
     m_description = value;
 }
@@ -467,7 +558,7 @@ QString Parameter::unit() const
     return m_unit.value();
 }
 
-void Parameter::setUnit(const QString &value)
+void Parameter::setUnit(const QString& value)
 {
     m_unit = value;
 }
@@ -482,7 +573,7 @@ QString Parameter::tooltip() const
     return m_tooltip.value();
 }
 
-void Parameter::setTooltip(const QString &value)
+void Parameter::setTooltip(const QString& value)
 {
     m_tooltip = value;
 }
@@ -521,29 +612,92 @@ QBindable<bool> Parameter::bindableVisible()
     return QBindable<bool>(&m_visible);
 }
 
+bool Parameter::isValid() const
+{
+    return m_isValid.value();
+}
+
+QBindable<bool> Parameter::bindableIsValid()
+{
+    return QBindable<bool>(&m_isValid);
+}
+
+bool Parameter::isValueModified() const
+{
+    return m_isValueModified;
+}
+
+QBindable<bool> Parameter::bindableIsValueModified()
+{
+    return QBindable<bool>(&m_isValueModified);
+}
+
+void Parameter::setValueModified(bool modified)
+{
+    if (modified) {
+        m_forceValueModified = true;
+    } else {
+        m_forceValueModified = false;
+        m_initialValue = m_value.value();   // accept the current value as the new reference
+    }
+}
+
+void Parameter::resetValueModifications()
+{
+    m_value = m_initialValue;
+    m_forceValueModified = false;
+}
+
+
+bool Parameter::isSchemaModified() const
+{
+    return m_isSchemaModified;
+}
+
+QBindable<bool> Parameter::bindableIsSchemaModified()
+{
+    return QBindable<bool>(&m_isSchemaModified);
+}
+
+void Parameter::setSchemaModified(bool modified)
+{
+    if (modified) {
+        m_forceSchemaModified = true;
+    } else {
+        m_forceSchemaModified = false;
+        captureBaseline();
+    }
+}
+
+void Parameter::resetSchemaModifications()
+{
+    const QMetaObject mo = Parameter::staticMetaObject;
+    for (auto it = m_schemaBaseline.keyBegin(); it != m_schemaBaseline.keyEnd(); ++it) {
+        const QByteArray& propName = *it;
+        auto idx = mo.indexOfProperty(propName);
+        if(idx<0) {
+            continue;
+        }
+        QMetaProperty prop = mo.property(idx);
+        if(!prop.isWritable()) {
+            continue;
+        }
+        prop.write(this, m_schemaBaseline.value(propName));
+    }
+    m_forceSchemaModified = false;
+}
+
 bool Parameter::canModify() const
 {
     if(m_readOnly.value()) {
-        emit const_cast<Parameter*>(this)->writeAttemptedWhileReadOnly(m_name.value());
+        emit const_cast<Parameter*>(this)->writeAttemptedWhileReadOnly(m_name.value(), m_value.value());
         return false;
     }
     return true;
 }
 
-void Parameter::setNewValIfChanged(const QVariant &newVal)
-{
-    if(newVal != m_value) {
-        if(newVal == m_initialValue) {
-            m_isValueChanged=false;
-        }
-        else {
-            m_isValueChanged=true;
-        }
-        m_value = newVal;
-    }
-}
 
-bool Parameter::isValid() const
+bool Parameter::computeIsValid() const
 {
     if (!m_value.value().isValid()) {
         return false;
@@ -581,10 +735,16 @@ void Parameter::enforceRange()
         return;
 
     auto newVal = clampValue(m_value);
-    setNewValIfChanged(newVal);
+    if (newVal == m_value.value())
+        return;              // the value is coherent with the range
+
+    if (!canModify())
+        return;
+
+    m_value = newVal;
 }
 
-QVariant Parameter::clampValue(const QVariant &value) const
+QVariant Parameter::clampValue(const QVariant& value) const
 {
     // qDebug() << __func__ << "value:" << value << "range:" << range();
     QVariant result = value;
@@ -609,7 +769,7 @@ QVariant Parameter::clampValue(const QVariant &value) const
  * @param comparison -1 sa < sb, 0 sa == sb, +1 sa > sb
  * @return
  */
-bool Parameter::compareVariants(const QVariant &a, const QVariant &b, int comparison) const
+bool Parameter::compareVariants(const QVariant& a, const QVariant& b, int comparison) const
 {
     if (!a.isValid() || !b.isValid())
         return false;
@@ -694,17 +854,6 @@ bool Parameter::compareVariants(const QVariant &a, const QVariant &b, int compar
 
     return false;
 }
-
-/**
- * @brief Parameter::onValueChanged is the slot for UI changed values.
- * @param newValue
- */
-void Parameter::onValueChanged(const QVariant& newValue)
-{
-    // qDebug() << __func__ << newValue;
-    setValue(newValue);
-}
-
 
 
 } // namespace App

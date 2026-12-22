@@ -10,7 +10,7 @@ if(DEFINED CMAKE_PROJECT_NAME)
    set(PARENT_PROJECT_VERSION ${CMAKE_PROJECT_VERSION})
 else()
    set(PARENT_PROJECT_NAME "QtNoid")  # Fallback name
-   set(PARENT_PROJECT_VERSION "1.0.0")  # Fallback version
+   set(PARENT_PROJECT_VERSION "2.2.0")  # Fallback version
 endif()
 
 
@@ -23,6 +23,7 @@ project(QtNoidApp
     LANGUAGES CXX
 )
 
+
 # =============================================================================
 # Directory Configuration
 # =============================================================================
@@ -30,23 +31,30 @@ set(SOURCES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set(HEADERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 
-
 # =============================================================================
 # Source Files
 # =============================================================================
 set(SOURCES
-    ${SOURCES_DIR}/settings.cpp
+    ${SOURCES_DIR}/core.cpp
     ${SOURCES_DIR}/parameter.cpp
-    ${SOURCES_DIR}/parameterlist.cpp
+    ${SOURCES_DIR}/parameterspage.cpp
+    ${SOURCES_DIR}/config.cpp
+    ${SOURCES_DIR}/configglobal.cpp
+    ${SOURCES_DIR}/configfile.cpp
+    ${SOURCES_DIR}/development.cpp
 )
 
 # File header
 set(HEADERS
-    ${HEADERS_DIR}/${PROJECT_NAME}/${PROJECT_NAME}  # Header convenienza
+    ${HEADERS_DIR}/${PROJECT_NAME}/${PROJECT_NAME}
     ${HEADERS_DIR}/${PROJECT_NAME}/global.h
-    ${HEADERS_DIR}/${PROJECT_NAME}/settings.h
+    ${HEADERS_DIR}/${PROJECT_NAME}/core.h
     ${HEADERS_DIR}/${PROJECT_NAME}/parameter.h
-    ${HEADERS_DIR}/${PROJECT_NAME}/parameterlist.h
+    ${HEADERS_DIR}/${PROJECT_NAME}/parameterspage.h
+    ${HEADERS_DIR}/${PROJECT_NAME}/config.h
+    ${HEADERS_DIR}/${PROJECT_NAME}/configglobal.h
+    ${HEADERS_DIR}/${PROJECT_NAME}/configfile.h
+    ${HEADERS_DIR}/${PROJECT_NAME}/development.h
 )
 
 
@@ -145,10 +153,13 @@ endif()
 # Project Docs
 # =============================================================================
 set(PROJECT_DOCS
-    QtNoidApp.md
-    doc/AppParameterBasicUsage.md
-    doc/AppParameterListBasicUsage.md
-    doc/AppParameterListBenchmark.md
-    doc/AppSettingsBasicUsage.md
+    doc/QtNoidApp.md
+    doc/QtNoidAppCore.md
+    doc/QtNoidAppParameter.md
+    doc/QtNoidAppParametersPage.md
+    doc/QtNoidAppConfig.md
+    doc/QtNoidAppConfigFile.md
+    doc/QtNoidAppConfigGlobal.md
+    doc/QtNoidAppDevelopment.md
 )
 add_custom_target(${PROJECT_NAME}Docs SOURCES ${PROJECT_DOCS})

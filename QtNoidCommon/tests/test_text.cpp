@@ -37,6 +37,9 @@ private slots:
     void testTokenize_data();
     void testTokenize();
 
+    void testTokenizeJsonArray_data();
+    void testTokenizeJsonArray();
+
     void testConvertToCamelCase_data();
     void testConvertToCamelCase();
 
@@ -171,6 +174,11 @@ void TestQtNoidCommonText::testTokenizeCamelCase_data()
     QTest::addColumn<QString>("text");
     QTest::addColumn<QStringList>("expected");
     QTest::newRow("SimpleText") << "SimpleText" << QStringList({"Simple", "Text"});
+    QTest::newRow("Text with UCASE in the middle") << "SimpleTEXTinMiddle" << QStringList({"Simple", "TEXT", "in", "Middle"});
+    QTest::newRow("Text ending with UCASE") << "SimpleTextUCASE" << QStringList({"Simple", "Text", "UCASE"});
+    QTest::newRow("Text ending with U") << "SimpleTextU" << QStringList({"Simple", "Text", "U"});
+    QTest::newRow("UCase prefix") << "ASimpleText" << QStringList({"A", "Simple", "Text"});
+    QTest::newRow("QLabel for Qt Objects") << "QLabel" << QStringList({"Q", "Label"});
 }
 
 void TestQtNoidCommonText::testTokenizeCamelCase()
@@ -179,6 +187,7 @@ void TestQtNoidCommonText::testTokenizeCamelCase()
     QFETCH(QStringList, expected);
 
     auto result = Text::tokenizeCamelCase(text);
+    qDebug() << result;
     QCOMPARE(result, expected);
 }
 
@@ -252,16 +261,18 @@ void TestQtNoidCommonText::testTokenize_data()
     QTest::newRow("FileName012-1Splitters-NoCamelCase-NoNumbers")
         << "FileTCPName012.png"
         << "." << false << 0 << QStringList({"FileTCPName012", "png"});
+
     QTest::newRow("FileName012-1Splitters-CamelCase-NoNumbers")
-        << "FileTCPName012.png"
-        << "." << true << 0 << QStringList({"File", "TCP", "Name012", "png"});
+        << "FileTcpName012.png"
+        << "." << true << 0 << QStringList({"File", "Tcp", "Name012", "png"});
+
     QTest::newRow("FileName012-1Splitters-CamelCase-2Numbers")
-        << "FileTCPName012.png"
-        << "." << true << 2 << QStringList({"File", "TCP", "Name", "012", "png"});
+        << "FileTCPname012.png"
+        << "." << true << 2 << QStringList({"File", "TCP", "name", "012", "png"});
 
     QTest::newRow("FileName012aa-1Splitters-CamelCase-2Numbers")
-        << "FileTCPName012aa.png"
-        << "." << true << 2 << QStringList({"File", "TCP", "Name", "012", "aa", "png"});
+        << "FileTCPname012aa.png"
+        << "." << true << 2 << QStringList({"File", "TCP", "name", "012", "aa", "png"});
 
     QTest::newRow("FileName-5Splitters-NoCamelCase-NoNumbers")
         << "ThisIsCamelFileName99 Sec+01++00-2--00_3__004..png"
@@ -321,6 +332,7 @@ void TestQtNoidCommonText::testTokenize_data()
         << "2020-08-23\t01:27:17\t871 TZ01.ABC011-KK1-2"
         << "\t " << false << 0
         << QStringList({"2020-08-23", "01:27:17", "871", "TZ01.ABC011-KK1-2"});
+
     QTest::newRow("LogEntry-2Splitters-CamelCase-NoNumbers")
         << "2020-08-23\t01:27:17\t871 ProductionLotTZ01.ABC011-KK1-2"
         << "\t " << true << 0
@@ -331,8 +343,8 @@ void TestQtNoidCommonText::testTokenize_data()
                         "Lot",
                         "T",
                         "Z01.",
-                        "AB",
-                        "C011-",
+                        "ABC",
+                        "011-",
                         "K",
                         "K1-2"});
     QTest::newRow("LogEntry-2Splitters-CamelCase-2Numbers")
@@ -340,7 +352,7 @@ void TestQtNoidCommonText::testTokenize_data()
         << "\t" << true << 2
         << QStringList({"2020", "-",  "08",  "-", "23",         "01",  ":", "27",
                         ":",    "17", "871", " ", "Production", "Lot", "T", "Z",
-                        "01",   ".",  "AB",  "C", "011",        "-",   "K", "K1-2"});
+                        "01",   ".",  "ABC", "011",        "-",   "K", "K1-2"});
 
     QTest::newRow("LetterNumber-1Split-NoCamelCase-NoNumbers")
         << "2020-08-23 CamelCase333 22Sup"
@@ -367,7 +379,30 @@ void TestQtNoidCommonText::testTokenize()
     auto result = Text::tokenize(input, splittersString, splitCamelCase,
                                  numberBlockLen);
 
-    // qDebug() << QtNoidCommon::fastTokenize(input, splittersString, splitCamelCase, numberBlockLen);
+    // qDebug() << result;
+    QCOMPARE(result, expected);
+}
+
+void TestQtNoidCommonText::testTokenizeJsonArray_data()
+{
+    QTest::addColumn<QString>("input");
+    QTest::addColumn<QStringList>("expected");
+
+    QTest::newRow("integer array comma separated") << "[0, 1, 2, 3]" << QStringList({"0","1", "2", "3"});
+    QTest::newRow("integer array space separated") << "[0 1 2 3]" << QStringList({"0","1", "2", "3"});
+    QTest::newRow("String array comma separated") << R"(["A0", "A1", "A2", "A3"])" << QStringList({"\"A0\"","\"A1\"", "\"A2\"", "\"A3\""});
+    QTest::newRow("String array space separated") << R"(["A0" "A1" "A2" "A3"])" << QStringList({"\"A0\"","\"A1\"", "\"A2\"", "\"A3\""});
+    QTest::newRow("real array comma separated") << "[0.1, 1.1, 2.1, 3.1]" << QStringList({"0.1","1.1", "2.1", "3.1"});
+    QTest::newRow("real array double space separated") << "[0.1  1.1  2.1  3.1]" << QStringList({"0.1","1.1", "2.1", "3.1"});
+    QTest::newRow("Mixed array space and comma separated") << "[0.1,  1  \"K2.1\",  \"AA\"]" << QStringList({"0.1","1", "\"K2.1\"", "\"AA\""});
+}
+
+void TestQtNoidCommonText::testTokenizeJsonArray()
+{
+    QFETCH(QString, input);
+    QFETCH(QStringList, expected);
+    auto result = Text::tokenize(input, "[], ", false, 0);
+    // qDebug() << result;
     QCOMPARE(result, expected);
 }
 
@@ -380,6 +415,12 @@ void TestQtNoidCommonText::testConvertToCamelCase_data()
                                       << "ThisIsASnakeCase";
     QTest::newRow("snake123_turtle_") << "snake123_turtle_"
                                       << "Snake123Turtle";
+    QTest::newRow("Core Basic Usage") << "Core Basic Usage"
+                                      << "CoreBasicUsage";
+
+    QTest::newRow("Tokenize ::") << "QtNoid::App::ParametersPage Basic Usage"
+                                      << "QtNoidAppParametersPageBasicUsage";
+
 }
 
 void TestQtNoidCommonText::testConvertToCamelCase()
@@ -396,12 +437,14 @@ void TestQtNoidCommonText::testConvertToSnakeCase_data()
     QTest::addColumn<QString>("input");
     QTest::addColumn<QString>("expected");
 
-    QTest::newRow("CamelNotation-0Numbers")<< 0 << "thisIsACamelNotation123"
-                                            << "this_is_a_camel_notation123";
+    QTest::newRow("CamelNotation-0Numbers")<< 0 << "thisIsCamelNotation123"
+                                            << "this_is_camel_notation123";
     QTest::newRow("Snake1Turtle-2Numbers") << 2 << "Snake1Turtle"
                                            << "snake1_turtle";
-    QTest::newRow("TCPSnakeIp127-2Numbers") << 2 << "TCPSnakeIp127"
+    QTest::newRow("TCPSnakeIp127-2Numbers") << 2 << "TCPsnakeIp127"
                                             << "tcp_snake_ip_127";
+    QTest::newRow("QtNoid::Common::Text example456") << 2 << "QtNoid::Common::Text example456"
+                                            << "qt_noid_common_text_example_456";
 }
 
 void TestQtNoidCommonText::testConvertToSnakeCase()

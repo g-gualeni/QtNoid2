@@ -19,7 +19,7 @@ endif()
 # =============================================================================
 project(QtNoidCommon
     VERSION ${PARENT_PROJECT_VERSION}
-    DESCRIPTION "QtNoidCommon - Text and File helping API"
+    DESCRIPTION "QtNoidCommon - Text Processing and File helping API"
     LANGUAGES CXX
 )
 
@@ -143,6 +143,9 @@ endif()
 # Project Docs
 # =============================================================================
 set(PROJECT_DOCS
-    QtNoidCommon.md
+    doc/QtNoidCommon.md
+    doc/QtNoidCommonText.md
+    doc/QtNoidCommonScale.md
+    doc/QtNoidCommonFile.md
 )
 add_custom_target(${PROJECT_NAME}Docs SOURCES ${PROJECT_DOCS})

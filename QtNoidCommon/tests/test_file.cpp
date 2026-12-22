@@ -1,4 +1,5 @@
 #include <QTest>
+#include <QCoreApplication>
 #include <QtNoidCommon/QtNoidCommon>
 #include <QImage>
 #include <QPainter>
@@ -23,8 +24,11 @@ private slots:
     void testAutoNamingFileInfo_data();
     void testAutoNamingFileInfo();
 
+    void testAutoNamingFileInfoOverloadKeepsOriginalDirectory();
+
     void testCompareIfEqual_data();
     void testCompareIfEqual();
+    void testCompareIfEqualBothExistingAndEmptyShouldBeEqual();
 
     void testIsTextFileShouldBeTrue_data();
     void testIsTextFileShouldBeTrue();
@@ -40,13 +44,28 @@ private slots:
     void testSaveAsTextFile4String();
 
 
-    void testSaveAsTextFile4StringList_data();
     void testSaveAsTextFile4StringList();
 
-    void testSaveAsTextFileWithSubFolder_data();
     void testSaveAsTextFileWithSubFolder();
 
+    void testSaveAsTextFile_MkPathFailureReturnsEmptyString();
+
+    void testResolveFilePath_data();
+    void testResolveFilePath();
+
+    void testResolveFilePath_EmptyFilePathReturnsEmptyString();
+    void testResolveFilePath_EmptyBasePathStillReturnsAbsolutePath();
+    void testResolveFilePath_filePathStartingWithSeparatorStillUsesBasePath();
+
+
     void testReadAsStringList();
+    void testReadAsStringList_FileDoesNotExistReturnsEmptyList();
+    void testReadAsStringList_WithBasePathAndSuffix();
+
+    void testReadAsString();
+    void testReadAsString_FileDoesNotExistReturnsEmptyString();
+    void testReadAsString_EmptyFileReturnsEmptyString();
+    void testReadAsString_WithBasePathAndSuffix();
 
 
     void testListPathRecursively_data();
@@ -58,13 +77,31 @@ private slots:
     void testListPathRecursively_InvalidPath();
 
 
-    void testListPathRecursively_UsingFiltes_data();
-    void testListPathRecursively_UsingFiltes();
+    void testListPathRecursively_UsingFilters_data();
+    void testListPathRecursively_UsingFilters();
 
+
+    void testListSubPathRecursively_data();
+    void testListSubPathRecursively();
+
+    void testListSubPathRecursively_PathIsAFileInTheFolder();
+
+    void testListSubPathRecursively_InvalidPath_data();
+    void testListSubPathRecursively_InvalidPath();
+
+    void testListSubPathRecursively_UsingFilters_data();
+    void testListSubPathRecursively_UsingFilters();
+
+    void testTryToGetSubFolderOf_data();
+    void testTryToGetSubFolderOf();
+
+    void testTryToGetSubFolderOf_QDirOverload();
+
+    void testTryToGetSubFolderOfAppFolder();
 
 
 private:
-    QDir testDataDir(const QString &testMethod, const QString &dataTag = {}) const
+    QDir testDataDir(const QString& testMethod, const QString& dataTag = {}) const
     {
         QString dataPath = QDir::currentPath() +
                            QDir::separator() + metaObject()->className() +
@@ -77,7 +114,7 @@ private:
         return QDir(dataPath);
     }
 
-    bool testDataDirInit(const QDir &dataDir, const QStringList &fileList) const
+    bool testDataDirInit(const QDir& dataDir, const QStringList& fileList) const
     {
         auto dir = dataDir;
         dir.removeRecursively();
@@ -90,18 +127,19 @@ private:
 
         // Create files
         QFileInfo FI;
-        for(const QString &fName : fileList){
+        for(const QString& fName : fileList){
             FI.setFile(dir, fName);
             dir.mkpath(FI.path());
             QFile f(FI.absoluteFilePath());
-            f.open(QIODevice::WriteOnly | QIODevice::Text);
-            f.write(QString(fName + " - test file").toLatin1());
-            f.close();
+            if(f.open(QIODevice::WriteOnly | QIODevice::Text)) {
+                f.write(QString(fName + " - test file").toLatin1());
+                f.close();
+            }
         }
         return true;
     }
 
-    bool testDataFileInit(const QDir &dataDir, const QString &fileName, const QByteArray &data) const
+    bool testDataFileInit(const QDir& dataDir, const QString& fileName, const QByteArray& data) const
     {
         QFileInfo FI(dataDir.absoluteFilePath(fileName));
         auto path = FI.absolutePath();
@@ -157,6 +195,12 @@ void TestQtNoidCommonFile::testAutoNamingNextName_data()
     QTest::newRow("Full Path no Counters") << "C:/a/file.xyp" << "C:/a/file 001.xyp";
     QTest::newRow("Full file path2") << "./a/file-01-01.xyp" << "./a/file-01-02.xyp";
     QTest::newRow("No Extension") << "ReadMe01" << "ReadMe02";
+    // Regression test: with NO existing counter and NO extension, the
+    // 'no counter, append 001' branch builds the name as "%1 001.%2"
+    // with a literal dot before the (here empty) suffix placeholder,
+    // producing a trailing dot ("README 001.") instead of the
+    // extension-less "README 001".
+    QTest::newRow("No Extension No Counter") << "README" << "README 001";
 }
 
 void TestQtNoidCommonFile::testAutoNamingNextName()
@@ -230,6 +274,25 @@ void TestQtNoidCommonFile::testAutoNamingFileInfo()
     QCOMPARE(result, dir.absoluteFilePath(expected));
 }
 
+
+void TestQtNoidCommonFile::testAutoNamingFileInfoOverloadKeepsOriginalDirectory()
+{
+    QDir dir = testDataDir(__func__);
+    QStringList fileList({"saturn 1.txt", "saturn 2.txt"});
+    auto res = testDataDirInit(dir, fileList);
+    QCOMPARE(res, true);
+
+    QFileInfo input(dir.absoluteFilePath("saturn 1.txt"));
+    QVERIFY(input.exists());
+
+    QFileInfo result = File::autoNaming(input);
+
+    // The new name must still live in the SAME folder as the original file.
+    QCOMPARE(result.fileName(), QString("saturn 3.txt"));
+    QCOMPARE(result.absolutePath(), dir.absolutePath());
+    QCOMPARE(result.absoluteFilePath(), dir.absoluteFilePath("saturn 3.txt"));
+}
+
 void TestQtNoidCommonFile::testCompareIfEqual_data()
 {
     QTest::addColumn<QStringList>("fileList");
@@ -238,7 +301,7 @@ void TestQtNoidCommonFile::testCompareIfEqual_data()
     QTest::newRow("BothNonExisting"  ) << QStringList({"",""}) << true;
     QTest::newRow("FirstNonExisting"  ) << QStringList({"","SECOND"}) << false;
     QTest::newRow("LastNonExisting"  ) << QStringList({"FIRST",""}) << false;
-    QTest::newRow("EqualButSize"     ) << QStringList({"AA_AAA","AA_AAA "}) << false;
+    QTest::newRow("EqualBut+space"   ) << QStringList({"AA_AAA","AA_AAA "}) << false;
     QTest::newRow("ExpectIsEqual"    ) << QStringList({"AAAAA","AAAAA"}) << true;
     QTest::newRow("ExpectIsDifferent") << QStringList({"AAAAA","BBBBB"}) << false;
 }
@@ -260,6 +323,39 @@ void TestQtNoidCommonFile::testCompareIfEqual()
 
     res = File::compareIfEqual(dir.absoluteFilePath(path1), dir.absoluteFilePath(path2));
     QCOMPARE(res, expected);
+}
+
+void TestQtNoidCommonFile::testCompareIfEqualBothExistingAndEmptyShouldBeEqual()
+{
+    // testDataFileInit() treats an empty QByteArray as "do not create this
+    // file at all" (that's how testCompareIfEqual_data's *NonExisting rows
+    // get a genuinely missing file), so it cannot express "the file exists
+    // on disk but is zero bytes long". This case needs the files created
+    // directly, bypassing that helper.
+    QDir dir = testDataDir(__func__);
+    dir.removeRecursively();
+    QVERIFY(dir.mkpath(dir.absolutePath()));
+
+    auto path1 = "empty1.txt";
+    auto path2 = "empty2.txt";
+
+    QFile f1(dir.absoluteFilePath(path1));
+    QVERIFY(f1.open(QIODevice::WriteOnly));
+    f1.close();
+
+    QFile f2(dir.absoluteFilePath(path2));
+    QVERIFY(f2.open(QIODevice::WriteOnly));
+    f2.close();
+
+    // Both files genuinely exist on disk, both are 0 bytes: they must be
+    // considered equal, since neither has any content to differ on.
+    QCOMPARE(QFileInfo(f1).exists(), true);
+    QCOMPARE(f1.size(), qint64(0));
+    QCOMPARE(QFileInfo(f2).exists(), true);
+    QCOMPARE(f2.size(), qint64(0));
+
+    bool res = File::compareIfEqual(dir.absoluteFilePath(path1), dir.absoluteFilePath(path2));
+    QCOMPARE(res, true);
 }
 
 void TestQtNoidCommonFile::testIsTextFileShouldBeTrue_data()
@@ -411,14 +507,12 @@ void TestQtNoidCommonFile::testSaveAsTextFile4String_data()
     QTest::addColumn<QString>("fileSuffix");
     QTest::addColumn<QString>("expectedFileName");
 
-    QTest::newRow("TxtFileNoSuffix"         ) << "TxtFile" << "" << "TxtFile";
-    QTest::newRow("TxtFileRemoveSuffix"     ) << "TxtFileRemoveSuffix.abc" << "" << "TxtFileRemoveSuffix";
-
-    QTest::newRow("TxtFile+SuffixNoDot"     ) << "TxtFileSuffix.ini" << "txt" <<"TxtFileSuffix.txt" ;
-    QTest::newRow("TxtFile+DotSuffix"       ) << "TxtFileDotSuffix.ini" << ".txt" << "TxtFileDotSuffix.txt";
-    QTest::newRow("TxtFile+DotDubleSuffix"  ) << "TxtFileDotSuffix.tar.ini" << ".txt" << "TxtFileDotSuffix.tar.txt";
-    QTest::newRow("TxtFile+BadSuffix"       ) << "TxtFile+BadSuffix" << " .txt" << "TxtFile+BadSuffix.txt";
-    QTest::newRow("TxtFile+BadSuffix2"      ) << "TxtFile+BadSuffix2" << " txt" << "TxtFile+BadSuffix2.txt";
+    // All the fileSuffix transformation edge cases (empty/dot/no-dot/padding)
+    // are covered directly by TestQtNoidCommonFile::testResolveFilePath.
+    // These two rows are just a smoke test that saveAsTextFile() still forwards
+    // fileSuffix correctly and actually writes the content to the resolved path.
+    QTest::newRow("DefaultSuffix" ) << "TxtFile.txt" << "*" << "TxtFile.txt";
+    QTest::newRow("SuffixOverride") << "TxtFileSuffix.ini" << "txt" << "TxtFileSuffix.txt";
 }
 
 void TestQtNoidCommonFile::testSaveAsTextFile4String()
@@ -447,20 +541,14 @@ void TestQtNoidCommonFile::testSaveAsTextFile4String()
     QCOMPARE(outText, data);
 }
 
-void TestQtNoidCommonFile::testSaveAsTextFile4StringList_data()
-{
-    QTest::addColumn<QString>("filePath");
-    QTest::addColumn<QString>("fileSuffix");
-    QTest::addColumn<QString>("expectedFileName");
-
-    QTest::newRow("TxtFile+DotDubleSuffix"  ) << "TxtFileDotSuffix.tar.ini" << ".txt" << "TxtFileDotSuffix.tar.txt";
-}
-
 void TestQtNoidCommonFile::testSaveAsTextFile4StringList()
 {
-    QFETCH(QString, filePath);
-    QFETCH(QString, fileSuffix);
-    QFETCH(QString, expectedFileName);
+    // The fileSuffix transformation itself is covered by
+    // TestQtNoidCommonFile::testResolveFilePath; this only checks
+    // that the joined QStringList content is actually written out.
+    QString filePath = "TxtFile.txt";
+    QString fileSuffix = "*";
+    QString expectedFileName = "TxtFile.txt";
 
     QDir dir = testDataDir(__func__);
     QStringList data = {"AA BB CC", "KK"};
@@ -485,21 +573,16 @@ void TestQtNoidCommonFile::testSaveAsTextFile4StringList()
     QCOMPARE(outText, data);
 }
 
-void TestQtNoidCommonFile::testSaveAsTextFileWithSubFolder_data()
-{
-    QTest::addColumn<QString>("filePath");
-    QTest::addColumn<QString>("fileSuffix");
-    QTest::addColumn<QString>("expectedRelativePath");
-
-    QTest::newRow("TxtFileWithSubFolder"  ) << "a/TxtFileWithSubFolder" << "" << "a/TxtFileWithSubFolder";
-    QTest::newRow("IniFile+SubFolderNo"  ) << "a/IniFile+SubFolder.txt" << ".ini" << "a/IniFile+SubFolder.ini";
-}
-
 void TestQtNoidCommonFile::testSaveAsTextFileWithSubFolder()
 {
-    QFETCH(QString, filePath);
-    QFETCH(QString, fileSuffix);
-    QFETCH(QString, expectedRelativePath);
+    // The fileSuffix transform is covered directly by
+    // TestQtNoidCommonFile::testResolveFilePath. Creating the missing
+    // subfolder is saveAsTextFile()'s own job (resolveFilePath() itself has
+    // no side effects); this checks that it still happens, and that the
+    // file is written correctly when the resolved destination is inside one.
+    QString filePath = "a/TxtFileWithSubFolder";
+    QString fileSuffix = "";
+    QString expectedRelativePath = "a/TxtFileWithSubFolder";
 
     QDir dir = testDataDir(__func__);
     QStringList data = {"AA BB CC", "KK"};
@@ -507,6 +590,106 @@ void TestQtNoidCommonFile::testSaveAsTextFileWithSubFolder()
 
     auto relPath = dir.relativeFilePath(resPath);
     QCOMPARE(relPath, expectedRelativePath);
+}
+
+void TestQtNoidCommonFile::testSaveAsTextFile_MkPathFailureReturnsEmptyString()
+{
+    QDir dir = testDataDir(__func__);
+    dir.removeRecursively();
+    QVERIFY(dir.mkpath(dir.absolutePath()));
+
+    // Create a plain file where saveAsTextFile() will then try to create a
+    // sub-folder: mkpath() can't descend into a path component that is a
+    // file, not a folder.
+    QString blockerPath = dir.absoluteFilePath("blocker");
+    QFile blocker(blockerPath);
+    QVERIFY(blocker.open(QIODevice::WriteOnly));
+    blocker.close();
+
+    QString data = "AA BB CC";
+    QString result = File::saveAsTextFile(data, "blocker/sub/file.txt", dir.absolutePath(), "*");
+
+    QCOMPARE(result, QString());
+}
+
+void TestQtNoidCommonFile::testResolveFilePath_data()
+{
+    QTest::addColumn<QString>("filePath");
+    QTest::addColumn<QString>("fileSuffix");
+    QTest::addColumn<QString>("expectedFileName");
+
+    QTest::newRow("NoSuffixChange"        ) << "TxtFile" << "*" << "TxtFile";
+    QTest::newRow("RemoveSuffix"          ) << "TxtFileRemoveSuffix.abc" << "" << "TxtFileRemoveSuffix";
+    QTest::newRow("AddSuffixNoDot"        ) << "TxtFileSuffix.ini" << "txt" << "TxtFileSuffix.txt";
+    QTest::newRow("AddSuffixWithDot"      ) << "TxtFileDotSuffix.ini" << ".txt" << "TxtFileDotSuffix.txt";
+    QTest::newRow("DoubleExtensionSuffix" ) << "TxtFileDotSuffix.tar.ini" << ".txt" << "TxtFileDotSuffix.tar.txt";
+    QTest::newRow("SuffixWithLeadingSpace") << "TxtFile+BadSuffix" << " .txt" << "TxtFile+BadSuffix.txt";
+    QTest::newRow("SuffixNoDotWithSpace"  ) << "TxtFile+BadSuffix2" << " txt" << "TxtFile+BadSuffix2.txt";
+}
+
+void TestQtNoidCommonFile::testResolveFilePath()
+{
+    QFETCH(QString, filePath);
+    QFETCH(QString, fileSuffix);
+    QFETCH(QString, expectedFileName);
+
+    QDir dir = testDataDir(__func__, QTest::currentDataTag());
+    dir.removeRecursively();
+
+    QString result = File::resolveFilePath(filePath, dir.absolutePath(), fileSuffix);
+
+    QVERIFY2(!result.isEmpty(), "resolveFilePath should not fail on a valid request");
+    QCOMPARE(QFileInfo(result).fileName(), expectedFileName);
+
+    // Unlike the old resolveAndPrepareFilePath(), resolveFilePath() has no
+    // side effects: it must NOT create the destination folder. This is what
+    // makes it safe to share with the read side (readAsString/readAsStringList).
+    QVERIFY2(!QFileInfo(result).absoluteDir().exists(), "resolveFilePath must not create the destination folder");
+
+    // The result must always be usable as-is, regardless of basePath/fileSuffix.
+    QVERIFY2(QFileInfo(result).isAbsolute(), "resolveFilePath must always return an absolute path");
+}
+
+void TestQtNoidCommonFile::testResolveFilePath_EmptyFilePathReturnsEmptyString()
+{
+    QCOMPARE(File::resolveFilePath(QString(), QString(), QString()), QString());
+    QCOMPARE(File::resolveFilePath(QString(), testDataDir(__func__).absolutePath(), "*"), QString());
+}
+
+void TestQtNoidCommonFile::testResolveFilePath_EmptyBasePathStillReturnsAbsolutePath()
+{
+    // Regression test: with an empty basePath and the "*" suffix sentinel -
+    // the combination saveAsTextFile()/readAsString() themselves default to -
+    // the result must still be an absolute path, not whatever (possibly
+    // relative) filePath was passed in.
+    QString fileName = QString(__func__) + ".txt";
+
+    QString result = File::resolveFilePath(fileName, QString(), "*");
+
+    QVERIFY2(!result.isEmpty(), "Should succeed for a valid relative fileName");
+    QVERIFY2(QFileInfo(result).isAbsolute(),
+              "Result must be absolute even when basePath is empty and fileSuffix is \"*\"");
+    QCOMPARE(QFileInfo(result).fileName(), fileName);
+}
+
+void TestQtNoidCommonFile::testResolveFilePath_filePathStartingWithSeparatorStillUsesBasePath()
+{
+    // Regression test for the QDir::filePath()/absoluteFilePath() pitfall:
+    // on Linux/macOS, any string starting with '/' is considered an
+    // absolute path, so QDir(basePath).filePath(filePath) would silently
+    // discard basePath entirely and return filePath unchanged. On Windows
+    // the same filePath is NOT absolute (no drive letter), so the bug was
+    // invisible there. resolveFilePath() must always honor basePath,
+    // regardless of what filePath looks like.
+    QDir dir = testDataDir(__func__);
+    dir.removeRecursively();
+
+    QString result = File::resolveFilePath("/sub/file.txt", dir.absolutePath(), "*");
+
+    QVERIFY2(!result.isEmpty(), "resolveFilePath should not fail on a valid request");
+    QVERIFY2(result.startsWith(dir.absolutePath()),
+             "basePath must not be discarded even when filePath starts with '/'");
+    QCOMPARE(QFileInfo(result).fileName(), QString("file.txt"));
 }
 
 void TestQtNoidCommonFile::testReadAsStringList()
@@ -523,9 +706,136 @@ void TestQtNoidCommonFile::testReadAsStringList()
     stream << data.join("\n");
     f.close();
 
-    auto out = File::readAsStringList(path);
+    bool ok = false;
+    QString resultingFullPath;
+    auto out = File::readAsStringList(path, {}, "*", &ok, &resultingFullPath);
 
     QCOMPARE(out, data);
+    QCOMPARE(ok, true);
+    QCOMPARE(resultingFullPath, path);
+}
+
+void TestQtNoidCommonFile::testReadAsStringList_FileDoesNotExistReturnsEmptyList()
+{
+    QDir dir = testDataDir(__func__);
+    dir.mkpath(dir.absolutePath());
+
+    auto path = dir.absoluteFilePath("thisFileDoesNotExist.txt");
+
+    bool ok = true; // deliberately seeded wrong, to prove readAsStringList() resets it
+    QString resultingFullPath;
+    QCOMPARE(File::readAsStringList(path, {}, "*", &ok, &resultingFullPath), QStringList());
+    QCOMPARE(ok, false);
+    QCOMPARE(resultingFullPath, path);
+}
+
+void TestQtNoidCommonFile::testReadAsStringList_WithBasePathAndSuffix()
+{
+    // basePath/fileSuffix resolution is covered directly by
+    // TestQtNoidCommonFile::testResolveFilePath; this only checks
+    // that readAsStringList() can read back what saveAsTextFile() wrote,
+    // using the very same basePath/fileSuffix arguments.
+    QDir dir = testDataDir(__func__);
+
+    QString filePath = "a/roundTrip";
+    QString fileSuffix = ".cfg";
+    QStringList data = {"line one", "line two"};
+
+    auto savedPath = File::saveAsTextFile(data, filePath, dir.absolutePath(), fileSuffix);
+    QVERIFY(!savedPath.isEmpty());
+
+    bool ok = false;
+    QString resultingFullPath;
+    auto out = File::readAsStringList(filePath, dir.absolutePath(), fileSuffix, &ok, &resultingFullPath);
+
+    QCOMPARE(ok, true);
+    QCOMPARE(out, data);
+    QCOMPARE(resultingFullPath, savedPath);
+}
+
+void TestQtNoidCommonFile::testReadAsString()
+{
+    QDir dir = testDataDir(__func__);
+    dir.mkpath(dir.absolutePath());
+
+    auto path = dir.absoluteFilePath("readAsString.txt");
+
+    QFile f(path);
+    QCOMPARE(f.open(QIODevice::WriteOnly | QIODevice::Text), true);
+    QTextStream stream(&f);
+    QString data = "AA BB CC\nKK\n\n";
+    stream << data;
+    f.close();
+
+    bool ok = false;
+    QString resultingFullPath;
+    auto out = File::readAsString(path, {}, "*", &ok, &resultingFullPath);
+    QCOMPARE(out.length(), data.length());
+    QCOMPARE(out, data);
+    QCOMPARE(ok, true);
+    QCOMPARE(resultingFullPath, path);
+
+    qDebug() << out;
+}
+
+void TestQtNoidCommonFile::testReadAsString_FileDoesNotExistReturnsEmptyString()
+{
+    QDir dir = testDataDir(__func__);
+    dir.mkpath(dir.absolutePath());
+
+    auto path = dir.absoluteFilePath("thisFileDoesNotExist.txt");
+
+    bool ok = true; // deliberately seeded wrong, to prove readAsString() resets it
+    QString resultingFullPath;
+    QCOMPARE(File::readAsString(path, {}, "*", &ok, &resultingFullPath), QString());
+    QCOMPARE(ok, false);
+    QCOMPARE(resultingFullPath, path);
+}
+
+void TestQtNoidCommonFile::testReadAsString_EmptyFileReturnsEmptyString()
+{
+    QDir dir = testDataDir(__func__);
+    dir.mkpath(dir.absolutePath());
+
+    auto path = dir.absoluteFilePath("emptyFile.txt");
+
+    QFile f(path);
+    QCOMPARE(f.open(QIODevice::WriteOnly | QIODevice::Text), true);
+    f.close();
+
+    // The plain return value is still ambiguous (empty string either way),
+    // but the optional "ok" out-parameter tells the two cases apart: false
+    // when the file can't be found/opened, true for a genuinely empty file -
+    // see testReadAsString_FileDoesNotExistReturnsEmptyString().
+    bool ok = false;
+    QString resultingFullPath;
+    QCOMPARE(File::readAsString(path, {}, "*", &ok, &resultingFullPath), QString());
+    QCOMPARE(ok, true);
+    QCOMPARE(resultingFullPath, path);
+}
+
+void TestQtNoidCommonFile::testReadAsString_WithBasePathAndSuffix()
+{
+    // basePath/fileSuffix resolution is covered directly by
+    // TestQtNoidCommonFile::testResolveFilePath; this only checks
+    // that readAsString() can read back what saveAsTextFile() wrote, using
+    // the very same basePath/fileSuffix arguments.
+    QDir dir = testDataDir(__func__);
+
+    QString filePath = "a/roundTrip";
+    QString fileSuffix = ".cfg";
+    QString data = "round trip content";
+
+    auto savedPath = File::saveAsTextFile(data, filePath, dir.absolutePath(), fileSuffix);
+    QVERIFY(!savedPath.isEmpty());
+
+    bool ok = false;
+    QString resultingFullPath;
+    auto out = File::readAsString(filePath, dir.absolutePath(), fileSuffix, &ok, &resultingFullPath);
+
+    QCOMPARE(ok, true);
+    QCOMPARE(out, data);
+    QCOMPARE(resultingFullPath, savedPath);
 }
 
 void TestQtNoidCommonFile::testListPathRecursively_data()
@@ -548,13 +858,12 @@ void TestQtNoidCommonFile::testListPathRecursively()
     QCOMPARE(res, true);
 
     QStringList expected;
-    for(const auto &item : std::as_const(fileList)) {
+    for(const auto& item : std::as_const(fileList)) {
         expected << dir.absoluteFilePath(item);
     }
     expected.sort();
 
-    File QtNoidFIle;
-    auto resList = QtNoidFIle.listPathRecursively(dir.absolutePath());
+    auto resList = File::listPathRecursively(dir.absolutePath());
     resList.sort();
     QCOMPARE(resList, expected);
 }
@@ -568,13 +877,11 @@ void TestQtNoidCommonFile::testListPathRecursively_PathIsAFileInTheFolder()
     QCOMPARE(res, true);
 
     QStringList expected;
-    for(const auto &item : std::as_const(fileList)) {
+    for(const auto& item : std::as_const(fileList)) {
         expected << dir.absoluteFilePath(item);
     }
     expected.sort();
-
-    File QtNoidFIle;
-    auto resList = QtNoidFIle.listPathRecursively(expected.first());
+    auto resList = File::listPathRecursively(expected.first());
     resList.sort();
 
     QCOMPARE(resList, expected);
@@ -593,13 +900,114 @@ void TestQtNoidCommonFile::testListPathRecursively_InvalidPath()
     QFETCH(QString, path);
 
     // Invalid path should give an empty list
-    File QtNoidFIle;
-    auto resList = QtNoidFIle.listPathRecursively(path);
+    auto resList = File::listPathRecursively(path);
 
     QCOMPARE(resList, {});
 }
 
-void TestQtNoidCommonFile::testListPathRecursively_UsingFiltes_data()
+void TestQtNoidCommonFile::testListPathRecursively_UsingFilters_data()
+{
+    QTest::addColumn<QStringList>("goodList");
+    QTest::addColumn<QStringList>("badList");
+    QTest::addColumn<QStringList>("filters");
+
+    QTest::newRow("EmptyFolders+Filter" ) << QStringList() << QStringList() << QStringList("ini");
+    QTest::newRow("SingleFile+Filter"   ) << QStringList({"lst.txt"}) << QStringList() << QStringList(".txt");
+    QTest::newRow("MultipleFiles+Filter") << QStringList({"lst1.txt", "lst2.txt"})<< QStringList() << QStringList(".txt");
+    QTest::newRow("NestedDirs+Filters"  ) << QStringList({"lst1.txt", "lst2.txt", "a/lst1.txt", "a/lst2.txt"})
+                                        << QStringList({"lst1.ini", "lst2.ini", "a/lst1.ini", "a/lst2.ini"}) << QStringList("TXT");
+}
+
+void TestQtNoidCommonFile::testListPathRecursively_UsingFilters()
+{
+    QFETCH(QStringList, goodList);
+    QFETCH(QStringList, badList);
+    QFETCH(QStringList, filters);
+
+    QDir dir = testDataDir(__func__, QTest::currentDataTag());
+    auto res = testDataDirInit(dir, goodList+badList);
+    QCOMPARE(res, true);
+
+    QStringList expectedGood;
+    for(const auto& item : std::as_const(goodList)) {
+        expectedGood << dir.absoluteFilePath(item);
+    }
+    expectedGood.sort();
+
+    auto resGood = File::listPathRecursively(dir.absolutePath(), filters);
+    resGood.sort();
+    QCOMPARE(resGood, expectedGood);
+}
+
+void TestQtNoidCommonFile::testListSubPathRecursively_data()
+{
+    QTest::addColumn<QStringList>("fileList");
+
+    QTest::newRow("EmptyFolder"         ) << QStringList();
+    QTest::newRow("SingleFile"          ) << QStringList({"lst.txt"});
+    QTest::newRow("MultipleFiles"       ) << QStringList({"lst1.txt", "lst2.txt"});
+    QTest::newRow("NestedDirectories"   ) << QStringList({"lst1.txt", "lst2.txt",
+                                                          "a/lst1.txt", "a/lst2.txt"});
+}
+
+void TestQtNoidCommonFile::testListSubPathRecursively()
+{
+    QFETCH(QStringList, fileList);
+
+    QDir dir = testDataDir(__func__, QTest::currentDataTag());
+    auto res = testDataDirInit(dir, fileList);
+    QCOMPARE(res, true);
+
+    QStringList expected;
+    for(const auto& item : std::as_const(fileList)) {
+        expected << item;
+    }
+    expected.sort();
+
+    // qDebug() << __func__ << dir.absolutePath();
+    auto resList = File::listSubPathRecursively(dir.absolutePath());
+    resList.sort();
+    QCOMPARE(resList, expected);
+}
+
+void TestQtNoidCommonFile::testListSubPathRecursively_PathIsAFileInTheFolder()
+{
+    QStringList fileList({"a.txt", "b.txt"});
+
+    QDir dir = testDataDir(__func__, QTest::currentDataTag());
+    auto res = testDataDirInit(dir, fileList);
+    QCOMPARE(res, true);
+
+    qDebug() << __func__ << dir.absolutePath();
+
+
+    auto resList = File::listSubPathRecursively(dir.absoluteFilePath(fileList.first()));
+    resList.sort();
+
+    // qDebug() << __func__ << resList;
+
+    QCOMPARE(resList, fileList);
+}
+
+void TestQtNoidCommonFile::testListSubPathRecursively_InvalidPath_data()
+{
+    QTest::addColumn<QString>("path");
+
+    QTest::addRow("Empty Path") << QString();
+    QTest::addRow("Crazy Path") << "./asqwetqxcxz";
+}
+
+void TestQtNoidCommonFile::testListSubPathRecursively_InvalidPath()
+{
+    QFETCH(QString, path);
+
+    // Invalid path should give an empty list
+    auto resList = File::listSubPathRecursively(path);
+
+    QCOMPARE(resList, {});
+}
+
+void TestQtNoidCommonFile::testListSubPathRecursively_UsingFilters_data()
 {
     QTest::addColumn<QStringList>("goodList");
     QTest::addColumn<QStringList>("badList");
@@ -612,7 +1020,7 @@ void TestQtNoidCommonFile::testListPathRecursively_UsingFiltes_data()
                                         << QStringList({"lst1.ini", "lst2.ini", "a/lst1.ini", "a/lst2.ini"}) << QStringList("TXT");
 }
 
-void TestQtNoidCommonFile::testListPathRecursively_UsingFiltes()
+void TestQtNoidCommonFile::testListSubPathRecursively_UsingFilters()
 {
     QFETCH(QStringList, goodList);
     QFETCH(QStringList, badList);
@@ -622,18 +1030,68 @@ void TestQtNoidCommonFile::testListPathRecursively_UsingFiltes()
     auto res = testDataDirInit(dir, goodList+badList);
     QCOMPARE(res, true);
 
-    QStringList expectedGood;
-    for(const auto &item : std::as_const(goodList)) {
-        expectedGood << dir.absoluteFilePath(item);
-    }
+    QStringList expectedGood = goodList;
     expectedGood.sort();
 
-    File QtNoidFIle;
-    auto resGood = QtNoidFIle.listPathRecursively(dir.absolutePath(), filters);
+    auto resGood = File::listSubPathRecursively(dir.absolutePath(), filters);
     resGood.sort();
     QCOMPARE(resGood, expectedGood);
 }
 
+void TestQtNoidCommonFile::testTryToGetSubFolderOf_data()
+{
+    QTest::addColumn<QString>("subRelativeToMain");
+    QTest::addColumn<bool>("expectRelative");
+
+    QTest::newRow("SubFolder")        << "sub/folder"       << true;
+    QTest::newRow("NestedSubFolder")  << "sub/folder/deeper" << true;
+    QTest::newRow("SameAsMainFolder") << "."                 << true;
+    QTest::newRow("ParentFolder")     << ".."                << false;
+    QTest::newRow("SiblingFolder")    << "../sibling"        << false;
+}
+
+void TestQtNoidCommonFile::testTryToGetSubFolderOf()
+{
+    QFETCH(QString, subRelativeToMain);
+    QFETCH(bool, expectRelative);
+
+    QDir mainDir = testDataDir(__func__, QTest::currentDataTag());
+    QString absoluteSubPath = QDir::cleanPath(mainDir.absoluteFilePath(subRelativeToMain));
+
+    auto actual = File::tryToGetSubFolderOf(mainDir.absolutePath(), absoluteSubPath);
+    QString expected = expectRelative ? QDir::cleanPath(subRelativeToMain) : absoluteSubPath;
+
+    QCOMPARE(actual, expected);
+}
+
+void TestQtNoidCommonFile::testTryToGetSubFolderOf_QDirOverload()
+{
+    QDir mainDir = testDataDir(__func__);
+    QString absoluteSubPath = QDir::cleanPath(mainDir.absoluteFilePath("sub/folder"));
+
+    auto actualFromString = File::tryToGetSubFolderOf(mainDir.absolutePath(), absoluteSubPath);
+    auto actualFromQDir   = File::tryToGetSubFolderOf(mainDir, absoluteSubPath);
+
+    QCOMPARE(actualFromQDir, actualFromString);
+    QCOMPARE(actualFromQDir, QString("sub/folder"));
+}
+
+void TestQtNoidCommonFile::testTryToGetSubFolderOfAppFolder()
+{
+    QString appDir = qApp->applicationDirPath();
+
+    // A path really inside the application folder should come back relative
+    QString insidePath = QDir::cleanPath(QDir(appDir).absoluteFilePath("sub/folder"));
+    auto expectedInside = File::tryToGetSubFolderOf(appDir, insidePath);
+    auto actualInside = File::tryToGetSubFolderOfAppFolder(insidePath);
+    QCOMPARE(actualInside, expectedInside);
+    QCOMPARE(actualInside, QString("sub/folder"));
+
+    // A path outside the application folder should come back unchanged
+    QString outsidePath = QDir::cleanPath(QDir(appDir).absoluteFilePath("../siblingOfAppFolder"));
+    auto actualOutside = File::tryToGetSubFolderOfAppFolder(outsidePath);
+    QCOMPARE(actualOutside, outsidePath);
+}
 
 
 QTEST_MAIN(TestQtNoidCommonFile)

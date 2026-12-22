@@ -3,14 +3,17 @@
 #include "QtNoidCommon/text.h"
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QTime>
 #include <QUrl>
+
 
 namespace QtNoid {
 namespace Common {
 
-QString File::autoNamingNextName(const QString &currentName)
+QString File::autoNamingNextName(const QString& currentName)
 {
     QFileInfo FI(currentName);
     QString baseName = FI.baseName();
@@ -35,7 +38,12 @@ QString File::autoNamingNextName(const QString &currentName)
 
     // If no counter just add 001
     if(currentCounter.isEmpty()){
-        newFileName = QString("%1 001.%2").arg(baseName, FI.completeSuffix());
+        if(FI.completeSuffix().isEmpty()) {
+            newFileName = QString("%1 001").arg(baseName);
+        }
+        else {
+            newFileName = QString("%1 001.%2").arg(baseName, FI.completeSuffix());
+        }
         if(FI.filePath() != FI.fileName()) {
             // There is also a path
             newFileName = FI.path() + "/" + newFileName;
@@ -54,7 +62,7 @@ QString File::autoNamingNextName(const QString &currentName)
     return newFileName;
 }
 
-QString File::autoNaming(const QString &filePath)
+QString File::autoNaming(const QString& filePath)
 {
     QFileInfo fileInfo(filePath);
     if(!fileInfo.exists())
@@ -68,12 +76,12 @@ QString File::autoNaming(const QString &filePath)
     return newPath;
 }
 
-QFileInfo QtNoid::Common::File::autoNaming(const QFileInfo &fileInfo)
+QFileInfo QtNoid::Common::File::autoNaming(const QFileInfo& fileInfo)
 {
     if(!fileInfo.exists())
         return fileInfo;
 
-    QString newFileName = fileInfo.fileName();
+    QString newFileName = fileInfo.absoluteFilePath();
 
     do {
         newFileName = autoNamingNextName(newFileName);
@@ -82,12 +90,12 @@ QFileInfo QtNoid::Common::File::autoNaming(const QFileInfo &fileInfo)
     return QFileInfo(newFileName);
 }
 
-bool File::compareIfEqual(const QString &filePath1, const QString &filePath2)
+bool File::compareIfEqual(const QString& filePath1, const QString& filePath2)
 {
     return compareIfEqual(QFileInfo(filePath1), QFileInfo(filePath2));
 }
 
-bool File::compareIfEqual(const QFileInfo &fileInfo1, const QFileInfo &fileInfo2)
+bool File::compareIfEqual(const QFileInfo& fileInfo1, const QFileInfo& fileInfo2)
 {
     // Non existing files are equal
     if (!fileInfo1.exists() && !fileInfo2.exists()) {
@@ -95,19 +103,24 @@ bool File::compareIfEqual(const QFileInfo &fileInfo1, const QFileInfo &fileInfo2
     }
     // If one is not existing then they are different
     if (!fileInfo1.exists() || !fileInfo2.exists()) {
-        return false; // Solo uno inesistente = diversi
+        return false;
     }
-    // Size check
+    // Different Size means are different
     qint64 size = fileInfo1.size();
     if (size != fileInfo2.size()) {
         return false;
     }
 
-    // is the same fisical path?
-    if (fileInfo1.canonicalFilePath() == fileInfo2.canonicalFilePath()) {
+    if (size == 0) {
+        // Two existing, equally-sized, zero-byte files have no content to
+        // differ on - QFile::map() cannot map 0 bytes anyway.
         return true;
     }
 
+    // same fisical path are equals
+    if (fileInfo1.canonicalFilePath() == fileInfo2.canonicalFilePath()) {
+        return true;
+    }
 
     QFile f1(fileInfo1.absoluteFilePath());
     QFile f2(fileInfo2.absoluteFilePath());
@@ -122,6 +135,12 @@ bool File::compareIfEqual(const QFileInfo &fileInfo1, const QFileInfo &fileInfo2
     uchar* f1Buff = f1.map(0, size);
     uchar* f2Buff = f2.map(0, size);
 
+    if(f1Buff == nullptr || f2Buff == nullptr){
+        if(f1Buff) f1.unmap(f1Buff);
+        if(f2Buff) f2.unmap(f2Buff);
+        return false;
+    }
+
     int res = memcmp(f1Buff, f2Buff, static_cast<unsigned int>(size));
 
     f1.unmap(f1Buff);
@@ -135,13 +154,13 @@ bool File::compareIfEqual(const QFileInfo &fileInfo1, const QFileInfo &fileInfo2
     return false;
 }
 
-bool File::isTextFile(const QString &filePath)
+bool File::isTextFile(const QString& filePath)
 {
     QFileInfo FI(filePath);
     return isTextFile(FI);
 }
 
-bool File::isTextFile(const QFileInfo &fileInfo)
+bool File::isTextFile(const QFileInfo& fileInfo)
 {
     // Sanity check
     if (!fileInfo.exists()) {
@@ -195,128 +214,283 @@ bool File::isTextFile(const QFileInfo &fileInfo)
     return false;
 }
 
-QFileInfo File::saveAsTextFileCreatePath(const QString &filePath, const QString &basePath, const QString &fileSuffix)
+
+QString File::tryToGetSubFolderOfAppFolder(const QString &subPath)
 {
-    QString newPath = basePath + "/" + filePath;
+    const QString &appFilePath = qApp->applicationDirPath();
+    QDir mainDir;
+    if(appFilePath.contains(".app/Contents/MacOS")){
+        // This is a bundle for macOS
+        QFileInfo FI(appFilePath);
+        QDir dir;
+        FI.setFile(dir.cleanPath(FI.filePath() + "/../../../"));
+        mainDir = QDir(FI.filePath());
+    }
+    else {
+        mainDir = QDir(appFilePath);
+    }
+
+    const QString rel = mainDir.relativeFilePath(subPath);
+    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
+        return rel;
+    }
+    return subPath;
+}
+
+
+QString File::tryToGetSubFolderOf(const QString &mainPath, const QString &subPath)
+{
+    const QDir mainDir(mainPath);
+    const QString rel = mainDir.relativeFilePath(subPath);
+    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
+        return rel;
+    }
+    return subPath;
+}
+
+QString File::tryToGetSubFolderOf(const QDir &mainDir, const QString &subPath)
+{
+    const QString rel = mainDir.relativeFilePath(subPath);
+    if(QDir::isRelativePath(rel) && rel != ".." && !rel.startsWith("../")) {
+        return rel;
+    }
+    return subPath;
+}
+
+QString File::resolveFilePath(const QString& filePath, const QString& basePath, const QString& fileSuffix)
+{
+    if(filePath.isEmpty()) {
+        return {};
+    }
+    QString newPath;
+    if(basePath.isEmpty()) {
+        newPath = filePath;
+    }
+    else {
+        // newPath = QDir(basePath).filePath(filePath);
+        newPath = QDir::cleanPath(basePath + "/" + filePath);
+    }
     QFileInfo fileInfo(newPath);
 
-    QDir dir;
-
-    if(!dir.mkpath(fileInfo.absolutePath())){
-        return {};
-    };
-
-    if(fileSuffix != "*") {
-        QString newFileName = fileSuffix.trimmed();
-        if(newFileName.isEmpty()){
+    QString newFileSuffix = fileSuffix.trimmed();
+    if(newFileSuffix != "*") {
+        if(newFileSuffix.isEmpty()){
         }
-        else if(newFileName.startsWith(".")) {
+        else if(!newFileSuffix.startsWith(".")) {
+            newFileSuffix.prepend(".");
         }
-        else {
-            newFileName = "." + newFileName;
-        }
-        newFileName = fileInfo.completeBaseName() + newFileName;
-        fileInfo.setFile(fileInfo.absoluteDir(), newFileName);
+        fileInfo.setFile(fileInfo.absoluteDir(), fileInfo.completeBaseName() + newFileSuffix);
     }
 
-    return fileInfo;
+    return fileInfo.absoluteFilePath();
 }
 
-QString File::saveAsTextFile(const QString &data, const QString &filePath, const QString &basePath, const QString &fileSuffix)
-{
-    auto path = saveAsTextFileCreatePath(filePath, basePath, fileSuffix).absoluteFilePath();
 
-    auto file = QFile(path);
+QString File::saveAsTextFile(const QString& data, const QString& filePath, const QString& basePath, const QString& fileSuffix)
+{
+    const QString& path = resolveFilePath(filePath, basePath, fileSuffix);
+    if(path.isEmpty()) {
+        return {};
+    }
+    if(!QDir().mkpath(QFileInfo(path).absolutePath())){
+        return {};
+    }
+
+    auto file = QSaveFile(path);
     if(!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         return {};
     }
+    QTextStream textStream(&file);
+    textStream << data;
+    if(!file.commit()) {
+        return {};
+    }
+    return path;
+}
 
-    auto stream = QTextStream(&file);
-    stream << data;
+
+QString File::saveAsTextFile(const QStringList& data, const QString& filePath, const QString& basePath, const QString& fileSuffix)
+{
+    const QString& path = resolveFilePath(filePath, basePath, fileSuffix);
+    if(path.isEmpty()) {
+        return {};
+    }
+    if(!QDir().mkpath(QFileInfo(path).absolutePath())){
+        return {};
+    }
+
+    auto file = QSaveFile(path);
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        return {};
+    }
+    QTextStream textStream(&file);
+    textStream << data.join("\n");
+    if(!file.commit()) {
+        return {};
+    }
 
     return path;
 }
 
-QString File::saveAsTextFile(const QStringList &data, const QString &filePath, const QString &basePath, const QString &fileSuffix)
-{
-    auto path = saveAsTextFileCreatePath(filePath, basePath, fileSuffix).absoluteFilePath();
 
-    auto file = QFile(path);
-    if(!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+QStringList File::readAsStringList(const QString& filePath, const QString& basePath, const QString& fileSuffix, bool* ok, QString* resultingFullPath)
+{
+    if(ok) {
+        *ok = false;
+    }
+
+    // Using filePath, basePath and fileSuffix generate the resulting path
+    const QString resolvedPath = resolveFilePath(filePath, basePath, fileSuffix);
+    if(resultingFullPath) {
+        *resultingFullPath = resolvedPath;
+    }
+    if(resolvedPath.isEmpty()) {
         return {};
     }
 
-    auto stream = QTextStream(&file);
-    stream << data.join("\n");
-
-    return path;
-}
-
-QStringList File::readAsStringList(const QString &absoluteFilePath)
-{
-    QFile f(absoluteFilePath);
-    if(!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    QFile inFile(resolvedPath);
+    if(!inFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         return {};
     }
-    QTextStream stream(&f);
+    QTextStream stream(&inFile);
 
     QStringList lines;
     while (!stream.atEnd()) {
         lines << stream.readLine();
     }
+    inFile.close();
 
-    f.close();
-
+    if(ok) {
+        *ok = true;
+    }
     return lines;
 }
 
-QStringList File::listPathRecursively(const QString &path, const QStringList &nameFilters)
+QString File::readAsString(const QString& filePath, const QString& basePath, const QString& fileSuffix, bool* ok, QString* resultingFullPath)
 {
-    QStringList list;
-    QFileInfo pathFI(path);
-    QDir dir;
+    if(ok) {
+        *ok = false;
+    }
 
-    // If we have a path then we look for siblings and all
-    // sub-folders
+    const QString resolvedPath = resolveFilePath(filePath, basePath, fileSuffix);
+    if(resultingFullPath) {
+        *resultingFullPath = resolvedPath;
+    }
+    if(resolvedPath.isEmpty()) {
+        return {};
+    }
+
+    QFile inFile(resolvedPath);
+    if(!inFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return {};
+    }
+    QTextStream stream(&inFile);
+
+    QString content = stream.readAll();
+    inFile.close();
+
+    if(ok) {
+        *ok = true;
+    }
+    return content;
+}
+
+
+QStringList File::listPathRecursively(const QString& path, const QStringList& nameFilters)
+{
+    QFileInfo pathFI(path);
+    QString basePath;
+    QStringList list;
+
     if(path.isEmpty()) {
         // Sanity check on empty path
         return {};
     }
-    else if(pathFI.exists() && pathFI.isFile()) {
-        dir.setPath(pathFI.absolutePath());
-    }
-    else {
-        dir.setPath(path);
+    else if (pathFI.exists() && pathFI.isFile()) {
+        // It's a file, let's get its path
+        basePath = pathFI.absolutePath();
+    } else {
+        // It's a path
+        basePath = QDir(path).absolutePath();
     }
 
-    // We have a folder, scan it!
     // Use System to list also broken .lnk files
-    QDir::Filters filters = QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot | QDir::System;
+    constexpr QDir::Filters filters = QDir::Files | QDir::NoDotAndDotDot | QDir::System;
 
-    // entryInfoList(nameFilters, ...) skip filter also folders name
-    const QFileInfoList fileList = dir.entryInfoList(filters);
-    for(const QFileInfo& FI : fileList) {
-        if(FI.isDir()) {
-            list.append(listPathRecursively(FI.filePath(), nameFilters));
-        }
-        else {
-            QString filePath = FI.filePath();
-            if(nameFilters.isEmpty()) {
-                list << filePath;
-            }
-            // else not needed
-            for(const QString &ext : nameFilters) {
-                if(filePath.endsWith(ext, Qt::CaseInsensitive)) {
-                    list << filePath;
+    // Iterate also on sub directories
+    QDirIterator it(basePath, filters, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QString filePath = it.next();
+        bool matches = nameFilters.isEmpty();
+        if (!matches) {
+            for (const QString& ext : nameFilters) {
+                if (filePath.endsWith(ext, Qt::CaseInsensitive)) {
+                    matches = true;
                     break;
                 }
             }
+        }
+        if (matches) {
+            // Speed-up avoiding a copy of the string
+            list.append(std::move(filePath));
         }
     }
 
     return list;
 }
 
+
+QStringList File::listSubPathRecursively(const QString& path, const QStringList& nameFilters)
+{
+    QFileInfo pathFI(path);
+    QString basePath;
+    QStringList list;
+
+    if(path.isEmpty()) {
+        // Sanity check on empty path
+        return {};
+    }
+    else if (pathFI.exists() && pathFI.isFile()) {
+        // It's a file, let's get its path
+        basePath = pathFI.absolutePath();
+    } else {
+        // It's a path
+        basePath = QDir(path).absolutePath();
+    }
+
+    // Use System to list also broken .lnk files
+    constexpr QDir::Filters filters = QDir::Files | QDir::NoDotAndDotDot | QDir::System;
+
+    // Iterate also on sub directories
+    QDirIterator it(basePath, filters, QDirIterator::Subdirectories);
+    int basePathLen;
+    if(basePath.endsWith('/') || basePath.endsWith('\\')) {
+        basePathLen = basePath.length();
+    }
+    else {
+        basePathLen = basePath.length() + 1;
+    }
+
+    while (it.hasNext()) {
+        QString filePath = it.next();
+        bool matches = nameFilters.isEmpty();
+        if (!matches) {
+            for (const QString& ext : nameFilters) {
+                if (filePath.endsWith(ext, Qt::CaseInsensitive)) {
+                    matches = true;
+                    break;
+                }
+            }
+        }
+        if (matches) {
+            // Speed-up avoiding a copy of the string
+            filePath.remove(0, basePathLen);
+            list.append(std::move(filePath));
+        }
+    }
+
+    return list;
+}
 
 } // namespace Common
 } // namespace QtNoid

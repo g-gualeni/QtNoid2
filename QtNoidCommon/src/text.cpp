@@ -7,7 +7,7 @@ namespace QtNoid {
 namespace Common {
 
 
-bool Text::isValidUrl(const QString &text)
+bool Text::isValidUrl(const QString& text)
 {
     if (text.isEmpty()) {
         return false;
@@ -27,7 +27,7 @@ bool Text::isValidUrl(const QString &text)
     return true;
 }
 
-bool Text::isValidEmail(const QString &email)
+bool Text::isValidEmail(const QString& email)
 {
     if (email.isEmpty()) {
         return false;
@@ -40,7 +40,7 @@ bool Text::isValidEmail(const QString &email)
     return match.hasMatch();
 }
 
-QString Text::sanitizeString(const QString &input)
+QString Text::sanitizeString(const QString& input)
 {
     if (input.isEmpty()) {
         return {};
@@ -59,76 +59,94 @@ QString Text::sanitizeString(const QString &input)
     return result;
 }
 
-QStringList Text::tokenizeSnakeCase(const QString &list)
+QStringList Text::tokenizeSnakeCase(const QString& list)
 {
     return list.split('_', Qt::SkipEmptyParts);
 }
 
-QStringList Text::tokenizeSnakeCase(const QStringList &list)
+QStringList Text::tokenizeSnakeCase(const QStringList& list)
 {
     QStringList out;
-    for(const QString &txt : list) {
+    for(const QString& txt : list) {
         out.append(txt.split('_', Qt::SkipEmptyParts));
     }
     return out;
 }
 
-QStringList Text::tokenizeCamelCase(const QString &text)
+QStringList Text::tokenizeCamelCase(const QString& text)
 {
     QStringList outTokenList;
 
     // Scan for start / stop upper case or digit
     int startUpper = -1;
     int readIndex = 0;
-
     int ii=0;
     QString nextName;
-    for(auto c : text){
+
+    // Lambda function used to close the token after an uppercase starts it
+    auto closeUpperRun = [&](int endIndex) {
+        if(startUpper - readIndex > 0) {
+            outTokenList.append(nextName + text.mid(readIndex, startUpper - readIndex));
+            nextName.clear();
+        }
+        QString upperSection = text.mid(startUpper, endIndex - startUpper);
+        if(upperSection.length() == 1) {
+            // Just one upper char
+            nextName = upperSection;
+        }
+        else if(upperSection.length() == 2) {
+            // 2 uppercase means a prefix and an initial letter
+            // like in QLabel
+            outTokenList.append(upperSection.first(1));
+            nextName = upperSection.last(1);
+        }
+        else {
+            // More Upper chars
+            outTokenList.append(upperSection);
+            // nextName = upperSection.last(1);
+        }
+        readIndex = endIndex;
+        startUpper = -1;
+    };
+
+    for(auto c : text) {
         if(c.isUpper()) {
-            // There is an upper case
             if(startUpper == -1) {
                 startUpper = ii;
             }
         }
-        else if(startUpper>=0) {
-            // No more upper case (after at least one)
-            // Before Upper Case (if there is something)
-            if(startUpper-readIndex > 0) {
-                outTokenList.append(nextName + text.mid(readIndex, startUpper-readIndex));
-                nextName.clear();
-            }
-            QString upperSection = text.mid(startUpper, ii-startUpper);
-            if(upperSection.length() == 1) {
-                // Just one upper char
-                nextName = upperSection;
-            }
-            else {
-                // More Upper chars
-                outTokenList.append(upperSection.chopped(1));
-                nextName = upperSection.last(1);
-            }
-            readIndex = ii;
-            startUpper = -1;
+        else if(startUpper >= 0) {
+            closeUpperRun(ii);
         }
         ii++;
     }
 
+    // Check if we end the string with an upperCASE
+    if(startUpper >= 0) {
+        //  qDebug() << __func__ << "ii" << ii << "of" << text.length() << "readIndex" << readIndex << "startUpper" << startUpper;
+        closeUpperRun(ii);
+    }
+
     // Add tail
-    outTokenList.append(nextName + text.mid(readIndex));
+    QString tail = nextName + text.mid(readIndex);
+    if(!tail.isEmpty()) {
+        outTokenList.append(nextName + text.mid(readIndex));
+    }
     return outTokenList;
 }
 
-QStringList Text::tokenizeCamelCase(const QStringList &list)
+
+QStringList Text::tokenizeCamelCase(const QStringList& list)
 {
     QStringList out;
-    for(const QString &txt : list) {
+    for(const QString& txt : list) {
         out.append(tokenizeCamelCase(txt));
     }
     return out;
 }
 
 
-QStringList Text::tokenizeNumberBlocks(const QString &txt, int numberBlockLen)
+QStringList Text::tokenizeNumberBlocks(const QString& txt, int numberBlockLen)
 {
     QStringList outTokenList;
     int startBlock = -1;
@@ -166,7 +184,7 @@ QStringList Text::tokenizeNumberBlocks(const QString &txt, int numberBlockLen)
             outTokenList.append(txt.mid(readIndex, startBlock-readIndex));
         }
         // Append the block
-        outTokenList.append(txt.mid(startBlock, startBlock-ii));
+        outTokenList.append(txt.mid(startBlock, ii-startBlock));
     }
     else {
         // no blocks
@@ -176,10 +194,10 @@ QStringList Text::tokenizeNumberBlocks(const QString &txt, int numberBlockLen)
     return outTokenList;
 }
 
-QStringList Text::tokenizeNumberBlocks(const QStringList &list, int numberBlockLen)
+QStringList Text::tokenizeNumberBlocks(const QStringList& list, int numberBlockLen)
 {
     QStringList outTokenList;
-    for(const QString &txt : list) {
+    for(const QString& txt : list) {
         outTokenList.append(tokenizeNumberBlocks(txt, numberBlockLen));
     }
     return outTokenList;
@@ -194,7 +212,7 @@ QStringList Text::tokenizeNumberBlocks(const QStringList &list, int numberBlockL
  * @param numberBlockLen: min lengh of the number block or 0 to skip number tokenize
  * @return
  */
-QStringList Text::tokenize(const QString &text, const QString &splittersString,
+QStringList Text::tokenize(const QString& text, const QString& splittersString,
                            bool splitCamelCase, int minNumBlockLen)
 {
     // Convert all splitter char we see into splitChar. This is much faster than
@@ -208,6 +226,7 @@ QStringList Text::tokenize(const QString &text, const QString &splittersString,
     tokenList = newStr.split(splitChar, Qt::SkipEmptyParts);
 
     if(splitCamelCase) {
+        // qDebug() << __func__ << tokenList;
         tokenList = tokenizeCamelCase(tokenList);
     }
 
@@ -221,14 +240,19 @@ QStringList Text::tokenize(const QString &text, const QString &splittersString,
     return tokenList;
 }
 
-QString Text::convertToCamelCase(const QString &text)
+QString Text::convertToCamelCase(const QString& text)
 {
     QString camelCase;
-    auto tokenList = text.split('_', Qt::SkipEmptyParts);
+    auto tokenList = tokenize(text, "_ :");
+    // auto tokenList = text.split('_', Qt::SkipEmptyParts);
+    // Using tokenize is probably slower but more robust
 
     // Convert first character to UpperCase
     camelCase = std::accumulate(tokenList.begin(), tokenList.end(), QString(),
-                                [](const QString &camelCase, const QString &word){
+                                [](const QString& camelCase, const QString& word){
+                                    if(word.isEmpty()) {
+                                        return camelCase;
+                                    }
                                     return camelCase + word.at(0).toUpper() + word.mid(1);
                                 });
     // -> std::accumulate should be better! At least this is what CPP Check says!
@@ -244,13 +268,9 @@ QString Text::convertToCamelCase(const QString &text)
  *                            resulting string to lower case
  * @return
  */
-QString Text::convertToSnakeCase(const QString &text, int minNumBlockLen)
+QString Text::convertToSnakeCase(const QString& text, int minNumBlockLen)
 {
-    auto tokenList = tokenizeCamelCase(text);
-    if(minNumBlockLen > 0) {
-        tokenList = tokenizeNumberBlocks(tokenList, minNumBlockLen);
-    }
-
+    auto tokenList = tokenize(text, "_.: ", true, minNumBlockLen);
     return tokenList.join('_').toLower();
 }
 

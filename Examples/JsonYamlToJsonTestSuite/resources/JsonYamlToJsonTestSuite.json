@@ -1,0 +1,42 @@
+{
+    "QtNoid::Json::YamlToJson Test Suite": {
+        "pages": [
+            {
+                "MainWindow": {
+                    "parameters": [
+                        {
+                            "geometry": "AdnQywADAAAAAAGi///81gAABCn///7xAAABov///PYAAAQp///+8QAAAAEAAAAAB4AAAAGi///89gAABCn///7x"
+                        },
+                        {
+                            "splitter": "AAAA/wAAAAEAAAADAAAAlQAAAIUAAACVAf////8BAAAAAQA="
+                        },
+                        {
+                            "collectionFolderList": {
+                                "currentText": "TestData/yaml-test-suite/data-2022-01-17",
+                                "items": [
+                                    "TestData/yaml-test-suite/data-2022-01-17",
+                                    "TestData/Txt2Json-test-suite/QtNoid-2.2.0"
+                                ]
+                            }
+                        },
+                        {
+                            "yamlTestCollectionListCurrent": 0
+                        },
+                        {
+                            "sourceMode": "tabCollection"
+                        },
+                        {
+                            "singleFilePath": "TestData/SingleFileExamples/SingleFileTest.yaml"
+                        },
+                        {
+                            "recentSingleFiles": [
+                                "/Users/QtQb/GitHub/g-gualeni QtNoid2 public/build/Qt_6_12_1_for_macOS_Debug/Examples/JsonYamlToJsonTestSuite/TestData/SingleFileExamples/SingleFileTest.yaml",
+                                "D:/TestModel/pippo.yaml"
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

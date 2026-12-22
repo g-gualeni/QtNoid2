@@ -34,3 +34,9 @@ build
 
 CMakeLists.txt.user
 *.odp#
+.DS_Store
+
+/.obsidian/
+().md
+/Releases/QtNoid*/*Examples*/
+/Releases/QtNoid*/*Lib*/

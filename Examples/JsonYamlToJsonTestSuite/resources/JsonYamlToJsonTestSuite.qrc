@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>JsonYamlToJsonTestSuite.json</file>
+    </qresource>
+</RCC>

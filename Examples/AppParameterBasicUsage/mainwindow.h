@@ -16,28 +16,30 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
+    MainWindow(QWidget* parent = nullptr);
     ~MainWindow();
 
 private slots:
-    void on_cmdUpdate_clicked();
     void on_cmdToJson_clicked();
     void on_cmdFromJson_clicked();
     void on_cmdQDebug_clicked();
-    void on_cmdUpdatePreset_clicked();
-    void on_cboPresets_currentTextChanged(const QString &arg1);
+    void on_cmdEditPresets_clicked();
+
+    void on_cmdResetValue_clicked();
+    void on_cmdResetSchema_clicked();
 
 private:
     void setRangeFromText(const QString& val);
     void setPresetsFromText(const QString& val);
-    void updateStatusBar(const QString& msg);
+    void updateStatusBar(const QString& msg, const QString& value = {});
 
 private:
-    Ui::MainWindow *ui;
-    QShortcut *m_screenshotShortcut = nullptr;
+    Ui::MainWindow* ui;
+    QShortcut* m_screenshotShortcut = nullptr;
 
     QtNoid::App::Parameter m_parameter;
-    void updateFromGui();
-    void updatePresetList();
+    void updateFromUi();
+    void UiUpdatePresetList(const QVariantMap& presets);
+    void convertToJson();
 };
 #endif // MAINWINDOW_H

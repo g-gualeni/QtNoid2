@@ -1,132 +1,173 @@
 #include "mainwindow.h"
 #include "./ui_mainwindow.h"
+#include "presetsdialog.h"
 #include <QJsonObject>
 #include <QDebug>
+#include <QScrollBar>
 
-MainWindow::MainWindow(QWidget *parent)
+MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    setWindowTitle("App Parameter Basic Usage");
+    // ui->txtLog->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    setWindowTitle("QtNoid::App::Parameter Basic Usage");
+    restoreGeometry(appConfig->restoreAsByteArray("geometry", saveGeometry()));
+    ui->splitter->restoreState(appConfig->restoreAsByteArray("splitter", ui->splitter->saveState()));
+    m_screenshotShortcut = QtNoid::App::Development::initFullDialogGrabShortcut(this);
 
-    m_screenshotShortcut = QtNoid::App::Settings::initFullDialogGrabShortcut(this);
+    ui->optIsValueChanged->setEnabled(false);
+    ui->optSchemaChanged->setEnabled(false);
 
     // Listening to UI modifications
     connect(ui->txtName, &QLineEdit::textChanged, this,
             [&](const QString& val){
+                updateStatusBar("ui->txtName::textChanged", val);
                 m_parameter.setName(val);
-                updateStatusBar("txtName::textChanged");
             });
+    connect(ui->txtLabel, &QLineEdit::textChanged, this,
+            [&](const QString& val){
+                updateStatusBar("ui->txLabel::textChanged", val);
+                m_parameter.setLabel(val);
+            });
+
     connect(ui->txtDescription, &QLineEdit::textChanged, this,
             [&](const QString& val){
+                updateStatusBar("ui->txtDescription::textChanged", val);
                 m_parameter.setDescription(val);
-                updateStatusBar("txtDescription::textChanged");
             });
     connect(ui->txtTooltip, &QLineEdit::textChanged, this,
             [&](const QString& val){
+                updateStatusBar("ui->txtTooltip::textChanged", val);
                 m_parameter.setTooltip(val);
-                updateStatusBar("txtTooltip::textChanged");
             });
     connect(ui->txtRange, &QLineEdit::textChanged, this,
             [&](const QString& val){
+                updateStatusBar("ui->txtRange::textChanged", val);
                 setRangeFromText(val);
-                updateStatusBar("txtRange::textChanged");
             });
     connect(ui->txtUnit, &QLineEdit::textChanged, this,
             [&](const QString& val){
+                updateStatusBar("ui->txtUnit::textChanged", val);
                 m_parameter.setUnit(val);
-                updateStatusBar("txtUnit::textChanged");
             });
     connect(ui->txtValue, &QDoubleSpinBox::valueChanged, this,
             [&](double val){
+                updateStatusBar("ui->txtValue::valueChanged", QString::number(val));
                 m_parameter.setValue(val);
-                updateStatusBar("txtValue::valueChanged");
             });
     connect(ui->optReadOnly, &QCheckBox::clicked, this,
             [&](bool val){
+                updateStatusBar("ui->optReadOnly::clicked", QString(val? "true" : "false"));
                 m_parameter.setReadOnly(val);
-                updateStatusBar("optReadOnly::clicked");
             });
     connect(ui->optVisible, &QCheckBox::clicked, this,
             [&](bool val){
+                updateStatusBar("ui->optVisible::clicked", QString(val? "true" : "false"));
                 m_parameter.setVisible(val);
-                updateStatusBar("optVisible::clicked");
             });
-    // connect(ui->txtPresets, &QPlainTextEdit::textChanged, this,
-    //         [&](){
-    //             setPresetsFromText(ui->txtPresets->toPlainText());
-    //             updateStatusBar("txtPresets::textChanged");
-    //         });
+    connect(ui->cboPresets, &QComboBox::activated, this,
+             [&](){
+                auto presetName = ui->cboPresets->currentText().split(" ").first();
+                QVariant res = m_parameter.applyPreset(presetName);
+                updateStatusBar("ui->cboPresets::currentIndexChanged Res ", res.toString());
+            });
 
-
-
+    // -------------------------------------
     // Listening to m_paramter modifications
+    connect(&m_parameter, &QtNoid::App::Parameter::isSchemaModifiedChanged, this,
+            [&](bool val){
+                ui->optSchemaChanged->setChecked(val);
+                updateStatusBar("isSchemaModifiedChanged signal fired", QString(val ? "true" : "false"));
+            });
     connect(&m_parameter, &QtNoid::App::Parameter::nameChanged, this,
             [&](QString val){
                 ui->txtName->setText((val));
-                updateStatusBar("QtNoid::App::Parameter::nameChanged");
+                updateStatusBar("QtNoid::App::Parameter::nameChanged", val);
+                convertToJson();
+            });
+    connect(&m_parameter, &QtNoid::App::Parameter::labelChanged, this,
+            [&](QString val){
+                ui->txtLabel->setText((val));
+                updateStatusBar("QtNoid::App::Parameter::labelChanged", val);
+                convertToJson();
             });
     connect(&m_parameter, &QtNoid::App::Parameter::descriptionChanged, this,
             [&](QString val){
                 ui->txtDescription->setText((val));
-                updateStatusBar("QtNoid::App::Parameter::descriptionChanged");
+                updateStatusBar("QtNoid::App::Parameter::descriptionChanged", val);
+                convertToJson();
             });
     connect(&m_parameter, &QtNoid::App::Parameter::tooltipChanged, this,
             [&](QString val){
                 ui->txtTooltip->setText((val));
-                updateStatusBar("QtNoid::App::Parameter::tooltipChanged");
+                updateStatusBar("QtNoid::App::Parameter::tooltipChanged", val);
+                convertToJson();
             });
     connect(&m_parameter, &QtNoid::App::Parameter::rangeChanged, this,
             [&](const QVariant& min, const QVariant& max){
                 QString range = QString("%1 %2").arg(min.toString(), max.toString());
                 ui->txtRange->setText(range);
-                updateStatusBar("QtNoid::App::Parameter::rangeChanged");
+                updateStatusBar("QtNoid::App::Parameter::rangeChanged", range);
+                convertToJson();
             });
     connect(&m_parameter, &QtNoid::App::Parameter::unitChanged, this,
             [&](QString val){
                 ui->txtUnit->setText((val));
-                updateStatusBar("QtNoid::App::Parameter::unitChanged");
+                updateStatusBar("QtNoid::App::Parameter::unitChanged", val);
+                convertToJson();
             });
     connect(&m_parameter, &QtNoid::App::Parameter::valueChanged, this,
             [&](QVariant val){
                 ui->txtValue->setValue(val.toDouble());
-                updateStatusBar("QtNoid::App::Parameter::valueChanged");
+                updateStatusBar("QtNoid::App::Parameter::valueChanged", val.toString());
+                convertToJson();
             });
     connect(&m_parameter, &QtNoid::App::Parameter::readOnlyChanged, this,
             [&](bool val){
                 ui->optReadOnly->setChecked(val);
-                updateStatusBar("QtNoid::App::Parameter::readOnlyChanged");
+                updateStatusBar("QtNoid::App::Parameter::readOnlyChanged", QString(val ? "true" : "false"));
+                convertToJson();
             });    
     connect(&m_parameter, &QtNoid::App::Parameter::visibleChanged, this,
             [&](bool val){
                 ui->optVisible->setChecked(val);
-                updateStatusBar("QtNoid::App::Parameter::visibleChanged");
+                updateStatusBar("QtNoid::App::Parameter::visibleChanged", QString(val ? "true" : "false"));
+                convertToJson();
             });
-
+    connect(&m_parameter, &QtNoid::App::Parameter::isValueModifiedChanged, this,
+            [&](bool val){
+                ui->optIsValueChanged->setChecked(val);
+                updateStatusBar("QtNoid::App::Parameter::optIsValueChanged", QString(val? "true" : "false"));
+            });
     connect(&m_parameter, &QtNoid::App::Parameter::presetsChanged, this,
-            [&](const QVariantMap &presets){
-                QString txt;
-                for(auto it = presets.begin(); it != presets.end(); ++it) {
-                    QString key = it.key();
-                    QVariant value = it.value();
-                    txt += QString("%1 %2\n").arg(key, value.toString());
-                }
-                ui->txtPresets->setPlainText(txt);
-                updateStatusBar("QtNoid::App::Parameter::presetsChanged");
+            [&](const QVariantMap& presets){
+                UiUpdatePresetList(presets);
+                updateStatusBar("QtNoid::App::Parameter::presetsChanged", presets.keys().join(" "));
+                convertToJson();
             });
 
-    updateFromGui();
+    // Listening to m_paramter errors
+    connect(&m_parameter, &QtNoid::App::Parameter::writeAttemptedWhileReadOnly, this,
+            [&](const QString& val, const QVariant& current) {
+            updateStatusBar("QtNoid::App::Parameter::writeAttemptedWhileReadOnly", current.toString());
+            ui->txtValue->setValue(current.toFloat());
+    });
+
+    updateFromUi();
 }
 
 MainWindow::~MainWindow()
 {
+    appConfig->saveValue("geometry", saveGeometry());
+    appConfig->saveValue("splitter", ui->splitter->saveState());
     delete ui;
 }
 
-void MainWindow::updateFromGui()
+void MainWindow::updateFromUi()
 {
     m_parameter.setName(ui->txtName->text());
+    m_parameter.setLabel(ui->txtLabel->text());
     m_parameter.setDescription(ui->txtDescription->text());
     m_parameter.setTooltip(ui->txtTooltip->text());
     setRangeFromText(ui->txtRange->text());
@@ -134,42 +175,64 @@ void MainWindow::updateFromGui()
     m_parameter.setValue(ui->txtValue->value());
     m_parameter.setReadOnly(ui->optReadOnly->checkState());
     m_parameter.setVisible(ui->optVisible->checkState());
-    setPresetsFromText(ui->txtPresets->toPlainText());
+
+    // Reset the modified flag
+    m_parameter.setValueModified(false);
+    m_parameter.setSchemaModified(false);
+
 }
 
-void MainWindow::updatePresetList()
+void MainWindow::UiUpdatePresetList(const QVariantMap& presets)
 {
+    const QSignalBlocker blocker(ui->cboPresets);
+    QStringList lines{{"None"}};
+    for (auto it = presets.constBegin(); it != presets.constEnd(); ++it) {
+        lines << QString("%1 %2").arg(it.key(), it.value().toString());
+    }
     ui->cboPresets->clear();
-    auto list = m_parameter.presets().keys();
-    ui->cboPresets->addItems(list);
+    ui->cboPresets->addItems(lines);
 }
 
-void MainWindow::on_cmdUpdate_clicked()
+void MainWindow::on_cmdEditPresets_clicked()
 {
-    updateFromGui();
-    updateStatusBar(__func__);
+    PresetsDialog dlg(this);
+    const auto presets = m_parameter.presets();
+    if(!presets.isEmpty()) {
+        QStringList lines;
+        for (auto it = presets.constBegin(); it != presets.constEnd(); ++it) {
+            lines << QString("%1 %2").arg(it.key(), it.value().toString());
+        }
+        dlg.setPresetsText(lines.join('\n'));
+    }
+    if (dlg.exec() == QDialog::Accepted) {
+        setPresetsFromText(dlg.presetsText());
+    }
 }
 
 
-void MainWindow::on_cmdToJson_clicked()
+void MainWindow::convertToJson()
 {
-    QJsonObject schemaObj = m_parameter.toJsonSchema();
-    QJsonObject valueObj = m_parameter.toJsonValue();
-
-    QJsonDocument schemaDoc(schemaObj);
+    QJsonDocument schemaDoc(m_parameter.toJsonSchema());
     QString schemaString = schemaDoc.toJson();  //
     ui->txtJsonSchema->setPlainText(schemaString);
 
-    QJsonDocument valueDoc(valueObj);
+    QJsonDocument valueDoc(m_parameter.toJsonValue());
     QString valueString = valueDoc.toJson();  //
     ui->txtJsonValue->setPlainText(valueString);
-    updateStatusBar(__func__);
+}
+
+void MainWindow::on_cmdToJson_clicked()
+{
+    convertToJson();
+    updateStatusBar("-> toJsonValue() - toJsonSchema()");
 }
 
 
 void MainWindow::on_cmdFromJson_clicked()
 {
-    QString resMsg(__func__);
+    // QSignalBlocker blocker(&m_parameter);
+
+    QString resMsg("-> fromJson(schema, value) ");
     QJsonParseError parseError;
     auto schemaString = ui->txtJsonSchema->toPlainText();
     QJsonDocument schemaDoc =  QJsonDocument::fromJson(schemaString.toUtf8(), &parseError);
@@ -191,7 +254,7 @@ void MainWindow::on_cmdFromJson_clicked()
     updateStatusBar(resMsg);
 }
 
-void MainWindow::setRangeFromText(const QString &val)
+void MainWindow::setRangeFromText(const QString& val)
 {
     QStringList range = val.split(" ");
     auto min = range.first().toFloat();
@@ -199,38 +262,66 @@ void MainWindow::setRangeFromText(const QString &val)
     m_parameter.setRange(min, max);
 }
 
-void MainWindow::setPresetsFromText(const QString &val)
+void MainWindow::setPresetsFromText(const QString& val)
 {
-    const QStringList presetTxtList = val.split('\n', Qt::SkipEmptyParts);
-    for(const QString& preset : presetTxtList) {
-        QStringList nameValue = preset.split(" ");
-        double val = nameValue.last().toDouble();
-        m_parameter.setPreset(nameValue.first(), val);
+    QVariantMap presets;
+    const QStringList lines  = val.split('\n', Qt::SkipEmptyParts);
+
+    for(const QString& line : lines) {
+        const QStringList parts = line.simplified().split(' ', Qt::SkipEmptyParts);
+        if (parts.size() < 2)
+            continue;                       // malformed line
+
+        bool ok = false;
+        const double value = parts.last().toDouble(&ok);
+        if (!ok)
+            continue;       // it is not a numeric value
+
+        presets.insert(parts.first(), value);
     }
+    m_parameter.setPresets(presets);
 }
 
-void MainWindow::updateStatusBar(const QString &msg)
+void MainWindow::updateStatusBar(const QString& msg, const QString& value)
 {
-    ui->txtLog->appendPlainText(msg);
-}
+    QTextCursor cursor(ui->txtLog->document());
+    cursor.movePosition(QTextCursor::End);
 
+    if (!ui->txtLog->document()->isEmpty())
+        cursor.insertBlock();  // Add a new row after
+
+    QTextCharFormat msgFormat;
+    msgFormat.setForeground(Qt::darkGray);
+    msgFormat.setFontWeight(QFont::Bold);
+    cursor.insertText(msg, msgFormat);
+
+    if(!value.isEmpty()){
+        cursor.insertText(": ", msgFormat);
+    }
+
+    QTextCharFormat valueFormat;
+    valueFormat.setForeground(QColor(Qt::blue));
+    cursor.insertText(value, valueFormat);
+
+    // Scroll to the end without changing user selection
+    auto* sb = ui->txtLog->verticalScrollBar();
+    sb->setValue(sb->maximum());
+}
 
 void MainWindow::on_cmdQDebug_clicked()
 {
-    qDebug() << __func__ << m_parameter;
+    qDebug() << Q_FUNC_INFO << m_parameter;
 }
 
-void MainWindow::on_cmdUpdatePreset_clicked()
+void MainWindow::on_cmdResetValue_clicked()
 {
-    setPresetsFromText(ui->txtPresets->toPlainText());
-    updatePresetList();
+    updateStatusBar("resetValueModifications triggered");
+    m_parameter.resetValueModifications();
 }
 
-
-void MainWindow::on_cboPresets_currentTextChanged(const QString &arg1)
+void MainWindow::on_cmdResetSchema_clicked()
 {
-    m_parameter.applyPreset(arg1);
+    updateStatusBar("resetSchemaModifications triggered");
+    m_parameter.resetSchemaModifications();
 }
-
-
 

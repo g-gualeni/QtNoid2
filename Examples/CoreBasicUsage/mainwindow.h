@@ -4,6 +4,9 @@
 #include <QMainWindow>
 
 QT_BEGIN_NAMESPACE
+
+class QShortcut;
+
 namespace Ui {
 class MainWindow;
 }
@@ -14,10 +17,11 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
+    MainWindow(QWidget* parent = nullptr);
     ~MainWindow();
 
 private:
-    Ui::MainWindow *ui;
+    Ui::MainWindow* ui;
+    QShortcut* m_screenshotShortcut = nullptr;
 };
 #endif // MAINWINDOW_H

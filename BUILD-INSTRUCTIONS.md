@@ -1,6 +1,7 @@
 
 # Release
-Build in release without examples. You can disable examples in the main CMakeLists.txt
+First build in release without examples. 
+You can disable examples in the main CMakeLists.txt
 
     option(BUILD_EXAMPLES "Build examples" OFF)
 
@@ -20,13 +21,29 @@ tracked files.
 Remove all exe files from the library
 7Zip the library adding -Win or -macOS
 
+# Publication Check List for GitHub
+
+**Sanity check:**
+- [ ] Close the project, clear the build folder and reopen the project
+- [ ] Build the project in release
+- [ ] Run the test (they must be successful - or notify it in release notes)
+- [ ] Build and Run all the examples in the examples folder, for all supported OS
+- [ ] Update screenshot for examples
+- [ ] Update screenshot for old examples
+
+**Documentation:**
+- [ ] Update old documentation
+- [ ] Create doc for the new libraries
+- [ ] Add a section to the release notes
+- [ ] Update the CLOC Report
 
 
-# Publication on GitHub
-- [x] Close the project, clear the build folder and reopen the project
-- [x] Build the project in release
-- [x] Copy the Win and macOS binary to Releases (remember to remove the executable)
-- [x] Run the test (they must be successfull - or notify it in release notes)
-- [x] Run the CLOC-Report.bat and update CLOC-REPORT.md
-- [x] Draft the ReleaseNotes.txt doc
+**Artifacts**:
+- [ ] Copy the Win binary in a 7zip file into the release folder
+- [ ] Copy macOS binary to Releases (remember to remove the executable)
 
+&nbsp;
+# Checking documentation
+The preview page in QtCreator is not stable, so it is better to have an external
+viewer. The Chrome extension called Markdown Reader is a good tool, easy to install
+and to use.
