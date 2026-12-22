@@ -31,6 +31,7 @@ MainWindow::MainWindow(QWidget* parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    connect(ui->actionSave_As, &QAction::triggered, this, &MainWindow::onActionSave_AsTriggered);
 
     m_screenshotShortcut = QtNoid::App::Development::initFullDialogGrabShortcut(this);
     setWindowTitle("QtNoid::Json::YamlToJson Test Suite");
@@ -1414,3 +1415,5 @@ void MainWindow::clearSingleFile()
     ui->txtJsonOutput->clear();
     ui->txtErrorOutput->clear();
 }
+
+

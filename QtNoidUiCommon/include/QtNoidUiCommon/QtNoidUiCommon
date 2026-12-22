@@ -3,3 +3,4 @@
 
 #include "core.h"  // IWYU pragma: export
 #include "recentfiles.h"  // IWYU pragma: export
+#include "settings.h"  // IWYU pragma: export

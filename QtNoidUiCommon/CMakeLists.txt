@@ -37,6 +37,7 @@ set(HEADERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set(SOURCES
     ${SOURCES_DIR}/core.cpp
     ${SOURCES_DIR}/recentfiles.cpp
+    ${SOURCES_DIR}/settings.cpp
 )
 
 # File header
@@ -45,6 +46,7 @@ set(HEADERS
     ${HEADERS_DIR}/${PROJECT_NAME}/global.h
     ${HEADERS_DIR}/${PROJECT_NAME}/core.h
     ${HEADERS_DIR}/${PROJECT_NAME}/recentfiles.h
+    ${HEADERS_DIR}/${PROJECT_NAME}/settings.h
 )
 
 
