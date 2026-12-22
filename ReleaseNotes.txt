@@ -1,20 +1,59 @@
 2.2.0
-The release has been compiled using: Qt 6.10.0 without any limitation for macOS
+December 22, 2026
+The release has been compiled using Qt 6.12.1.
 
-Improvements QtNodidApp:
-Rename and split of appExeOrAppBundlePath() into 2 methods:
-- QtNoid::App::Core::appExeOrAppBundleDirPath();
-- QtNoid::App::Core::appExeOrAppBundleFilePath();
-The first one return the execution of the app bundle folder (macOS).
+This is a total rework of all classes to complete the expected features
+and solidify the implementation.
+Also examples have been expanded to cover more APIs.
+The whole documentation has been improved and aligned with the project.
+
+New libraries:
+- QtNoidJson: Yaml2Json converts a YAML document to JSON.
+- QtNoidUiCommon: Core (save/restore the state of UI widgets, e.g. a combo
+  box, to/from a QJsonObject) and RecentFiles (most recently used file list
+  kept in sync with a QMenu).
 
 New classes for QtNoidApp:
     Config
     ConfigFile
     ConfigGlobal
     Development
+    QtNoid::App::Settings has been renamed to QtNoid::App::Core
+    QtNoid::App::ParameterList has been renamed to QtNoid::App::ParametersPage
 
-New library:
-- QtNoidJson
+NOTE: Some classes have been renamed. Update any existing code accordingly.
+
+New examples:
+- AppCoreBasicUsage: showcases the QtNoid::App::Core support methods
+  (appExeOrAppBundleDirPath/FilePath, filePathAsAppSibling,
+  groupNameFromObjectOrClass, fullDialogGrab).
+- AppParametersPageBasicUsage: builds a UI from a ParametersPage, loads and
+  restores a configuration from a JSON file, and applies presets.
+- AppParametersPageBenchmark: compares the performance of different ways to
+  create and populate a large number of Parameter objects.
+- CommonTextBasicUsage: showcases QtNoid::Common::Text (tokenize, snake_case/
+  camelCase conversions, text clean-up).
+- JsonYamlToJsonTestSuite: tests the YAML to JSON conversion of
+  Yaml2Json against single files or whole test collections, including the
+  official YAML test suite.
+
+Improvements QtNoidApp:
+Rename and split of appExeOrAppBundlePath() into 2 methods:
+- QtNoid::App::Core::appExeOrAppBundleDirPath();
+- QtNoid::App::Core::appExeOrAppBundleFilePath();
+The first one returns the execution of the app bundle folder (macOS).
+
+Bug fixes:
+- ParametersPage: fixed several cases where the parameter count and change
+  notifications could get out of sync (clear(), parameter removal,
+  parameter append).
+- QtNoidUiCommon::Core::restoreComboBoxTextItems(): a failed restore
+  (current text not found among the items) now leaves the combo box
+  untouched instead of partially overwriting its items.
+- QtNoidCommon::File::autoNamingNextName(): fixed a malformed file name
+  (trailing dot) generated for files without an extension.
+- QtNoidCommon::Scale::nanoSecsUpToDays(qint64): fixed incorrect handling
+  of negative values.
 
 
 

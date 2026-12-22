@@ -21,7 +21,6 @@ tracked files.
 Remove all exe files from the library
 7Zip the library adding -Win or -macOS
 
-&nbsp;
 # Publication Check List for GitHub
 
 **Sanity check:**

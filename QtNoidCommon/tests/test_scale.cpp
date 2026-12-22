@@ -1,6 +1,8 @@
 #include <QTest>
 #include <QtNoidCommon/QtNoidCommon>
 
+#include <cmath>
+
 class TestQtNoidCommonScale : public QObject
 {
     Q_OBJECT
@@ -18,6 +20,9 @@ private slots:
 
     void testMultiplierPrefix_data();
     void testMultiplierPrefix();
+
+    void testMultiplierPrefixMatchesAutoUpToExaScale_data();
+    void testMultiplierPrefixMatchesAutoUpToExaScale();
 
     void testAutoUpToExaByte_data();
     void testAutoUpToExaByte();
@@ -95,6 +100,45 @@ void TestQtNoidCommonScale::testMultiplierPrefix()
     QFETCH(QString, expected);
     auto result = Scale::multiplierPrefix(value);
     QCOMPARE(result, expected);
+}
+
+void TestQtNoidCommonScale::testMultiplierPrefixMatchesAutoUpToExaScale_data()
+{
+    // autoUpToExa()/autoUpToExaByte() never pass a literal integer to
+    // multiplierPrefix(): they pass a "scale" that was itself computed as
+    // pow(10, exponent) (a double), which is then silently narrowed to
+    // qint64 at the call site, since multiplierPrefix() only accepts a
+    // qint64 (scale.cpp lines ~44-49 and ~60-65). multiplierPrefix() then
+    // independently recomputes floor(log10(value)/3) on that truncated
+    // value (scale.cpp line 29-30).
+    //
+    // This reproduces that exact call path - pow() then truncation, not a
+    // hand-written integer literal like testMultiplierPrefix_data() uses -
+    // because log10() of a value that started life as pow(10, N) is not
+    // guaranteed to come back as exactly N on every platform/libm. Since
+    // multiplierPrefix() uses floor() (intolerant of being even slightly
+    // under the boundary), a tiny floating-point rounding error here can
+    // select the prefix one bucket below the correct one.
+    QTest::addColumn<int>("exponentOfTen");
+    QTest::addColumn<QString>("expectedPrefix");
+
+    QTest::newRow("Kilo (10^3)")  << 3  << "k";
+    QTest::newRow("Mega (10^6)")  << 6  << "M";
+    QTest::newRow("Giga (10^9)")  << 9  << "G";
+    QTest::newRow("Tera (10^12)") << 12 << "T";
+    QTest::newRow("Peta (10^15)") << 15 << "P";
+    QTest::newRow("Exa (10^18)")  << 18 << "E";
+}
+
+void TestQtNoidCommonScale::testMultiplierPrefixMatchesAutoUpToExaScale()
+{
+    QFETCH(int, exponentOfTen);
+    QFETCH(QString, expectedPrefix);
+
+    double scale = std::pow(10.0, exponentOfTen);
+    auto result = Scale::multiplierPrefix(static_cast<qint64>(scale));
+    qDebug() << result;
+    QCOMPARE(result, expectedPrefix);
 }
 
 void TestQtNoidCommonScale::testAutoUpToExaByte_data()

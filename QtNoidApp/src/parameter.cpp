@@ -337,6 +337,7 @@ QVariant Parameter::value() const
 
 void Parameter::setValue(const QVariant& val)
 {
+    // qDebug() << __func__ << val;
     if (canModify()) {
         // No needs for checking if different or to manually emit value changed
         auto newVal = clampValue(val);
@@ -671,7 +672,8 @@ void Parameter::setSchemaModified(bool modified)
 void Parameter::resetSchemaModifications()
 {
     const QMetaObject mo = Parameter::staticMetaObject;
-    for(const QByteArray& propName : m_schemaBaseline.keys()) {
+    for (auto it = m_schemaBaseline.keyBegin(); it != m_schemaBaseline.keyEnd(); ++it) {
+        const QByteArray& propName = *it;
         auto idx = mo.indexOfProperty(propName);
         if(idx<0) {
             continue;

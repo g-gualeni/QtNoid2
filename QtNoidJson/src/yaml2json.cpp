@@ -105,6 +105,20 @@ QJsonDocument Yaml2Json::convert(const QString& yaml, QString* error)
             *error = QStringLiteral("YAML error at line %1, column %2: %3")
                          .arg(loc.line).arg(loc.col).arg(QString::fromUtf8(e.what()));
         return {};
+    } catch (const ryml::ExceptionVisit& e) {
+        // Errors raised while *visiting* an already-parsed tree (e.g. an alias
+        // pointing at an undefined anchor, surfaced during tree.resolve())
+        // don't carry a usable YAML line/column the way parse-time errors do:
+        // ErrorDataVisit only exposes a Tree + node id, and recovering a real
+        // location from those via Tree::location() is not safe - for some
+        // broken-reference node shapes it can hit an internal assertion
+        // inside ryml itself instead of throwing a catchable exception.
+        // So we report the message alone, same as the generic fallback,
+        // but make the case explicit rather than relying on ExceptionVisit
+        // also being a std::exception and silently falling through.
+        if (error)
+            *error = QStringLiteral("YAML error: %1").arg(QString::fromUtf8(e.what()));
+        return {};
     } catch (const std::exception& e) {
         if (error)
             *error = QStringLiteral("YAML error: %1").arg(QString::fromUtf8(e.what()));

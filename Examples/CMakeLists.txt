@@ -1,48 +1,10 @@
 
 
-# Evaluate the QtNoid Version
-#
-# Example Installation folder evaluation aligned with the final release folder
-# like: QtNoid_2_1_0_Win_Qt_6_9_2_llvm_mingw_64_bit
-#
-set(_qtnoid_version "${PROJECT_VERSION_MAJOR}_${PROJECT_VERSION_MINOR}_${PROJECT_VERSION_PATCH}")
-
-if(WIN32)
-    set(_os_label "Win")
-elseif(APPLE)
-    set(_os_label "Mac")
-elseif(UNIX)
-    set(_os_label "Linux")
-else()
-    set(_os_label "${CMAKE_SYSTEM_NAME}")
-endif()
-
-string(REPLACE "." "_" _qt_version "${Qt6_VERSION}")
-
-if(CMAKE_CXX_COMPILER MATCHES "llvm-mingw")
-    set(_toolchain_label "llvm_mingw")
-elseif(MINGW)
-    set(_toolchain_label "mingw")
-elseif(MSVC)
-    set(_toolchain_label "msvc")
-elseif(APPLE)
-    set(_toolchain_label "clang")
-elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    set(_toolchain_label "gcc")
-else()
-    set(_toolchain_label "${CMAKE_CXX_COMPILER_ID}")
-endif()
-
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    set(_arch_label "64_bit")
-else()
-    set(_arch_label "32_bit")
-endif()
-
-set(_build_folder_name "QtNoid_${_qtnoid_version}_${_os_label}_Qt_${_qt_version}_${_toolchain_label}_${_arch_label}")
-
+# Example Installation folder, aligned with the final release folder
+# (QTNOID_RELEASE_EXAMPLES_PATH is computed once in the top-level
+# CMakeLists.txt), e.g. QtNoid_2_2_0_Examples_Win/Bin
 set(EXAMPLES_INSTALL_PATH
-    "${CMAKE_SOURCE_DIR}/Releases/${_build_folder_name}/Examples/Bin"
+    "${QTNOID_RELEASE_EXAMPLES_PATH}/Bin"
     CACHE PATH "Common install folder for all Examples" FORCE
 )
 

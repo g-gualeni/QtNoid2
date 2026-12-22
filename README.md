@@ -41,6 +41,7 @@ find_package(QtNoidApp REQUIRED HINTS "<LIB Path>/QtNoid2")
 find_package(QtNoidCommon REQUIRED HINTS "<LIB Path>/QtNoid2")
 find_package(QtNoidCore REQUIRED HINTS "<LIB Path>/QtNoid2")
 find_package(QtNoidJson REQUIRED HINTS "<LIB Path>/QtNoid2")
+find_package(QtNoidUiCommon REQUIRED HINTS "<LIB Path>/QtNoid2")
 
 target_link_libraries(BasicUsage PRIVATE
   Qt${QT_VERSION_MAJOR}::Widgets
@@ -48,6 +49,7 @@ target_link_libraries(BasicUsage PRIVATE
   QtNoid::QtNoidCore
   QtNoid::QtNoidCommon
   QtNoid::QtNoidJson
+  QtNoid::QtNoidUiCommon
 )
 ```
 
@@ -62,7 +64,7 @@ And you can access to all class included in the library.
 In this example we simply print the library version using **Core::buildInfo()**.
 
 ```cpp
-include <QCoreApplication>
+#include <QCoreApplication>
 #include <QDebug>
 #include <QtNoidCore/QtNoidCore>
 

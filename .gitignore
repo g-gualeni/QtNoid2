@@ -37,4 +37,6 @@ CMakeLists.txt.user
 .DS_Store
 
 /.obsidian/
-/Releases/*/Examples/Bin/
+().md
+/Releases/QtNoid*/*Examples*/
+/Releases/QtNoid*/*Lib*/

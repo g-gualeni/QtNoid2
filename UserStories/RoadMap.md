@@ -16,6 +16,7 @@
 ---
 # Known Issue
 * [ ] fullDialogGrab()  wrong display captured on macOS. It take a screenshot from the main display of the computer.
+* [ ] fullDialogGrab test has some issue when the display is arranged to 125% on windows.
 
 
 ---

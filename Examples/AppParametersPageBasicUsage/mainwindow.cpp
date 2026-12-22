@@ -110,6 +110,7 @@ QLayout* MainWindow::createUiParamterGroupFromParameter(QtNoid::App::Parameter* 
     QVariant val = par->value();
     QMetaType parType = val.metaType();
     if(parType == QMetaType::fromType<int>()){
+        // qDebug() << par->name() << par->description() << val;
         auto spinInt = new QSpinBox();
         if(par->rangeIsValid()) {
             spinInt->setMinimum(par->min().toInt());
@@ -122,6 +123,7 @@ QLayout* MainWindow::createUiParamterGroupFromParameter(QtNoid::App::Parameter* 
         spinInt->setReadOnly(par->readOnly());
         connect(spinInt, &QSpinBox::valueChanged, par, &QtNoid::App::Parameter::setValue);
         connect(par, &QtNoid::App::Parameter::valueChanged, this, [=, this](const QVariant& val){
+            // qDebug() << par->name() << par->description() << val;
             updateStyleSheet(spinInt, par);
             if(spinInt->value() != val.toInt()){
                 spinInt->setValue(val.toInt());

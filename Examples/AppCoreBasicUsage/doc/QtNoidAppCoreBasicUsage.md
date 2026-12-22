@@ -7,7 +7,7 @@ This example shows how the following support methods work:
 * `QtNoid::App::Core::fullDialogGrab()` 
 
 ## Used libraries
-* [QtNoidApp](QtNoidApp.md) 
+* [QtNoidApp](../../../QtNoidApp/doc/QtNoidApp.md) 
 
 ## Windows 11
 

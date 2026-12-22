@@ -394,7 +394,7 @@
 	- [x] C'è un problema con il calcolo del path quando creo un nuovo  test set.
 - [x] Documentation of **QtNoid::Json::Yaml2Json JsonYamlToJsonTestSuite**
 	- [x] Creare screenshot Win11
-	- [ ] Creare screenshot macOS
+	- [x] Creare screenshot macOS
 	- [x] Aggiornare doc QtNoidJsonYamlToJsonTestSuite.md in modo che sia allineato con gli altri esempi.
 
 ## Testing JsonYamlToJsonTestSuite con macOS
@@ -430,30 +430,48 @@
 # Release Drafting
 - [x] Align Version from `QtNoidCoreVersion.h` with `TestQtNoidCore::testVersion() / testBuildInfo()`
 - [x] Check the `LEGAL_COPYRIGHT` year
-- [ ] Doc update
+- [x] Doc update
+- [x] Clean-up all examples from build folders
 - [ ] Archive the DEVELOPMENT doc renaming it to DEVELOPMENT_2.2.0
-- [ ] Run the CLOC-Report.bat and update CLOC-REPORT.md
-- [ ] Update CLOC Report
-- [ ] Update the ReleaseNotes.txt
-- [ ] Build verification: 
+
+- [x] Update CLOC Report
+	- [x] Update the CLOC-Report.bat updating scanned folders and adding new libraries
+	- [x] Update the CLOC executable
+	- [x] Run the CLOC-Report.bat and update CLOC-REPORT.md
+	- [x] Merge CLOC-Report.txt into CLOC-REPORT.md
+
+- [x] Update the ReleaseNotes.txt
+- [ ] Build verification Win: 
+	- [x] Cancel the build folder
+	- [x] Cancel the Release/QtNoid_2_* folder
+	- [x] Cancel the library folder
+		- [x] Win Build from scratch for both Debug and Release
+- [ ] Build verification macOS: 
 	- [ ] Cancel the build folder
+	- [ ] Cancel the Release/QtNoid_2_* folder
 	- [ ] Cancel the library folder
-		- [ ] macOS Build from scratch for both Debug and Release, 
-		- [ ] windows Build from scratch for both Debug and Release
+		- [ ] macOS Build from scratch for both Debug and Release
+
+- [ ] Test verification
+	- [ ] Run test for both Debug and Release
+
+- [ ] Examples verification
+	- [ ] Run all example from the release folder under Win
+	- [ ] Run all example from the release folder under macOS
+
 - [ ] Create artifacts:
-	- [ ] Release Notes.txt
-	- [ ] Under the QtNoid_2_2_0_Win_Qt_6_12_1_llvm_mingw_64_bit
-		- [ ] Zip the library folder as QtNoid2-2.2.0-Win.7z
-		- [ ] Zip the Release\Examples folder as QtNoid2-2.2.0-Win-Examples.7z
+	- [x] Under the QtNoid_2_2_0_Win_Qt_6_12_1_llvm_mingw_64_bit
+		- [x] Zip the library folder QtNoid_2_2_0_Lib_Win with 7z
+		- [x] Zip the QtNoid_2_2_0_Examples_Win with 7z
 	- [ ] Under the QtNoid_2_2_0_macOS_Qt_6_12_1_llvm_mingw_64_bit
-		- [ ] Zip the library folder as QtNoid2-2.2.0-macOS.7z
-		- [ ] Zip the Release\Examples folder as QtNoid2-2.2.0-macOS-Examples.7z
+		- [ ] Zip the library folder QtNoid_2_2_0_Lib_macOS with 7z
+		- [ ] Zip the QtNoid_2_2_0_Examples_macOS with 7z
 - [ ] GitHub Pull Request
-	- [ ] Attach artifacts 7z to GitHub release assetts
-		- [ ] QtNoid Lib Win.7z
-		- [ ] QtNoid Lib macOS.7z
+	- [ ] Attach artifacts 7z to GitHub release assets
+		- [ ] QtNoid_2_2_0_Examples_Win.7z -> 20.4 MB
+		- [ ] QtNoid_2_2_0_Lib_Win.7z -> 2.30 MB
 		- [ ] QNoid Examples Win.7z
 		- [ ] QtNoid Examples macOS.7z
-		- [ ] ReleaseNotes.txt
+		- [ ] ReleaseNotes.txt -> 2.90 kB
     
     
