@@ -5,10 +5,7 @@
 > See also **[QtNoidJson - DEV](#qtnoidjson-dev)**
 > 
 > See also [**Gestione Risorse**](GestioneRisorse.md)
-> Punti aperti trovati dal [SOMMO[[sommo]]]()
-> [[sommo]]
-
-
+> 
 
 # Current Sprint (Sprint-004)
 
@@ -432,8 +429,6 @@
 - [x] Check the `LEGAL_COPYRIGHT` year
 - [x] Doc update
 - [x] Clean-up all examples from build folders
-- [ ] Archive the DEVELOPMENT doc renaming it to DEVELOPMENT_2.2.0
-
 - [x] Update CLOC Report
 	- [x] Update the CLOC-Report.bat updating scanned folders and adding new libraries
 	- [x] Update the CLOC executable
@@ -442,30 +437,31 @@
 
 - [x] Update the ReleaseNotes.txt
 - [ ] Build verification Win: 
+	- [x] Check Debug doesn't have install flag
 	- [x] Cancel the build folder
 	- [x] Cancel the Release/QtNoid_2_* folder
 	- [x] Cancel the library folder
-		- [x] Win Build from scratch for both Debug and Release
+	- [x] Win Build from scratch for both Debug and Release
+	- [x] Win Run test for both Debug and Release
 - [ ] Build verification macOS: 
-	- [ ] Cancel the build folder
-	- [ ] Cancel the Release/QtNoid_2_* folder
-	- [ ] Cancel the library folder
-		- [ ] macOS Build from scratch for both Debug and Release
-
-- [ ] Test verification
-	- [ ] Run test for both Debug and Release
+	- [x] Check Debug doesn't have install flag
+	- [x] Cancel the build folder
+	- [x] Cancel the Release/QtNoid_2_* folder
+	- [x] Cancel the library folder
+	- [x] macOS Build from scratch for both Debug and Release
+	- [x] macOS Run test for both Debug and Release
 
 - [ ] Examples verification
-	- [ ] Run all example from the release folder under Win
+	- [x] Run all example from the release folder under Win
 	- [ ] Run all example from the release folder under macOS
 
 - [ ] Create artifacts:
 	- [x] Under the QtNoid_2_2_0_Win_Qt_6_12_1_llvm_mingw_64_bit
 		- [x] Zip the library folder QtNoid_2_2_0_Lib_Win with 7z
 		- [x] Zip the QtNoid_2_2_0_Examples_Win with 7z
-	- [ ] Under the QtNoid_2_2_0_macOS_Qt_6_12_1_llvm_mingw_64_bit
-		- [ ] Zip the library folder QtNoid_2_2_0_Lib_macOS with 7z
-		- [ ] Zip the QtNoid_2_2_0_Examples_macOS with 7z
+	- [x] Under the QtNoid_2_2_0_macOS_Qt_6_12_1_llvm_mingw_64_bit
+		- [x] Zip the library folder QtNoid_2_2_0_Lib_macOS with 7z
+		- [x] Zip the QtNoid_2_2_0_Examples_macOS with 7z
 - [ ] GitHub Pull Request
 	- [ ] Attach artifacts 7z to GitHub release assets
 		- [ ] QtNoid_2_2_0_Examples_Win.7z -> 20.4 MB
