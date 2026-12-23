@@ -33,10 +33,6 @@ private slots:
     void onActionTestFileListTriggered();
     void onCmdConvertToYAMLClicked();
 
-
-
-    void onActionSave_AsTriggered();
-
 private:
     Ui::MainWindow* ui;
     QShortcut* m_screenshotShortcut;

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>648</width>
+    <height>508</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>YAML to JSON Test Suite</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout_3">
+    <item>
+     <widget class="QTabWidget" name="ctrlTab">
+      <property name="currentIndex">
+       <number>2</number>
+      </property>
+      <widget class="QWidget" name="tabYAML">
+       <attribute name="title">
+        <string>YAML</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="verticalLayout_2">
+        <item>
+         <widget class="QPlainTextEdit" name="txtYAML"/>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tabJSON">
+       <attribute name="title">
+        <string>JSON</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="verticalLayout">
+        <item>
+         <widget class="QPlainTextEdit" name="txtJSON"/>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tabErrors">
+       <attribute name="title">
+        <string>Errors</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="verticalLayout_4">
+        <item>
+         <widget class="QPlainTextEdit" name="txtErrors"/>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="cmdApplyYAML">
+      <property name="text">
+       <string>Apply YAML to Preferences Dialog</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="cmdShowPrefDlg">
+      <property name="text">
+       <string>Show Preferences Dialog</string>
+      </property>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <widget class="QMenu" name="menuFile">
+    <property name="title">
+     <string>File</string>
+    </property>
+    <addaction name="actionNew_YAML_File"/>
+    <addaction name="actionLoad_YAML_File"/>
+    <addaction name="actionSave_YAML_File"/>
+    <addaction name="actionSave_YAML_File_As"/>
+    <addaction name="separator"/>
+    <addaction name="actionRecent_Files"/>
+   </widget>
+   <widget class="QMenu" name="menuTest">
+    <property name="title">
+     <string>Test</string>
+    </property>
+    <addaction name="actionGenerate_Samples"/>
+    <addaction name="actionOpen_Samples_Folder"/>
+    <addaction name="actionShow_Pref_Dialog"/>
+   </widget>
+   <widget class="QMenu" name="menuDevelopment">
+    <property name="title">
+     <string>Development</string>
+    </property>
+   </widget>
+   <widget class="QMenu" name="menuHelp">
+    <property name="title">
+     <string>Help</string>
+    </property>
+    <addaction name="actionUser_Guide"/>
+    <addaction name="separator"/>
+    <addaction name="actionAbout"/>
+    <addaction name="actionAbout_Qt"/>
+   </widget>
+   <widget class="QMenu" name="menuBuild">
+    <property name="title">
+     <string>Build</string>
+    </property>
+    <addaction name="actionManage_Project_Resources"/>
+    <addaction name="actionInsert_Page"/>
+    <addaction name="actionInsert_Config"/>
+    <addaction name="actionApply_YAML_to_Pref_Dialog"/>
+   </widget>
+   <addaction name="menuFile"/>
+   <addaction name="menuTest"/>
+   <addaction name="menuBuild"/>
+   <addaction name="menuDevelopment"/>
+   <addaction name="menuHelp"/>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+  <action name="actionLoad_YAML_File">
+   <property name="text">
+    <string>Load YAML File</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+O</string>
+   </property>
+  </action>
+  <action name="actionSave_YAML_File">
+   <property name="text">
+    <string>Save YAML FIle</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+S</string>
+   </property>
+  </action>
+  <action name="actionSave_YAML_File_As">
+   <property name="text">
+    <string>Save YAML File As</string>
+   </property>
+  </action>
+  <action name="actionUser_Guide">
+   <property name="text">
+    <string>User Guide</string>
+   </property>
+  </action>
+  <action name="actionAbout">
+   <property name="text">
+    <string>About</string>
+   </property>
+  </action>
+  <action name="actionAbout_Qt">
+   <property name="text">
+    <string>About Qt</string>
+   </property>
+  </action>
+  <action name="actionGenerate_Samples">
+   <property name="text">
+    <string>Generate Samples</string>
+   </property>
+  </action>
+  <action name="actionOpen_Samples_Folder">
+   <property name="text">
+    <string>Open Samples Folder</string>
+   </property>
+  </action>
+  <action name="actionManage_Project_Resources">
+   <property name="text">
+    <string>Insert Parameter</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl++</string>
+   </property>
+  </action>
+  <action name="actionShow_Pref_Dialog">
+   <property name="text">
+    <string>Show Pref Dialog</string>
+   </property>
+  </action>
+  <action name="actionApply_YAML_to_Pref_Dialog">
+   <property name="text">
+    <string>Apply YAML to Pref Dialog</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+R</string>
+   </property>
+  </action>
+  <action name="actionNew_YAML_File">
+   <property name="text">
+    <string>New YAML File</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+N</string>
+   </property>
+  </action>
+  <action name="actionInsert_Page">
+   <property name="text">
+    <string>Insert ParamtersPage</string>
+   </property>
+  </action>
+  <action name="actionInsert_Config">
+   <property name="text">
+    <string>Insert Config</string>
+   </property>
+  </action>
+  <action name="actionRecent_Files">
+   <property name="text">
+    <string>Recent Files</string>
+   </property>
+  </action>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

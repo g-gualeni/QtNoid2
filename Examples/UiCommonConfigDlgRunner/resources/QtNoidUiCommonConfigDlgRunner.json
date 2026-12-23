@@ -1,0 +1,22 @@
+{
+    "QtNoid::UiCommon::PrefDlgRunner": {
+        "pages": [
+            {
+                "MainWindow": {
+                    "parameters": [
+                        {
+                            "geometry": "AdnQywADAAAAAAQCAAAAnwAABokAAAKIAAAEAgAAAL4AAAaJAAACiAAAAAAAAAAAB4AAAAQCAAAAvgAABokAAAKI"
+                        },
+                        {
+                            "currentFilePath": "C:/GitHub/g-gualeni-public-QtNoid2/Examples/UiCommonConfigDlgRunner/build/Desktop_Qt_6_12_1_llvm_mingw_64_bit_Debug/simple.yaml"
+                        },
+                        {
+                            "recentSingleFiles": [
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

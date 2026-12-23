@@ -1,0 +1,5 @@
+AppSettings:
+    Page1:
+        DarkMode: false
+    Page2:
+        FontSize: 12

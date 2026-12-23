@@ -91,10 +91,11 @@ this is a collection of simple functionality that all desktop application need, 
 - [ ] **QtNoid::UiCommon::Log**
 	- UI for log display (Clear / Save to file / load from file)
 
-- [ ] **QtNoid::UiCommon::MdDoc**
+- [ ] **QtNoid::UiCommon::HelpMarkDown**
 	- Mark Down viewer for documentation with hyperlink triggering web browser
 	- This should be able to read a file from application compiled resources.
 	- This is perfect to create an help file connected to F1.
+	- I can create also a single line that init the menu and create a lambda with the help page
 
 - [ ] **QtNoid::UiCommon::Settings:**
 	- merge schema and value into an automatically generated dialog.

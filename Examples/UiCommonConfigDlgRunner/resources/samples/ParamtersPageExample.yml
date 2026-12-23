@@ -1,0 +1,26 @@
+"QtNoid::UiCommon::PrefDlg::Runner":
+  description: Configure the application
+  pages:
+    - General:
+        label: General Settings
+        tooltip: General settings for the application
+        parameters: 
+          - "Version":
+            "description": "Application Version"
+            "label": "SW Version"
+            "readOnly": true
+            "tooltip": "Current Software Version"
+          - "Language":
+            "description": "Application Language"
+            "label": "Language"
+            "tooltip": "Select the application language"
+            "presets": 
+              - "Default": "English"
+          - "Recent Files":
+            "description": "Application Language"
+            "label": "Recent Files Length"
+            "tooltip": "Select the number of recent files in the list"
+            "presets": 
+              - "Default": 5
+  
+

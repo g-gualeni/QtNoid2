@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(UiCommonSettingsRunner LANGUAGES CXX)
+project(QtNoidUiCommonConfigDlgRunner LANGUAGES CXX)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/QtNoidExample.cmake")
 
@@ -22,7 +22,21 @@ qt_add_executable(${PROJECT_NAME}
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
+    resources/QtNoidUiCommonConfigDlgRunner.qrc
 )
+
+# Get all files under /resources/samples,
+file(GLOB_RECURSE SAMPLES_FILES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/samples/*"
+)
+
+qt6_add_resources(${PROJECT_NAME} "samples"
+    PREFIX "/samples"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/resources/samples"
+    FILES ${SAMPLES_FILES}
+)
+
+
 
 
 target_compile_definitions(${PROJECT_NAME}
@@ -47,6 +61,6 @@ qtnoid_install_example(${PROJECT_NAME} QtNoidCommon QtNoidApp QtNoidJson QtNoidU
 # Project Docs
 # =============================================================================
 set(PROJECT_DOCS
-    doc/QtNoidUiCommonSettingsRunner.md
+    doc/QtNoidUiCommonConfigDlgRunner.md
 )
 add_custom_target(${PROJECT_NAME}Docs SOURCES ${PROJECT_DOCS})
