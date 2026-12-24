@@ -3,6 +3,7 @@
 
 #include "QtNoidUiCommon/QtNoidUiCommon"
 #include <QtNoidCommon/QtNoidCommon>
+#include <QtNoidApp/QtNoidApp>
 #include <QDir>
 #include <QFileDialog>
 #include <QMessageBox>
