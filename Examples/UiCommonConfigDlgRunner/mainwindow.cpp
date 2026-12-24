@@ -16,10 +16,7 @@ MainWindow::MainWindow(QWidget* parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    connect(ui->actionOpen_Samples_Folder, &QAction::triggered, this, &MainWindow::onActionOpen_Samples_FolderTriggered);
-    connect(ui->actionGenerate_Samples, &QAction::triggered, this, &MainWindow::onActionGenerate_SamplesTriggered);
-    connect(ui->actionInsert_Config, &QAction::triggered, this, &MainWindow::onActionInsert_ConfigTriggered);
-    connect(ui->actionInsert_Page, &QAction::triggered, this, &MainWindow::onActionInsert_PageTriggered);
+
 
     m_screenshotShortcut = QtNoid::App::Development::initFullDialogGrabShortcut(this);
     setWindowTitle("QtNoid::UiCommon::PrefDlgRunner");
@@ -268,6 +265,11 @@ void MainWindow::customizeUI()
     connect(ui->actionApply_YAML_to_Pref_Dialog, &QAction::triggered, this, &MainWindow::onActionApply_YAML_to_Pref_DialogTriggered);
     connect(ui->actionManage_Project_Resources, &QAction::triggered, this, &MainWindow::onActionManage_Project_ResourcesTriggered);
 
+    connect(ui->actionOpen_Samples_Folder, &QAction::triggered, this, &MainWindow::onActionOpen_Samples_FolderTriggered);
+    connect(ui->actionGenerate_Samples, &QAction::triggered, this, &MainWindow::onActionGenerate_SamplesTriggered);
+    connect(ui->actionInsert_Config, &QAction::triggered, this, &MainWindow::onActionInsert_ConfigTriggered);
+    connect(ui->actionInsert_Page, &QAction::triggered, this, &MainWindow::onActionInsert_PageTriggered);
+
 }
 
 void MainWindow::customizeUI_initDevelopment()
@@ -338,7 +340,7 @@ void MainWindow::saveToAppConfig()
 
 bool MainWindow::generateSamplesFromResource(const QString &dataPrefix)
 {
-    qDebug() << __func__ << QtNoid::Common::File::listPathRecursively(dataPrefix);
+    // qDebug() << __func__ << QtNoid::Common::File::listPathRecursively(dataPrefix);
 
     QString baseOutputPath = dataPrefix;
     baseOutputPath.remove(":/"); // Make it a relative path
@@ -346,17 +348,23 @@ bool MainWindow::generateSamplesFromResource(const QString &dataPrefix)
     QtNoid::Common::File QtNoidFile;
     const QStringList testDataFiles = QtNoidFile.listSubPathRecursively(dataPrefix);
 
+    QtNoid::UiCommon::FileCopyProgressDlg dialog("Copying Sample Data", this);
+    QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(&dialog);
+    dialog.startCopy(dataPrefix, testDataFiles, baseOutputPath);
+    dialog.restoreGeometry(appConfig->restoreAsByteArray("geometry", dialog.saveGeometry(), pageName));
+    const bool accepted = dialog.exec() == QDialog::Accepted;
+    appConfig->saveValue("geometry", dialog.saveGeometry(), pageName);
+
     // Show summary in status bar
-    QString msg("Da implementare");
-    // QString msg(
-    //     tr("Generated %1 files (%2 errors) in %3")
-    //         .arg(dialog.copiedCount())
-    //         .arg(dialog.errorCount())
-    //         .arg(baseOutputPath)
-    //     );
+    QString msg(
+        tr("Generated %1 files (%2 errors) in %3")
+            .arg(dialog.copiedCount())
+            .arg(dialog.errorCount())
+            .arg(baseOutputPath)
+        );
     updateUI_statusBar(msg);
 
-    return false;
+    return accepted && dialog.errorCount() == 0;
 }
 
 bool MainWindow::isYAMLModified()
@@ -438,12 +446,9 @@ void MainWindow::onActionInsert_ConfigTriggered()
 
 void MainWindow::onActionGenerate_SamplesTriggered()
 {
-    if(generateSamplesFromResource(":/samples")) {
-        QMessageBox::information(this, tr("Samples"), tr("Samples file generated successfully!"));
-    } else {
-        QMessageBox::information(this, tr("Samples"), tr("Error generating samples"));
+    if(!generateSamplesFromResource(":/samples")) {
+        QMessageBox::warning(this, tr("Samples"), tr("Error generating samples"));
     }
-
 }
 
 

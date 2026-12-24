@@ -34,6 +34,13 @@ Other secondary implementations:
 
 
 
+# Ancillary
+- [ ] Create a procedure to start a new sprint
+	- [ ] Rename the old DEVELOPMENT adding the revision number
+	- [ ] Create a new branch calling it Sprint-xxx
+- [ ] Update the BUILD-INSTRUCTIONS
+	- [ ] merge info from DEVELOPMENT-2.2.0
+- [ ] Rework di autoUpToExaByte() per usare il metodo nativo locale.formattedDataSize(qint64(bytesPerSecond), 1, QLocale::DataSizeSIFormat)));
 
 
 # QtNoidJson
@@ -72,10 +79,15 @@ Other secondary implementations:
 	* Prende lo schema, e usa il campo label per il titolo del widget
 	* used to show ConfigWidget as a modal dialog or a standalone dialog
 
-- [ ] **QtNoid::UiCommon::FileCopyProgressDlg
-	- [ ] Semplice classe per fare la copia di un gruppo di file con progress bar, pausa, continua
-	- [ ] Creata partendo da CopyProgressDialog
-	- [ ] Rimpiazzare uso in JsonYamlToJsonTestSuite
+- [x] **QtNoid::UiCommon::FileCopyProgressDlg
+	- [x] Semplice classe per fare la copia di un gruppo di file con progress bar, pausa, continua
+	- [x] Creata partendo da CopyProgressDialog
+	- [x] Rimpiazzare uso in JsonYamlToJsonTestSuite
+	- [x] Collega FileCopyProgressDlg a appConfig in modo da gestire dimensione e posizione
+	- [x] Aggiornamento 2 volte al secondo
+	- [x] usare 1024 byte e non 1000
+	- [ ] Creare un widget da integrare in una altra form
+	- [ ] Creare la form modale per gestirla come è adesso.
 
 - [ ] **QtNoid::UiCommon::HelpMarkDown**
 	- Mark Down viewer for documentation with hyperlink triggering web browser
@@ -132,7 +144,7 @@ Other secondary implementations:
 	- [ ] Pagina Help (da aggiungere alla libreria)
 	- [ ] Test
 		- [x] Crea un contenitore per le risorse
-		- [ ] Generate sample
+		- [x] Generate sample
 		- [x] Open Sample Folder
 		- [ ] Show Pref Dialog
 		- [x] Apply YAML

@@ -3,11 +3,11 @@ cmake_minimum_required(VERSION 3.21)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "Minimum macOS version")
 
 project(QtNoid
-    VERSION 2.2.0
+    VERSION 2.3.0
     DESCRIPTION "${PROJECT_NAME} - Modular Qt Library version 2"
     LANGUAGES CXX
 )
-set(LEGAL_COPYRIGHT "(C) 2025-2026 Gianbattista Gualeni")
+set(LEGAL_COPYRIGHT "(C) 2025-2027 Gianbattista Gualeni")
 
 # =============================================================================
 # Build Options
@@ -19,11 +19,11 @@ option(BUILD_UICOMMON "Build QtNoidUiCommon library" ON)
 option(BUILD_JSON "Build QtNoidJson library" ON)
 option(BUILD_TESTS "Build tests" ON)
 
-option(BUILD_EXAMPLES "Build examples" ON)
+option(BUILD_EXAMPLES "Build examples" OFF)
 option(BUILD_SPIKES "Add the Spikes folder to the project" ON)
 
-option(INSTALL_EXAMPLES "Installs and deploy examples after release build" ON)
-option(INSTALL_EXTLIBS_TO_RELEASE "Copy the installed library into the Releases/<version>_Lib_<OS> folder" ON)
+option(INSTALL_EXAMPLES "Installs and deploy examples after release build" OFF)
+option(INSTALL_EXTLIBS_TO_RELEASE "Copy the installed library into the Releases/<version>_Lib_<OS> folder" OFF)
 
 
 

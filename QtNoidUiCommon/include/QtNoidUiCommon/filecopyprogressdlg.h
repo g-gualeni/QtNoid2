@@ -30,7 +30,7 @@ class QTNOID_UICOMMON_EXPORT FileCopyProgressDlg : public QDialog
     Q_OBJECT
 
 public:
-    explicit FileCopyProgressDlg(QWidget *parent = nullptr);
+    explicit FileCopyProgressDlg(const QString &windowTitle = tr("Copying Files"), QWidget *parent = nullptr);
     ~FileCopyProgressDlg() override;
 
     void startCopy(const QString &baseFolder, const QStringList &relPathFiles, const QString &destinationFolder);
@@ -47,14 +47,22 @@ private slots:
 
 private:
     QString m_baseFolder;
-    QStringList m_files;
+    QStringList m_relFilesList;
+    QStringList m_srcFilesList;
+    QStringList::const_iterator m_srcFilesList_it;
+    QStringList m_dstFilesList;
+    QStringList::const_iterator m_dstFilesList_it;
+
+    QSet<QString> m_relDstFolders;
+
+
     QString m_destinationFolder;
     int m_currentIndex = 0;
     int m_errorCount = 0;
     qint64 m_copiedBytes = 0;
-    qint64 m_elapsedNs = 0;         // time before the last pause
-    QElapsedTimer m_clock;          // valid only while the copy is running
-    QElapsedTimer m_statsClock;     // time since the last refresh of the statistics
+    qint64 m_elapsed_ns = 0;         // time before the last pause
+    QElapsedTimer m_stopWatchTimer;          // valid only while the copy is running
+    QElapsedTimer m_uiRefreshTimer;     // time since the last refresh of the statistics
     bool m_paused = false;
     bool m_finished = false;
 
@@ -65,11 +73,13 @@ private:
     QPushButton *m_cmdCancelClose = nullptr;
     QTimer *m_timer = nullptr;
 
+    void createAllDestinationFolders();
+    void initSrcDstFilesFullPath();
     void finishCopy();
-    void stopClock();
-    void updateStatusLabel();
-    void updateStatsLabel();
-    static QString formatTime(qint64 ns);
+    void stopWatchClockStop();
+    void stopWatchClockStart();
+    void updateUi_statusLabel();
+    void updateUi_statsLabel();
 };
 
 } // namespace UiCommon

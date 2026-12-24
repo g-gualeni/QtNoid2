@@ -1,3 +1,7 @@
+2.3.0
+Settings dialog
+
+
 2.2.0
 December 22, 2026
 The release has been compiled using Qt 6.12.1.

@@ -52,10 +52,8 @@ MainWindow::MainWindow(QWidget* parent)
 
     m_testDataCollections = new TestDataCollections(ui->actionGenerate_TestData_Collection, ":/TestData", this);
     connect(m_testDataCollections, &TestDataCollections::collectionSelected, this, [&](const QString& prefix){
-        if(generateTestDataFromResource(prefix)) {
-            QMessageBox::information(this, tr("Test Data"), tr("Test data generated successfully!"));
-        } else {
-            QMessageBox::information(this, tr("Test Data"), tr("Error generating test data"));
+        if(!generateTestDataFromResource(prefix)) {
+            QMessageBox::warning(this, tr("Test Data"), tr("Error generating test data"));
         }
     });
 
@@ -497,14 +495,17 @@ bool MainWindow::generateTestDataFromResource(const QString& dataPrefix)
     // qDebug() << __func__ << baseOutputPath;
     // qDebug() << __func__ << QtNoid::App::Core::appExeOrAppBundlePathAsDir();
 
+    QDir(baseOutputPath).removeRecursively();
 
     QtNoid::Common::File QtNoidFile;
     const QStringList testDataFiles = QtNoidFile.listSubPathRecursively(dataPrefix);
 
-    QtNoid::UiCommon::FileCopyProgressDlg dialog(this);
-    dialog.setWindowTitle(tr("Copying Test Data"));
+    QtNoid::UiCommon::FileCopyProgressDlg dialog("Copying Test Data", this);
+    QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(&dialog);
     dialog.startCopy(dataPrefix, testDataFiles, baseOutputPath);
+    dialog.restoreGeometry(appConfig->restoreAsByteArray("geometry", dialog.saveGeometry(), pageName));
     const bool accepted = dialog.exec() == QDialog::Accepted;
+    appConfig->saveValue("geometry", dialog.saveGeometry(), pageName);
 
     // Show summary in status bar
     QString msg(

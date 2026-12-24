@@ -1,5 +1,5 @@
 #include "QtNoidUiCommon/filecopyprogressdlg.h"
-
+#include <QtNoidCommon/QtNoidCommon>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -15,14 +15,14 @@ namespace QtNoid {
 namespace UiCommon {
 
 namespace {
-constexpr int StatsRefreshMs = 200;     // faster than this the numbers cannot be read
+constexpr int StatsRefreshMs = 500;     // faster than this the numbers cannot be read
 }
 
 
-FileCopyProgressDlg::FileCopyProgressDlg(QWidget *parent)
+FileCopyProgressDlg::FileCopyProgressDlg(const QString &windowTitle, QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(tr("Copying Files"));
+    setWindowTitle(windowTitle);
     setModal(true);
 
     m_statusLabel = new QLabel(this);
@@ -49,7 +49,7 @@ FileCopyProgressDlg::FileCopyProgressDlg(QWidget *parent)
     mainLayout->addWidget(m_statsLabel);
     mainLayout->addLayout(buttonsLayout);
 
-    updateStatsLabel();
+    updateUi_statsLabel();
     resize(420, 140);
 
     // Interval 0: one file for each iteration of the event loop, so the dialog
@@ -70,14 +70,14 @@ FileCopyProgressDlg::~FileCopyProgressDlg()
 void FileCopyProgressDlg::startCopy(const QString &baseFolder, const QStringList &relPathFiles, const QString &destinationFolder)
 {
     m_baseFolder = baseFolder;
-    m_files = relPathFiles;
+    m_relFilesList = relPathFiles;
     m_destinationFolder = destinationFolder;
     m_currentIndex = 0;
     m_errorCount = 0;
     m_copiedBytes = 0;
-    m_elapsedNs = 0;
-    m_clock.invalidate();
-    m_statsClock.start();
+    m_elapsed_ns = 0;
+    m_stopWatchTimer.invalidate();
+    m_uiRefreshTimer.start();
     m_paused = false;
     m_finished = false;
 
@@ -86,17 +86,23 @@ void FileCopyProgressDlg::startCopy(const QString &baseFolder, const QStringList
     m_cmdCancelClose->setText(tr("Cancel"));
 
     // With an empty list the range would be 0-0, which Qt shows as "busy"
-    m_progressBar->setRange(0, qMax(1, int(m_files.size())));
+    m_progressBar->setRange(0, qMax(1, int(m_relFilesList.size())));
     m_progressBar->setValue(0);
-    updateStatsLabel();
 
-    QDir().mkpath(m_destinationFolder);
 
-    if (m_files.isEmpty()) {
+    if (m_relFilesList.isEmpty()) {
         finishCopy();
         return;
     }
-    updateStatusLabel();
+    updateUi_statsLabel();
+    updateUi_statusLabel();
+
+    stopWatchClockStart();
+
+    createAllDestinationFolders();
+    initSrcDstFilesFullPath();
+    m_srcFilesList_it = m_srcFilesList.constBegin();
+    m_dstFilesList_it = m_dstFilesList.constBegin();
     m_timer->start();
 }
 
@@ -117,7 +123,7 @@ void FileCopyProgressDlg::reject()
 {
     // Cancel/Close button, Esc and the close button of the window all end here
     m_timer->stop();
-    stopClock();
+    stopWatchClockStop();
     if (m_finished)
         accept();
     else
@@ -127,34 +133,33 @@ void FileCopyProgressDlg::reject()
 
 void FileCopyProgressDlg::copyNextFile()
 {
-    // Started here, and not in startCopy(), so that the time before exec() or
-    // show() is not counted. After a pause it starts again from here.
-    if (!m_clock.isValid())
-        m_clock.start();
+    // Group the copy for small files
+    const qint64 slice_ms = m_stopWatchTimer.elapsed()+50;
+    // const size_t filesCount = m_relFilesList.size();
 
-    const QString &relFile = m_files.at(m_currentIndex);
-    const QString srcPath = QDir(m_baseFolder).absoluteFilePath(relFile);
-    const QString dstPath = QDir(m_destinationFolder).absoluteFilePath(relFile);
+    do {
+        if (QFile::copy(*m_srcFilesList_it, *m_dstFilesList_it)) {
+            m_copiedBytes += QFileInfo(*m_srcFilesList_it).size();
+            // Files copied from the resources are read only: make them writable
+            QFile::setPermissions(*m_dstFilesList_it, QFile::permissions(*m_dstFilesList_it) | QFile::ReadOwner | QFile::WriteOwner);
+        } else {
+            m_errorCount++;
+        }
+        m_currentIndex++;
+        ++m_srcFilesList_it;
+        ++m_dstFilesList_it;
+    } while((m_stopWatchTimer.elapsed() < slice_ms) && (m_srcFilesList_it != m_srcFilesList.constEnd()));
 
-    QDir().mkpath(QFileInfo(dstPath).absolutePath());
-
-    if (QFile::copy(srcPath, dstPath)) {
-        m_copiedBytes += QFileInfo(dstPath).size();
-        // Files copied from the resources are read only: make them writable
-        QFile::setPermissions(dstPath, QFile::permissions(dstPath) | QFile::ReadOwner | QFile::WriteOwner);
-    } else {
-        m_errorCount++;
-    }
-
-    m_currentIndex++;
-    m_progressBar->setValue(m_currentIndex);
-
-    if (m_currentIndex >= m_files.size())
+    if (m_currentIndex >= m_relFilesList.size()) {
         finishCopy();
+    }
     else {
-        updateStatusLabel();
-        if (m_statsClock.hasExpired(StatsRefreshMs))
-            updateStatsLabel();
+        if (m_uiRefreshTimer.hasExpired(StatsRefreshMs)) {
+            m_progressBar->setValue(m_currentIndex);
+            updateUi_statusLabel();
+            updateUi_statsLabel();
+            m_uiRefreshTimer.start();
+        }
     }
 }
 
@@ -164,81 +169,114 @@ void FileCopyProgressDlg::onCmdPauseClicked()
     m_paused = !m_paused;
     if (m_paused) {
         m_timer->stop();
-        stopClock();
-        updateStatsLabel();
+        stopWatchClockStop();
+        updateUi_statsLabel();
     } else {
         m_timer->start();
     }
 
     m_cmdPause->setText(m_paused ? tr("Resume") : tr("Pause"));
-    updateStatusLabel();
+    updateUi_statusLabel();
+}
+
+void FileCopyProgressDlg::createAllDestinationFolders()
+{
+    // QElapsedTimer ET;
+    // ET.start();
+
+    for (const QString &relFile :std::as_const(m_relFilesList)) {
+        m_relDstFolders.insert(QFileInfo(relFile).path());
+    }
+    QDir dir(m_destinationFolder);
+    for (const QString &relFolder : std::as_const(m_relDstFolders)) {
+        dir.mkpath(relFolder);
+    }
+    // qDebug() << __func__ << QtNoid::Common::Scale::nanoSecsUpToDays(ET.nsecsElapsed())
+    //          << "FoldersCount:" << m_relDstFolders.count();
+}
+
+void FileCopyProgressDlg::initSrcDstFilesFullPath()
+{
+    // QElapsedTimer ET;
+    // ET.start();
+
+    QDir baseDir(m_baseFolder);
+    QDir destDir(m_destinationFolder);
+
+    QStringList::const_iterator it;
+    for(it = m_relFilesList.constBegin(); it != m_relFilesList.constEnd(); ++it) {
+        m_srcFilesList.append(std::move(baseDir.absoluteFilePath(*it)));
+        m_dstFilesList.append(std::move(destDir.absoluteFilePath(*it)));
+    }
+
+    // qDebug() << __func__ << QtNoid::Common::Scale::nanoSecsUpToDays(ET.nsecsElapsed())
+    //          << "FileListCount:" << m_relFilesList.count();
+
 }
 
 
 void FileCopyProgressDlg::finishCopy()
 {
     m_timer->stop();
-    stopClock();
+    stopWatchClockStop();
     m_finished = true;
-    updateStatsLabel();
+    updateUi_statsLabel();
     m_progressBar->setValue(m_progressBar->maximum());
     m_cmdPause->setEnabled(false);
     m_cmdCancelClose->setText(tr("Close"));
 
-    if (m_files.isEmpty())
+    if (m_relFilesList.isEmpty())
         m_statusLabel->setText(tr("No files to copy."));
-    else if (m_errorCount > 0)
-        m_statusLabel->setText(tr("Done, with %1 error(s) out of %2 file(s).").arg(m_errorCount).arg(m_files.size()));
-    else
-        m_statusLabel->setText(tr("Done: %1 file(s) copied.").arg(m_files.size()));
+    else if (m_errorCount > 0) {
+        const QString errors = QString("<span style=\"color:red; font-weight:bold;\">%1</span>")
+        .arg(tr("%1 error(s)").arg(m_errorCount));
+        m_statusLabel->setText(tr("Done, with %1 out of %2 file(s).").arg(errors).arg(m_relFilesList.size()));
+    }
+    else {
+        m_statusLabel->setText(tr("Done: %1 file(s) copied.").arg(m_relFilesList.size()));
+    }
 }
 
 
-void FileCopyProgressDlg::stopClock()
+void FileCopyProgressDlg::stopWatchClockStop()
 {
-    if (m_clock.isValid())
-        m_elapsedNs += m_clock.nsecsElapsed();
-    m_clock.invalidate();
+    if (m_stopWatchTimer.isValid())
+        m_elapsed_ns += m_stopWatchTimer.nsecsElapsed();
+    m_stopWatchTimer.invalidate();
+}
+
+void FileCopyProgressDlg::stopWatchClockStart()
+{
+    if (!m_stopWatchTimer.isValid())
+        m_stopWatchTimer.start();
 }
 
 
-void FileCopyProgressDlg::updateStatusLabel()
+void FileCopyProgressDlg::updateUi_statusLabel()
 {
     if (m_paused)
-        m_statusLabel->setText(tr("Paused at file %1 of %2.").arg(m_currentIndex).arg(m_files.size()));
+        m_statusLabel->setText(tr("Paused at file %1 of %2.").arg(m_currentIndex).arg(m_relFilesList.size()));
     else
-        m_statusLabel->setText(tr("Copying file %1 of %2...").arg(m_currentIndex).arg(m_files.size()));
+        m_statusLabel->setText(tr("Copying file %1 of %2...").arg(m_currentIndex).arg(m_relFilesList.size()));
 }
 
 
-void FileCopyProgressDlg::updateStatsLabel()
+void FileCopyProgressDlg::updateUi_statsLabel()
 {
-    const qint64 ns = m_elapsedNs + (m_clock.isValid() ? m_clock.nsecsElapsed() : 0);
+    // ns skips ns spend while in pause.
+    const qint64 ns = m_elapsed_ns + (m_stopWatchTimer.isValid() ? m_stopWatchTimer.nsecsElapsed() : 0);
     const double seconds = double(ns) / 1e9;
     const double filesPerSecond = (ns > 0) ? copiedCount() / seconds : 0.0;
     const double bytesPerSecond = (ns > 0) ? double(m_copiedBytes) / seconds : 0.0;
 
     const QLocale locale;
     m_statsLabel->setText(tr("Time: %1 - %2 files/s - %3/s")
-                              .arg(formatTime(ns),
-                                   locale.toString(filesPerSecond, 'f', 1),
-                                   locale.formattedDataSize(qint64(bytesPerSecond), 1, QLocale::DataSizeSIFormat)));
-    m_statsClock.start();
+                              .arg(QtNoid::Common::Scale::nanoSecsUpToDays(ns),
+                                   locale.toString(filesPerSecond, 'f', 2),
+                                   QtNoid::Common::Scale::autoUpToExaByte(bytesPerSecond)));
+                                   // locale.formattedDataSize(qint64(bytesPerSecond), 1, QLocale::DataSizeSIFormat)));
 }
 
-
-QString FileCopyProgressDlg::formatTime(qint64 ns)
-{
-    const qint64 totalSeconds = ns / 1000000000;
-    if (totalSeconds < 60)
-        return tr("%1 s").arg(QLocale().toString(double(ns / 100000000) / 10.0, 'f', 1));
-
-    // h:mm:ss
-    return QString("%1:%2:%3")
-        .arg(totalSeconds / 3600)
-        .arg((totalSeconds / 60) % 60, 2, 10, QChar('0'))
-        .arg(totalSeconds % 60, 2, 10, QChar('0'));
-}
 
 } // namespace UiCommon
 } // namespace QtNoid

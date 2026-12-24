@@ -13,28 +13,39 @@ The files are copied one at a time from the event loop of the calling thread, no
 
 The dialog is modal and its title is **Copying Files**. Use `setWindowTitle()` and `setModal()` to change them.
 
+## How it looks 
+
+![FileCopyProgressDlg-Pause](FileCopyProgressDlg-Pause.png)
+
+![FileCopyProgressDlg-Error](FileCopyProgressDlg-Error.png)
+
+![FileCopyProgressDlg-Done](FileCopyProgressDlg-Done.png) 
+
+
 ## Time and speed
 The line below the progress bar shows, for example, `Time: 12.3 s - 85.4 files/s - 3.2 MB/s`:
 - **Time**: the time spent copying. The pauses are not counted. From one minute on the format is `h:mm:ss`.
 - **files/s**: the average number of files copied per second.
-- **bytes/s**: the average number of bytes copied per second, with the unit chosen automatically (bytes, kB, MB, ...; 1 kB = 1000 bytes).
+- **bytes/s**: the average number of bytes copied per second, with the unit chosen automatically (bytes, kB, MB, ...; 1 kB = 1024 bytes).
 
-The speeds are averages from the start of the copy, and the files with errors are not counted. During the copy the line is refreshed at most five times per second, between one file and the next; at the end it shows the final values. The numbers follow the default `QLocale`.
+The speeds are averages from the start of the copy, and the files with errors are not counted. During the copy the line is refreshed at most 2 times per second, between one file and the next; at the end it shows the final values. The numbers follow the default `QLocale`.
+
+
 
 ## Copy rules
 - The folders that do not exist, including the destination folder, are created.
 - **Existing files are not overwritten**: if a file already exists in the destination folder it is left as it is and counted as an error.
 - A file that cannot be copied is counted as an error, and the copy goes on with the next one.
 - The copied files keep the permissions of the source, plus read and write for the owner. Without this, the files extracted from the resources would be read only.
-- If the user cancels, the files already copied stay in the destination folder.
+- If the user hit cancel, the files already copied stay in the destination folder.
 
 ## Result of the dialog
 The **Cancel**/**Close** button, the Esc key and the close button of the window all behave in the same way:
 
-| When the dialog is closed | `exec()` returns | Signals |
-|---|---|---|
-| During the copy, or while it is paused | `QDialog::Rejected`, and the copy stops | `rejected()`, `finished()` |
-| After the end of the copy, also with errors | `QDialog::Accepted` | `accepted()`, `finished()` |
+| When the dialog is closed                   | `exec()` returns                        | Signals                    |
+| ------------------------------------------- | --------------------------------------- | -------------------------- |
+| During the copy, or while it is paused      | `QDialog::Rejected`, and the copy stops | `rejected()`, `finished()` |
+| After the end of the copy, also with errors | `QDialog::Accepted`                     | `accepted()`, `finished()` |
 
 `QDialog::Accepted` means that all the files were processed, not that all of them were copied: check `errorCount()` too.
 
