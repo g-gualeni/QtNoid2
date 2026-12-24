@@ -74,7 +74,9 @@ Other secondary implementations:
 
 - [ ] **QtNoid::UiCommon::FileCopyProgressDlg
 	- [ ] Semplice classe per fare la copia di un gruppo di file con progress bar, pausa, continua
-	- [ ] 
+	- [ ] Creata partendo da CopyProgressDialog
+	- [ ] Rimpiazzare uso in JsonYamlToJsonTestSuite
+
 - [ ] **QtNoid::UiCommon::HelpMarkDown**
 	- Mark Down viewer for documentation with hyperlink triggering web browser
 	- This should be able to read a file from application compiled resources.

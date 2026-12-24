@@ -4,7 +4,6 @@
 #include "frmnewdataset.h"
 #include "frmmanageprojectresources.h"
 #include "testdatacollections.h"
-#include "copyprogressdialog.h"
 #include "frmdisplaymdfile.h"
 #include "QtNoidJson/QtNoidJson"
 #include "QtNoidCommon/QtNoidCommon"
@@ -502,7 +501,8 @@ bool MainWindow::generateTestDataFromResource(const QString& dataPrefix)
     QtNoid::Common::File QtNoidFile;
     const QStringList testDataFiles = QtNoidFile.listSubPathRecursively(dataPrefix);
 
-    CopyProgressDialog dialog(this);
+    QtNoid::UiCommon::FileCopyProgressDlg dialog(this);
+    dialog.setWindowTitle(tr("Copying Test Data"));
     dialog.startCopy(dataPrefix, testDataFiles, baseOutputPath);
     const bool accepted = dialog.exec() == QDialog::Accepted;
 

@@ -40,6 +40,11 @@ create_qt_test(test_uicommon_core)
 # =============================================================================
 create_qt_test(test_uicommon_recentfiles)
 
+# =============================================================================
+# Tesing QtNoid::UiCommon::FileCopyProgressDlg
+# =============================================================================
+create_qt_test(test_uicommon_filecopyprogressdlg)
+
 
 
 

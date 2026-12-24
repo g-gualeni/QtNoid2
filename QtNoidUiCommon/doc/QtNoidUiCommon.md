@@ -6,6 +6,8 @@ This Library contains:
 
 - [**RecentFiles**](QtNoidUiCommonRecentFiles.md): `QObject` that manages the list of the most recently used files, keeps a `QMenu` in sync with it.
 
+- [**FileCopyProgressDlg**](QtNoidUiCommonFileCopyProgressDlg.md): `QDialog` that copies a list of files, from disk or from the application resources, with progress bar, pause and cancel.
+
 ## CMake
 ```
 find_package: QtNoidUiCommon

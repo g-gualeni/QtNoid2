@@ -37,6 +37,7 @@ set(HEADERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set(SOURCES
     ${SOURCES_DIR}/core.cpp
     ${SOURCES_DIR}/recentfiles.cpp
+    ${SOURCES_DIR}/filecopyprogressdlg.cpp
     ${SOURCES_DIR}/configwidget.cpp
 )
 
@@ -46,6 +47,7 @@ set(HEADERS
     ${HEADERS_DIR}/${PROJECT_NAME}/global.h
     ${HEADERS_DIR}/${PROJECT_NAME}/core.h
     ${HEADERS_DIR}/${PROJECT_NAME}/recentfiles.h
+    ${HEADERS_DIR}/${PROJECT_NAME}/filecopyprogressdlg.h
     ${HEADERS_DIR}/${PROJECT_NAME}/configwidget.h
 )
 
@@ -149,5 +151,6 @@ set(PROJECT_DOCS
     doc/QtNoidUiCommon.md
     doc/QtNoidUiCommonCore.md
     doc/QtNoidUiCommonRecentFiles.md
+    doc/QtNoidUiCommonFileCopyProgressDlg.md
 )
 add_custom_target(${PROJECT_NAME}Docs SOURCES ${PROJECT_DOCS})

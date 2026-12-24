@@ -3,4 +3,5 @@
 
 #include "core.h"  // IWYU pragma: export
 #include "recentfiles.h"  // IWYU pragma: export
+#include "filecopyprogressdlg.h"  // IWYU pragma: export
 #include "configwidget.h"  // IWYU pragma: export
