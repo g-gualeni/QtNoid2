@@ -25,6 +25,7 @@ This is **QtNoid2**, because it is the second iteration of the project, and  the
     * [**Core**](QtNoidUiCommon/doc/QtNoidUiCommonCore.md): save and restore the content of UI widgets (for example a combo box) to and from a `QJsonObject`.
     * [**RecentFiles**](QtNoidUiCommon/doc/QtNoidUiCommonRecentFiles.md): most recently used file list with a `QMenu` kept in sync.
     * [**FileCopyProgressDlg**](QtNoidUiCommon/doc/QtNoidUiCommonFileCopyProgressDlg.md): dialog that copies a list of files with progress bar, pause and cancel.
+    * [**EmbeddedMdHelpDlg**](QtNoidUiCommon/doc/QtNoidUiCommonEmbeddedMdHelpDlg.md): dialog that shows a Markdown help file embedded in the application resources.
 
 * ***More modules are coming soon.***
 

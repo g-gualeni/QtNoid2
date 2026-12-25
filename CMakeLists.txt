@@ -23,7 +23,7 @@ option(BUILD_EXAMPLES "Build examples" OFF)
 option(BUILD_SPIKES "Add the Spikes folder to the project" ON)
 
 option(INSTALL_EXAMPLES "Installs and deploy examples after release build" OFF)
-option(INSTALL_EXTLIBS_TO_RELEASE "Copy the installed library into the Releases/<version>_Lib_<OS> folder" OFF)
+option(INSTALL_EXTLIBS_TO_RELEASE "Copy the library to Releases folder" OFF)
 
 
 

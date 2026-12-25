@@ -8,6 +8,8 @@ This Library contains:
 
 - [**FileCopyProgressDlg**](QtNoidUiCommonFileCopyProgressDlg.md): `QDialog` that copies a list of files, from disk or from the application resources, with progress bar, pause and cancel.
 
+- [**EmbeddedMdHelpDlg**](QtNoidUiCommonEmbeddedMdHelpDlg.md): `QDialog` that shows a help file written in Markdown and embedded in the application resources.
+
 ## CMake
 ```
 find_package: QtNoidUiCommon

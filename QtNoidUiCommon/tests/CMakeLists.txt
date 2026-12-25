@@ -45,6 +45,19 @@ create_qt_test(test_uicommon_recentfiles)
 # =============================================================================
 create_qt_test(test_uicommon_filecopyprogressdlg)
 
+# =============================================================================
+# Tesing QtNoid::UiCommon::EmbeddedMdHelpDlg
+# =============================================================================
+create_qt_test(test_uicommon_embeddedmdhelpdlg)
+qt_add_resources(test_uicommon_embeddedmdhelpdlg "TestHelp"
+    PREFIX "/TestHelp"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/resources/Help"
+    FILES
+        resources/Help/Guide.md
+        resources/Help/Other.md
+        resources/Help/Image.png
+)
+
 
 
 

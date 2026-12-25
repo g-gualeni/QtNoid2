@@ -37,9 +37,6 @@ qt_add_executable(${PROJECT_NAME}
     dlgfilediff.h
     testdatacollections.cpp
     testdatacollections.h
-    frmdisplaymdfile.cpp
-    frmdisplaymdfile.h
-    frmdisplaymdfile.ui
     resources/JsonYamlToJsonTestSuite.qrc
 )
 

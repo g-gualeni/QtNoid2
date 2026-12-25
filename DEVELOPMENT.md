@@ -88,12 +88,16 @@ Other secondary implementations:
 	- [x] usare 1024 byte e non 1000
 	- [ ] Creare un widget da integrare in una altra form
 	- [ ] Creare la form modale per gestirla come è adesso.
+	- [ ] Controllare e rivedere il test
 
 - [ ] **QtNoid::UiCommon::HelpMarkDown**
-	- Mark Down viewer for documentation with hyperlink triggering web browser
-	- This should be able to read a file from application compiled resources.
-	- This is perfect to create an help file connected to F1.
-	- I can create also a single line that init the menu and create a lambda with the help page
+	- [ ] Facciamo una dialog che legge i file md da una cartella 
+	- [ ] Solo come dialog
+	- [ ] Mark Down viewer for documentation with hyperlink triggering web browser
+	- [ ] This should be able to read a file from application compiled resources.
+	- [ ] This is perfect to create an help file connected to F1.
+	- [ ] I can create also a single line that init the menu and create a lambda with the help page
+	- [ ] 
 
 # QtNoid::UiCommon::ConfigDlg RoadBlocks
 -> come si implementa la classe da usare per editare il valore?
@@ -160,7 +164,6 @@ Other secondary implementations:
 	- [x] Pulsante / Menù Apply (Ctrl+R )
 	- [x] Voglio il nome del file corrente nel caption della form (solo file name)
 	- [x] Voglio la query prima di chiudere l'applicazione per controllare che non ci siano modifiche.
--
 
 # QtNoid::UiCommon::ConfigDlg Runner - Editing
 - [ ] EditorWidget - solo per l'esempio, per il momento

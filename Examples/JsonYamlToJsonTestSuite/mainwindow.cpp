@@ -4,7 +4,6 @@
 #include "frmnewdataset.h"
 #include "frmmanageprojectresources.h"
 #include "testdatacollections.h"
-#include "frmdisplaymdfile.h"
 #include "QtNoidJson/QtNoidJson"
 #include "QtNoidCommon/QtNoidCommon"
 #include "QtNoidApp/QtNoidApp"
@@ -1067,13 +1066,16 @@ void MainWindow::onActionOpen_JsonYamlToJsonTestSuite_mdTriggered()
     // User Guide embedded in the resources (resources/Help, prefix /Help)
     const QString userGuide = QStringLiteral(":/Help/JsonYamlToJsonTestSuiteUserGuide.md");
 
-    frmDisplayMdFile dialog(this);
-    dialog.setWindowTitle(tr("%1: User Guide").arg(windowTitle().remove(QStringLiteral("[*]"))));
+    const QString title = tr("%1: User Guide").arg(windowTitle().remove(QStringLiteral("[*]")));
+    QtNoid::UiCommon::EmbeddedMdHelpDlg dialog(title, this);
     if (!dialog.setMdFile(userGuide)) {
         QMessageBox::warning(this, tr("Error"), tr("Unable to open: %1").arg(userGuide));
         return;
     }
+    const QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(&dialog);
+    dialog.restoreGeometry(appConfig->restoreAsByteArray("geometry", dialog.saveGeometry(), pageName));
     dialog.exec();
+    appConfig->saveValue("geometry", dialog.saveGeometry(), pageName);
 }
 
 void MainWindow::onActionAboutTriggered()
