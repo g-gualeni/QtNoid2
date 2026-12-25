@@ -4,12 +4,13 @@ This class, derived from `QDialog`, shows a help file written in Markdown and em
 ## How it works
 1. Add the `.md` file and its images to the resources of the application.
 2. Create the dialog and call `setMdFile()` with the resource path, such as `:/Help/UserGuide.md`.
-3. Call `exec()` or `show()`: `setMdFile()` does not show the dialog by itself.
+3. Call `exec()` or `show()` because  `setMdFile()` does not show the dialog by itself.
 
 The dialog is read only and its default title is **Help**.
 
 ## Add the help file to the resources
-Keep the help file and its images in the same folder, for example `resources/Help`, and add the whole folder in `CMakeLists.txt`:
+Pack the help file and its images in one folder, for example `resources/Help`, and add the whole folder to the application resources using CMake.
+Modifications to `CMakeLists.txt`:
 
 ```cmake
 file(GLOB_RECURSE HELP_FILES CONFIGURE_DEPENDS
@@ -23,17 +24,18 @@ qt_add_resources(${PROJECT_NAME} "Help"
 )
 ```
 
-The file `resources/Help/UserGuide.md` is now available as `:/Help/UserGuide.md`.
+The content of the folder `resources/Help` is now available from the application at runtime as `:/Help`.
 
 ## Images and links
+How images and link should be written in the Markdown file?
 
-| In the Markdown file             | Result                                                    |
-| -------------------------------- | --------------------------------------------------------- |
-| `![Image](SingleFile.png)`       | The image is loaded from the folder of the help file      |
-| `[text](#single-file-test)`      | Scrolls to the heading **Single File test**               |
-| `[text](Other.md)`               | Opens another embedded file in the same dialog            |
-| `[text](Other.md#section)`       | Opens another embedded file and scrolls to the heading    |
-| `[text](https://www.qt.io)`      | Opens the page in the system browser                      |
+| In the Markdown file        | Result                                                 |
+| --------------------------- | ------------------------------------------------------ |
+| `![Image](SingleFile.png)`  | The image is loaded from the folder of the help file   |
+| `[text](#single-file-test)` | Scrolls to the heading **Single File test**            |
+| `[text](Other.md)`          | Opens another embedded file in the same dialog         |
+| `[text](Other.md#section)`  | Opens another embedded file and scrolls to the heading |
+| `[text](https://www.qt.io)` | Opens the page in the system browser                   |
 
 The link to a heading is made as on GitHub: lower case, a `-` for each space, and no punctuation. If two headings have the same text, the link goes to the first one: the GitHub suffixes `-1`, `-2` are not supported.
 
@@ -70,7 +72,8 @@ void MainWindow::onActionUserGuideTriggered()
 
     QtNoid::UiCommon::EmbeddedMdHelpDlg dialog(tr("User Guide"), this);
     if (!dialog.setMdFile(userGuide)) {
-        QMessageBox::warning(this, tr("Error"), tr("Unable to open: %1").arg(userGuide));
+        QMessageBox::warning(this, tr("Error"), 
+            tr("Unable to open: %1").arg(userGuide));
         return;
     }
 

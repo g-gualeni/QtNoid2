@@ -270,6 +270,8 @@ void MainWindow::customizeUI()
     connect(ui->actionInsert_Config, &QAction::triggered, this, &MainWindow::onActionInsert_ConfigTriggered);
     connect(ui->actionInsert_Page, &QAction::triggered, this, &MainWindow::onActionInsert_PageTriggered);
 
+    connect(ui->actionUser_Guide, &QAction::triggered, this, &MainWindow::onActionUser_GuideTriggered);
+
 }
 
 void MainWindow::customizeUI_initDevelopment()
@@ -472,5 +474,23 @@ void MainWindow::closeEvent(QCloseEvent *event)
     else {
         event->ignore();
     }
+}
+
+
+void MainWindow::onActionUser_GuideTriggered()
+{
+    // User Guide embedded in the resources (resources/Help, prefix /Help)
+    const QString userGuide = QStringLiteral(":/Help/QtNoidUiCommonConfigDlgRunnerUserGuide.md");
+
+    QtNoid::UiCommon::EmbeddedMdHelpDlg dialog(tr("ConfigDlg Runner: User Guide"), this);
+    if(!dialog.setMdFile(userGuide)) {
+        QMessageBox::warning(this, tr("Error"), tr("Unable to open: %1").arg(userGuide));
+        return;
+    }
+
+    const QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(&dialog);
+    dialog.restoreGeometry(appConfig->restoreAsByteArray("geometry", dialog.saveGeometry(), pageName));
+    dialog.exec();
+    appConfig->saveValue("geometry", dialog.saveGeometry(), pageName);
 }
 

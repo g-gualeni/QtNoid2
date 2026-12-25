@@ -36,6 +36,17 @@ qt6_add_resources(${PROJECT_NAME} "samples"
     FILES ${SAMPLES_FILES}
 )
 
+# Get all files under /resources/Help (User Guide and its images)
+file(GLOB_RECURSE HELP_FILES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/Help/*"
+)
+
+qt6_add_resources(${PROJECT_NAME} "Help"
+    PREFIX "/Help"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/resources/Help"
+    FILES ${HELP_FILES}
+)
+
 
 
 

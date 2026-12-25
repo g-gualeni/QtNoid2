@@ -45,6 +45,8 @@ private slots:
 
     void onActionOpen_Samples_FolderTriggered();
 
+    void onActionUser_GuideTriggered();
+
 protected:
     void closeEvent(QCloseEvent *event) override;
 

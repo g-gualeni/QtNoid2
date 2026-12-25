@@ -91,13 +91,13 @@ Other secondary implementations:
 	- [ ] Controllare e rivedere il test
 
 - [ ] **QtNoid::UiCommon::HelpMarkDown**
-	- [ ] Facciamo una dialog che legge i file md da una cartella 
-	- [ ] Solo come dialog
-	- [ ] Mark Down viewer for documentation with hyperlink triggering web browser
-	- [ ] This should be able to read a file from application compiled resources.
-	- [ ] This is perfect to create an help file connected to F1.
-	- [ ] I can create also a single line that init the menu and create a lambda with the help page
-	- [ ] 
+	- [x] Facciamo una dialog che legge i file md da una cartella 
+	- [x] Solo come dialog
+	- [x] Mark Down viewer for documentation with hyperlink triggering web browser
+	- [x] This should be able to read a file from application compiled resources.
+	- [x] This is perfect to create an help file connected to F1.
+	- [ ] Controllare i test 
+	- [ ] Integrare in QtNoidUiCommonConfigDlgRunner
 
 # QtNoid::UiCommon::ConfigDlg RoadBlocks
 -> come si implementa la classe da usare per editare il valore?
@@ -145,7 +145,7 @@ Other secondary implementations:
 	- [x] File Save As
 	- [x] Recent files
 	- [x] Development Menu
-	- [ ] Pagina Help (da aggiungere alla libreria)
+	- [x] Pagina Help (da aggiungere alla libreria)
 	- [ ] Test
 		- [x] Crea un contenitore per le risorse
 		- [x] Generate sample
