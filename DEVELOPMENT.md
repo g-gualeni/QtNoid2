@@ -46,7 +46,7 @@ Other secondary implementations:
 # QtNoidJson
 - [ ] Mi serve un metodo per passare da JSON a YAML
 	- [ ] Aggiornare esempio JsonYaml2JsonTestSuite
-	- [ ] 
+
 
 
 # QtNoidUiCommon
@@ -90,14 +90,15 @@ Other secondary implementations:
 	- [ ] Creare la form modale per gestirla come è adesso.
 	- [ ] Controllare e rivedere il test
 
-- [ ] **QtNoid::UiCommon::HelpMarkDown**
+- [ ] **QtNoid::UiCommon::EmbeddedMdHelpDlg**
 	- [x] Facciamo una dialog che legge i file md da una cartella 
 	- [x] Solo come dialog
 	- [x] Mark Down viewer for documentation with hyperlink triggering web browser
 	- [x] This should be able to read a file from application compiled resources.
 	- [x] This is perfect to create an help file connected to F1.
+	- [x] Controllare implementazione
 	- [ ] Controllare i test 
-	- [ ] Integrare in QtNoidUiCommonConfigDlgRunner
+	- [x] Integrare in QtNoidUiCommonConfigDlgRunner
 
 # QtNoid::UiCommon::ConfigDlg RoadBlocks
 -> come si implementa la classe da usare per editare il valore?
@@ -127,8 +128,16 @@ Other secondary implementations:
 		- E se volessi configurare HotKeys ovvero una lista di shortcut? Tipo Ctrl+Shift+P
 		- 
 	
-	
-# QtNoid::UiCommon::ConfigDlg Runner - App Scaffolding
+# Examples
+## QtNoid::UiCommon::FileCopyProgressDlg Basic Usage - ==🔴da fare==
+Creare un esempio che mostri come si usa FileCopyProgress sia nella forma dialog che nella forma Widget.
+L'esempio deve creare una serie impostabile a piacere di cartelle su più livelli e di files nelle varie cartelle.
+Deve essere possibile decidere la dimensione di ogni file
+Poi faccio partire la copia, usando il widget e usando un path di destinazione stabilito, oppure uno a piacere, per provare ad esempio la copia da disco a USB
+Volendo, devo poter fare la copia usando la finestra modale.
+
+
+## QtNoid::UiCommon::ConfigDlg Runner - App Scaffolding - ==🔴in progress==
 - [x] Rinomina in QtNoidUiCommonConfigDlgRunner
 - [x] Screenshot
 - [x] AppConfig
@@ -165,7 +174,7 @@ Other secondary implementations:
 	- [x] Voglio il nome del file corrente nel caption della form (solo file name)
 	- [x] Voglio la query prima di chiudere l'applicazione per controllare che non ci siano modifiche.
 
-# QtNoid::UiCommon::ConfigDlg Runner - Editing
+## QtNoid::UiCommon::ConfigDlg Runner - Editing
 - [ ] EditorWidget - solo per l'esempio, per il momento
 	- [ ] Inserisco Comandi da tastiera
 	- [ ] Intercetta il tab e lo customizza

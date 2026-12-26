@@ -41,11 +41,13 @@ EmbeddedMdHelpDlg::~EmbeddedMdHelpDlg()
  */
 bool EmbeddedMdHelpDlg::setMdFile(const QString &resourcePath)
 {
+    // Sanity check on the file
     QFile file(resourcePath);
     if (!file.open(QIODevice::ReadOnly)) {
         return false;
     }
     file.close();
+
     m_mdFile = resourcePath;
 
     // With a source the browser resolves by itself the relative images and links
@@ -74,20 +76,24 @@ void EmbeddedMdHelpDlg::onSourceChanged(const QUrl &url)
     addHeadingAnchors(m_txtBrowser->document());
 
     // The browser already tried to scroll, but the anchor did not exist yet
+    // hasFragment means there is a #<AnchorName> after the URL
     if (url.hasFragment())
         m_txtBrowser->scrollToAnchor(url.fragment(QUrl::FullyDecoded));
 }
 
-
+// Create the anchor from the block text content
 // GitHub-style anchor for a heading: "Single File test" -> "single-file-test"
 QString EmbeddedMdHelpDlg::headingAnchor(const QString &heading)
 {
     QString anchor;
-    for (const QChar c : heading.trimmed().toLower()) {
+    const QString normalized = heading.trimmed().toLower();
+    for (const QChar c : normalized) {
         if (c.isLetterOrNumber() || c == u'-' || c == u'_')
             anchor += c;
-        else if (c.isSpace())
+        else if (c.isSpace()) {
+            // Replace space with - (git-hub style)
             anchor += u'-';
+        }
     }
     return anchor;
 }
@@ -102,13 +108,16 @@ void EmbeddedMdHelpDlg::addHeadingAnchors(QTextDocument *document)
     QTextCursor editBlock(document);
     editBlock.beginEditBlock();
     for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
-        if (block.blockFormat().headingLevel() == 0 || block.text().isEmpty())
-            continue;
+        if (block.blockFormat().headingLevel() == 0 || block.text().isEmpty()) {
+            continue;  // This block is not a title
+        }
+        // It's a title, let's set an anchor
         QTextCursor cursor(block);
         cursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
         QTextCharFormat format;
         format.setAnchor(true);
         format.setAnchorNames({headingAnchor(block.text())});
+        // This apply the anchor to the text block.
         cursor.mergeCharFormat(format);
     }
     editBlock.endEditBlock();
