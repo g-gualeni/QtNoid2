@@ -5,10 +5,9 @@
 #include <QtNoidUiCommon/QtNoidUiCommon>
 #include <QtNoidJson/QtNoidJson>
 
+class QShortcut;
 
 QT_BEGIN_NAMESPACE
-
-class QShortcut;
 namespace Ui {
 class MainWindow;
 }

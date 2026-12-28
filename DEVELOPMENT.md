@@ -79,25 +79,29 @@ Other secondary implementations:
 	* Prende lo schema, e usa il campo label per il titolo del widget
 	* used to show ConfigWidget as a modal dialog or a standalone dialog
 
-- [x] **QtNoid::UiCommon::FileCopyProgressDlg
+- [x] **QtNoid::UiCommon::FileCopyProgressWidget
+	- [ ] Creare un widget da integrare in una altra form
+	- [ ] Creare documentazione per FileCopyProgressWidget
+	- [ ] Creare test per FileCopyProgressWidget
+	- [ ] 
+- [ ] **QtNoid::UiCommon::FileCopyProgressDlg
 	- [x] Semplice classe per fare la copia di un gruppo di file con progress bar, pausa, continua
 	- [x] Creata partendo da CopyProgressDialog
 	- [x] Rimpiazzare uso in JsonYamlToJsonTestSuite
 	- [x] Collega FileCopyProgressDlg a appConfig in modo da gestire dimensione e posizione
 	- [x] Aggiornamento 2 volte al secondo
 	- [x] usare 1024 byte e non 1000
-	- [ ] Creare un widget da integrare in una altra form
 	- [ ] Creare la form modale per gestirla come è adesso.
 	- [ ] Controllare e rivedere il test
 
-- [ ] **QtNoid::UiCommon::EmbeddedMdHelpDlg**
+- [x] **QtNoid::UiCommon::EmbeddedMdHelpDlg**
 	- [x] Facciamo una dialog che legge i file md da una cartella 
 	- [x] Solo come dialog
 	- [x] Mark Down viewer for documentation with hyperlink triggering web browser
 	- [x] This should be able to read a file from application compiled resources.
 	- [x] This is perfect to create an help file connected to F1.
 	- [x] Controllare implementazione
-	- [ ] Controllare i test 
+	- [x] Controllare i test 
 	- [x] Integrare in QtNoidUiCommonConfigDlgRunner
 
 # QtNoid::UiCommon::ConfigDlg RoadBlocks
@@ -135,6 +139,26 @@ L'esempio deve creare una serie impostabile a piacere di cartelle su più livell
 Deve essere possibile decidere la dimensione di ogni file
 Poi faccio partire la copia, usando il widget e usando un path di destinazione stabilito, oppure uno a piacere, per provare ad esempio la copia da disco a USB
 Volendo, devo poter fare la copia usando la finestra modale.
+- [x] Creo il progetto 
+- [x] Creo l'help e lo collego
+- [x] Creo la struttura base
+	- [x] Creazione screenshot
+	- [x] Salvataggio delle impostazioni
+	- [x] Creo Help e user guide
+	- [x] About
+	- [x] About Qt
+	- [x] Menu development
+- [ ] Menù test
+- [x] Includo il widget 
+- [ ] Creo GUI con i vari parametri
+	- [ ] test path
+	- [ ] File Size
+	- [ ] File Count
+	- [ ] Folder Count
+	- [ ] Folder Depth
+	- [ ] Controllare che ci sia abbastanza spazio per la copia (x2)
+	- [ ] 
+
 
 
 ## QtNoid::UiCommon::ConfigDlg Runner - App Scaffolding - ==🔴in progress==
@@ -166,6 +190,10 @@ Volendo, devo poter fare la copia usando la finestra modale.
 		- [ ] Insert Parameter (parziale)
 		- [ ] Insert ParamtersPage  (parziale)
 		- [ ] Insert Config  (parziale)
+	- [ ] Menu Help
+		- [x] User Guide
+		- [ ] About
+		- [ ] About Qt
 - [ ] Main Dialog
 	- [x] Attiva flag YAML modificato
 	- [x] Query per scaricare modifiche prima FileOpen

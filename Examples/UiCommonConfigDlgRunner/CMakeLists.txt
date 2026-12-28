@@ -48,8 +48,6 @@ qt6_add_resources(${PROJECT_NAME} "Help"
 )
 
 
-
-
 target_compile_definitions(${PROJECT_NAME}
     PRIVATE
         SOURCE_FILES_PATH="${CMAKE_CURRENT_SOURCE_DIR}"

@@ -6,6 +6,7 @@
 #include <QtNoidApp/QtNoidApp>
 #include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QMessageBox>
 #include <QDesktopServices>
 #include <QUrl>
@@ -304,7 +305,7 @@ void MainWindow::initAppConfigFile()
     if(QFile::exists(appConfigFile)){
         return;
     }
-    QFile newFile(":/QtNoidUiCommonConfigDlgRunner.json");
+    QFile newFile(":/" + QFileInfo(appConfigFile).fileName());
     if(!newFile.copy(appConfigFile)) {
         qDebug() << __func__ << "Fail to copy " << newFile.fileName();
         return;

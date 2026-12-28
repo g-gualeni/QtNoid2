@@ -32,8 +32,8 @@ private slots:
     void testConfigPageName();
 
 private:
-    const QString m_guide = ":/TestHelp/Guide.md";
-    const QString m_other = ":/TestHelp/Other.md";
+    const QString m_guide = ":/Guide.md";
+    const QString m_other = ":/Other.md";
 
     static QTextBrowser *browser(EmbeddedMdHelpDlg &dlg) { return dlg.findChild<QTextBrowser*>("txtBrowser"); }
     static QString text(EmbeddedMdHelpDlg &dlg) { return browser(dlg)->toPlainText(); }
@@ -102,7 +102,7 @@ void TestQtNoidUiCommonEmbeddedMdHelpDlg::testLoadFromResources()
     // The Markdown is rendered, not shown as it is
     QVERIFY(text(dlg).startsWith("Test Guide"));
     QCOMPARE(browser(dlg)->document()->begin().blockFormat().headingLevel(), 1);
-    QVERIFY(text(dlg).contains(QString::fromUtf8("città")));
+    QVERIFY(text(dlg).contains(QString::fromUtf8("town")));
     QVERIFY(browser(dlg)->isReadOnly());
 }
 
@@ -123,9 +123,11 @@ void TestQtNoidUiCommonEmbeddedMdHelpDlg::testMissingFileKeepsPreviousContent()
 
 void TestQtNoidUiCommonEmbeddedMdHelpDlg::testLoadFromDisk()
 {
-    QTemporaryDir tmp;
-    QVERIFY(tmp.isValid());
-    const QString path = tmp.filePath("Draft.md");
+    QDir dir(QDir::currentPath() + "/" + metaObject()->className() + "/" + __func__);
+    dir.removeRecursively();
+    QVERIFY(dir.mkpath(dir.absolutePath()));
+
+    const QString path = dir.filePath("Draft.md");
     QVERIFY(QFile::copy(m_other, path));
 
     EmbeddedMdHelpDlg dlg;

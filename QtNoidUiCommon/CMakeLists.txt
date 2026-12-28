@@ -10,7 +10,7 @@ if(DEFINED CMAKE_PROJECT_NAME)
    set(PARENT_PROJECT_VERSION ${CMAKE_PROJECT_VERSION})
 else()
    set(PARENT_PROJECT_NAME "QtNoid")  # Fallback name
-   set(PARENT_PROJECT_VERSION "2.2.0")  # Fallback version
+   set(PARENT_PROJECT_VERSION "2.3.0")  # Fallback version
 endif()
 
 
@@ -37,6 +37,7 @@ set(HEADERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set(SOURCES
     ${SOURCES_DIR}/core.cpp
     ${SOURCES_DIR}/recentfiles.cpp
+    ${SOURCES_DIR}/filecopyprogresswidget.cpp
     ${SOURCES_DIR}/filecopyprogressdlg.cpp
     ${SOURCES_DIR}/embeddedmdhelpdlg.cpp
     ${SOURCES_DIR}/configwidget.cpp
@@ -48,6 +49,7 @@ set(HEADERS
     ${HEADERS_DIR}/${PROJECT_NAME}/global.h
     ${HEADERS_DIR}/${PROJECT_NAME}/core.h
     ${HEADERS_DIR}/${PROJECT_NAME}/recentfiles.h
+    ${HEADERS_DIR}/${PROJECT_NAME}/filecopyprogresswidget.h
     ${HEADERS_DIR}/${PROJECT_NAME}/filecopyprogressdlg.h
     ${HEADERS_DIR}/${PROJECT_NAME}/embeddedmdhelpdlg.h
     ${HEADERS_DIR}/${PROJECT_NAME}/configwidget.h

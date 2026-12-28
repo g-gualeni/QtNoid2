@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/">
+        <file>Guide.md</file>
+        <file>Image.png</file>
+        <file>Other.md</file>
+    </qresource>
+</RCC>

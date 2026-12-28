@@ -10,7 +10,7 @@ if(DEFINED CMAKE_PROJECT_NAME)
    set(PARENT_PROJECT_VERSION ${CMAKE_PROJECT_VERSION})
 else()
    set(PARENT_PROJECT_NAME "QtNoid")  # Fallback name
-   set(PARENT_PROJECT_VERSION "2.2.0")  # Fallback version
+   set(PARENT_PROJECT_VERSION "2.3.0")  # Fallback version
 endif()
 
 

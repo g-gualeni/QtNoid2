@@ -1,0 +1,15 @@
+{
+    "ConfigName": {
+        "pages": [
+            {
+                "MainWindow": {
+                    "parameters": [
+                        {
+                            "geometry": "AdnQywADAAAAAATzAAAB5wAAB3oAAAQBAAAE8wAAAgYAAAd6AAAEAQAAAAAAAAAAB4AAAATzAAACBgAAB3oAAAQB"
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

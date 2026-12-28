@@ -997,7 +997,7 @@ void MainWindow::initAppConfigFile()
     if(QFile::exists(appConfigFile)){
         return;
     }
-    QFile newFile(":/JsonYamlToJsonTestSuite.json");
+    QFile newFile(":/" + QFileInfo(appConfigFile).fileName());
     if(!newFile.copy(appConfigFile)) {
         qDebug() << __func__ << "Fail to copy " << newFile.fileName();
         return;

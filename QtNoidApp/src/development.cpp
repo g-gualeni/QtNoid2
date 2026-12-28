@@ -92,6 +92,7 @@ QAction* Development::createSaveCurrentConfigToProjectMenuAction(QMenu* developm
     // Look for qt resource file / resource folder
     const QStringList& resourcesList = Common::File::listSubPathRecursively(projectFolder, {".qrc"});
     if(resourcesList.isEmpty()) {
+        qDebug() << __func__ << "Unable to find any .qrc file in: " << projectFolder;
         return {};
     }
     // Skip all possible qrc that are part of build
@@ -123,7 +124,7 @@ QAction* Development::createSaveCurrentConfigToProjectMenuAction(QMenu* developm
         }
     }
     if(projectFile.isEmpty()) {
-        qDebug() << __func__ << ": Unable to find the project file " << configFile << "in " << resourceFileAbsPath;
+        qDebug() << __func__ << ": Unable to find the project file " << configFile << "in " << projectFolder;
         return {};
     }
 

@@ -29,4 +29,9 @@ Each example is a standalone CMake project with its own documentation page, link
   Comprehensive test suite that validates YAML to JSON conversion across various formats and edge cases.
 
 
+## QtNoidUiCommon examples
+
+* **[QtNoid::UiCommon::FileCopyProgressDlg Basic Usage](UiCommonFileCopyProgressDlgBasicUsage/doc/QtNoidUiCommonFileCopyProgressDlgBasicUsage.md)**: Basic usage of the `FileCopyProgressDlg` class.
+
+
 [← Back to README](../README.md)
