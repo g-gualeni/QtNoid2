@@ -43,11 +43,6 @@ Other secondary implementations:
 - [ ] Rework di autoUpToExaByte() per usare il metodo nativo locale.formattedDataSize(qint64(bytesPerSecond), 1, QLocale::DataSizeSIFormat)));
 
 
-# QtNoidJson
-- [ ] Mi serve un metodo per passare da JSON a YAML
-	- [ ] Aggiornare esempio JsonYaml2JsonTestSuite
-
-
 
 # QtNoidUiCommon
 - [ ] **QtNoid::UiCommon::ParametersPageWidget**
@@ -79,12 +74,7 @@ Other secondary implementations:
 	* Prende lo schema, e usa il campo label per il titolo del widget
 	* used to show ConfigWidget as a modal dialog or a standalone dialog
 
-- [x] **QtNoid::UiCommon::FileCopyProgressWidget
-	- [ ] Creare un widget da integrare in una altra form
-	- [ ] Creare documentazione per FileCopyProgressWidget
-	- [ ] Creare test per FileCopyProgressWidget
-	- [ ] 
-- [ ] **QtNoid::UiCommon::FileCopyProgressDlg
+- [ ] **QtNoid::UiCommon::FileCopyProgressWidget / Dlg ==🔴da fare==
 	- [x] Semplice classe per fare la copia di un gruppo di file con progress bar, pausa, continua
 	- [x] Creata partendo da CopyProgressDialog
 	- [x] Rimpiazzare uso in JsonYamlToJsonTestSuite
@@ -92,7 +82,18 @@ Other secondary implementations:
 	- [x] Aggiornamento 2 volte al secondo
 	- [x] usare 1024 byte e non 1000
 	- [ ] Creare la form modale per gestirla come è adesso.
+	- [ ] Creare la form e gestirla come una finestra di dialogo libera
+		- [ ] Integrare il widget nella form
+		- [ ] Esporre il ref all'oggetto widget interno
+		- [ ] Cancellare la vecchia implementazione
 	- [ ] Controllare e rivedere il test
+		- [ ] FileCopyProgressWidget
+		- [ ] FileCopyProgressDlg
+	- [ ] Creare la documentazione
+		- [ ] FileCopyProgressWidget
+		- [ ] FileCopyProgressDlg
+	- [ ] Know Issue
+		- [ ] Inserire nota: funziona bene per piccoli file, su percorsi locali
 
 - [x] **QtNoid::UiCommon::EmbeddedMdHelpDlg**
 	- [x] Facciamo una dialog che legge i file md da una cartella 
@@ -103,6 +104,16 @@ Other secondary implementations:
 	- [x] Controllare implementazione
 	- [x] Controllare i test 
 	- [x] Integrare in QtNoidUiCommonConfigDlgRunner
+
+# QtNoid::UiCommon::AboutDlg ==🔴da fare==
+Creare una classe di libreria per mostrare la AboutDlg. Per il momento molto semplice, poi vedremo di aggiungere informazioni
+- [ ] Copia AboutDlg di QtNoid::UiCommon::FileCopyProgressDlg Basic Usage
+	- [ ] Aggiungi comando per aprire il file di configurazione con un editor di sistema
+	- [ ] Aggiungi comando per aprire cartella in cui sta eseguendo
+	- [ ] Crea il test
+	- [ ] Crea la documentazione
+	- [ ] Inserisci uno screenshot per windows
+	- [ ] Inserirsci uno screenshot per macOS
 
 # QtNoid::UiCommon::ConfigDlg RoadBlocks
 -> come si implementa la classe da usare per editare il valore?
@@ -131,7 +142,12 @@ Other secondary implementations:
 		- E se fosse un campo in cui seleziono più di un parametro da una dropdown list, come per esempio un elenco di possibili filtri 
 		- E se volessi configurare HotKeys ovvero una lista di shortcut? Tipo Ctrl+Shift+P
 		- 
-	
+# QtNoid::Json ==🔴da fare==
+- [ ] Creare il metodo che fa da JSON a YAML
+- [ ] Aggiornare esempio JsonYaml2JsonTestSuite
+- [ ] Aggiornare test
+- [ ] Aggiornare documentazione
+
 # Examples
 ## QtNoid::UiCommon::FileCopyProgressDlg Basic Usage - ==🔴da fare==
 Creare un esempio che mostri come si usa FileCopyProgress sia nella forma dialog che nella forma Widget.
@@ -148,16 +164,36 @@ Volendo, devo poter fare la copia usando la finestra modale.
 	- [x] About
 	- [x] About Qt
 	- [x] Menu development
-- [ ] Menù test
+- [x] Menù test
 - [x] Includo il widget 
 - [ ] Creo GUI con i vari parametri
-	- [ ] test path
-	- [ ] File Size
-	- [ ] File Count
-	- [ ] Folder Count
-	- [ ] Folder Depth
-	- [ ] Controllare che ci sia abbastanza spazio per la copia (x2)
-	- [ ] 
+	- [x] test path
+		- [x] Restore delle ultime cartelle usate
+		- [x] SaveToAppConfig delle ultime cartelle usate
+	- [x] File Size
+	- [x] File Count
+	- [x] Folder Count
+	- [x] Folder Depth
+	- [x] Controllare che ci sia abbastanza spazio per la copia (x2) quando creo la cartella di test
+	- [x] Salvare i parametri nel file di configurazione
+	- [x] Comando per attivare copia widget
+		- [x] Se nascondo il widget, cosa succede alla copia? 
+			- [x] Si ferma? - Perchè?
+			- [x] Inserire richiesta conferma stop copia
+	- [ ] Comando per attivare copia Dialog
+	- [ ] Comando per attivare copia Dialog Modale
+	- [ ] Testare su macOS
+	- [ ] Aggiornare Help
+		- [ ] Aggiornare descrizione
+		- [ ] Inserire screenshot aggiornato Windows
+	- [ ] Aggiornare doc
+		- [ ] Inserire screenshot windows
+		- [ ] Inserire screenshot macOs
+- [x] Menu File
+	- [x] Inserire la Recent Folder List usando il modulo di libreria
+- [ ] Eventualmente
+	- [ ] Se creo la classe FolderComboBox, allora la devo inserire nell'esempio
+
 
 
 
@@ -202,7 +238,7 @@ Volendo, devo poter fare la copia usando la finestra modale.
 	- [x] Voglio il nome del file corrente nel caption della form (solo file name)
 	- [x] Voglio la query prima di chiudere l'applicazione per controllare che non ci siano modifiche.
 
-## QtNoid::UiCommon::ConfigDlg Runner - Editing
+## QtNoid::UiCommon::ConfigDlg Runner - Config Editing
 - [ ] EditorWidget - solo per l'esempio, per il momento
 	- [ ] Inserisco Comandi da tastiera
 	- [ ] Intercetta il tab e lo customizza

@@ -3,6 +3,7 @@
 
 #include <QDir>
 #include <QMainWindow>
+#include <QtNoidUiCommon/QtNoidUiCommon>
 
 class QShortcut;
 
@@ -20,16 +21,38 @@ public:
     MainWindow(QWidget* parent = nullptr);
     ~MainWindow();
 
+protected:
+    void updateUI_TestFolder(const QString& absolutePath);
+
 private slots:
     void onActionAboutTriggered();
-
     void onActionHelpTriggered();
 
-    void onCmdStartWidgetClicked();
-
     void onCmdSelectFolderClicked();
-
     void onCmdGenerateTestFolderClicked();
+    void onCmdStartWidgetToggled(bool checked);
+
+    void onActionOpen_Test_FolderTriggered();
+
+    void onTxtFileSizeValueChanged(int arg1);
+
+    void onTxtFileCountValueChanged(int arg1);
+
+    void onTxtFoldersDepthValueChanged(int arg1);
+
+    void onTxtFoldersCountValueChanged(int arg1);
+
+    void onActionStart_Copy_as_ModalTriggered();
+
+    void onActionStart_Copy_as_WidgetTriggered();
+
+    void onActionStart_Copy_As_DialogTriggered();
+
+    void onCmdStartDialogToggled(bool checked);
+
+    void onCmdStartModalToggled(bool checked);
+
+    void onCmdStartWidgetClicked();
 
 private:
     void customizeUI();
@@ -38,12 +61,13 @@ private:
     void restoreFromAppConfig();
     void saveToAppConfig();
     bool removeSubFolders(const QDir &testDir);
-    QStringList createTestFolders(const QString &sourceFolder, int foldersCount, int foldersDepth);
+    QStringList createTestFolders(const QDir &testFolder, int foldersCount, int foldersDepth);
     void generateTestFiles(const QStringList &folders, int fileCount, qint64 fileSize);
 
 
 private:
     Ui::MainWindow* ui;
     QShortcut* m_screenshotShortcut;
+    QtNoid::UiCommon::RecentFiles m_recentFiles;
 };
 #endif // MAINWINDOW_H

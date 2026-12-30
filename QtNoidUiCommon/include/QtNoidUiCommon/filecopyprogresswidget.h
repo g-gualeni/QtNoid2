@@ -41,7 +41,10 @@ public:
     int copiedCount() const;
     int errorCount() const;
 
+    bool confirmCancel();   // false means the copy must go on
+
 public slots:
+    void setVisible(bool visible) override;
     void cancel();      // does nothing if no copy is running
 
 signals:

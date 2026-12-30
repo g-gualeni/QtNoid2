@@ -11,6 +11,7 @@
 #include <QProgressDialog>
 #include <QStatusBar>
 #include <QRandomGenerator>
+#include <QDesktopServices>
 
 
 
@@ -19,7 +20,7 @@ MainWindow::MainWindow(QWidget* parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    connect(ui->cmdGenerateTestFolder, &QPushButton::clicked, this, &MainWindow::onCmdGenerateTestFolderClicked);
+    connect(ui->cmdStartWidget, &QPushButton::clicked, this, &MainWindow::onCmdStartWidgetClicked);
     m_screenshotShortcut = QtNoid::App::Development::initFullDialogGrabShortcut(this);
     setWindowTitle("QtNoid::UiCommon::FileCopyProgressDlg Basic Usage");
 
@@ -28,6 +29,13 @@ MainWindow::MainWindow(QWidget* parent)
 
     initAppConfigFile();
     restoreFromAppConfig();
+
+    // -> Must be AFTER restoreFromAppConfig
+    m_recentFiles.setAction(ui->actionRecent_Test_Folders);
+    connect(&m_recentFiles, &QtNoid::UiCommon::RecentFiles::fileSelected, this, [&](const QString& folderPath){
+        updateUI_TestFolder(folderPath);
+    });
+
 }
 
 MainWindow::~MainWindow()
@@ -36,26 +44,64 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+void MainWindow::updateUI_TestFolder(const QString &absolutePath)
+{
+    QString relPathFolder = QtNoid::Common::File::tryToGetSubFolderOfAppFolder(absolutePath);
+
+    if(ui->txtTestFolder->findText(relPathFolder) == -1) {
+        ui->txtTestFolder->addItem(relPathFolder);
+    }
+    ui->txtTestFolder->setCurrentIndex(ui->txtTestFolder->findText(relPathFolder));
+}
+
 
 void MainWindow::customizeUI()
 {
     ui->ctrCopyProgress->setVisible(false);
 
 
-    ui->txtFileSize->setRange(0, 1024 * 1024);      // File Size
-    ui->txtFileSize->setSuffix(" KB");
+
+    ui->txtFileSize->setRange(1, 1024 * 1024);      // File Size
+    ui->txtFileSize->setSuffix(" kB");
+    connect(ui->txtFileSize, &QSpinBox::valueChanged, this, &MainWindow::onTxtFileSizeValueChanged);
+
     ui->txtFileCount->setRange(1, 100*1000);         // File Count (total)
-    ui->txtFoldersCount->setRange(0, 9999);           // Folders Count (total)
+    connect(ui->txtFileCount, &QSpinBox::valueChanged, this, &MainWindow::onTxtFileCountValueChanged);
+
+    ui->txtFoldersCount->setRange(1, 9999);           // Folders Count (total)
+    connect(ui->txtFoldersCount, &QSpinBox::valueChanged, this, &MainWindow::onTxtFoldersCountValueChanged);
+
     ui->txtFoldersDepth->setRange(1, 10);             // Folders Depth
+    connect(ui->txtFoldersDepth, &QSpinBox::valueChanged, this, &MainWindow::onTxtFoldersDepthValueChanged);
+
+    ui->lblGenerateTestFolders->setVisible(false);
 
     // Cmd
     connect(ui->cmdSelectFolder, &QPushButton::clicked, this, &MainWindow::onCmdSelectFolderClicked);
-    connect(ui->cmdStartWidget, &QPushButton::clicked, this, &MainWindow::onCmdStartWidgetClicked);
+    connect(ui->cmdGenerateTestFolder, &QPushButton::clicked, this, &MainWindow::onCmdGenerateTestFolderClicked);
+
+    connect(ui->cmdStartWidget, &QPushButton::toggled, this, &MainWindow::onCmdStartWidgetToggled);
+    connect(ui->cmdStartModal, &QPushButton::toggled, this, &MainWindow::onCmdStartModalToggled);
+    connect(ui->cmdStartDialog, &QPushButton::toggled, this, &MainWindow::onCmdStartDialogToggled);
+
+
 
     // Actions
+    connect(ui->actionStart_Copy_as_Widget, &QAction::triggered, this, &MainWindow::onActionStart_Copy_as_WidgetTriggered);
+    connect(ui->actionStart_Copy_As_Dialog, &QAction::triggered, this, &MainWindow::onActionStart_Copy_As_DialogTriggered);
+    connect(ui->actionStart_Copy_as_Modal, &QAction::triggered, this, &MainWindow::onActionStart_Copy_as_ModalTriggered);
+    connect(ui->actionOpen_Test_Folder, &QAction::triggered, this, &MainWindow::onActionOpen_Test_FolderTriggered);
     connect(ui->actionHelp, &QAction::triggered, this, &MainWindow::onActionHelpTriggered);
     connect(ui->actionAbout, &QAction::triggered, this, &MainWindow::onActionAboutTriggered);
     connect(ui->actionAbout_Qt, &QAction::triggered, qApp, &QApplication::aboutQt);
+
+    // CTR Copy Progress
+    connect(ui->ctrCopyProgress, &QtNoid::UiCommon::FileCopyProgressWidget::finished, this, [&](){
+        qDebug() << "ui->ctrCopyProgress - finished" << ui->ctrCopyProgress->copiedCount();
+    });
+    connect(ui->ctrCopyProgress, &QtNoid::UiCommon::FileCopyProgressWidget::canceled, this, [&](){
+        qDebug() << "ui->ctrCopyProgress - canceled" << ui->ctrCopyProgress->copiedCount();
+    });
 
 }
 
@@ -108,7 +154,13 @@ void MainWindow::restoreFromAppConfig()
 {
     const QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(this);
     restoreGeometry(appConfig->restoreAsByteArray("geometry", saveGeometry(), pageName));
-    ui->txtTestFolder->setCurrentText(appConfig->restoreAsString("txtTestFolder", "", pageName));
+
+    m_recentFiles.setFiles(appConfig->restoreAsStringList("recentTestFolders", {}, pageName));
+
+    // Load last collection configuration
+    auto comboJ = appConfig->restoreAsJson("txtTestFolder", {}, pageName);
+    QtNoid::UiCommon::Core::restoreComboBoxTextItems(ui->txtTestFolder, comboJ);
+
     ui->txtFileSize->setValue(appConfig->restoreAsInt("txtFileSize", 0, pageName));
     ui->txtFileCount->setValue(appConfig->restoreAsInt("txtFileCount", 0, pageName));
     ui->txtFoldersDepth->setValue(appConfig->restoreAsInt("txtFoldersDepth", 0, pageName));
@@ -121,7 +173,12 @@ void MainWindow::saveToAppConfig()
 {
     const QString pageName = QtNoid::App::Core::groupNameFromObjectOrClass(this);
     appConfig->saveValue("geometry", saveGeometry(), pageName);
-    appConfig->saveValue("txtTestFolder", ui->txtTestFolder->currentText(), pageName);
+
+    appConfig->saveValue("recentTestFolders", m_recentFiles.files(), pageName);
+
+    auto comboJ = QtNoid::UiCommon::Core::saveComboBoxTextItems(ui->txtTestFolder);
+    appConfig->saveValue("txtTestFolder", comboJ, pageName);
+
     appConfig->saveValue("txtFileSize", ui->txtFileSize->value(), pageName);
     appConfig->saveValue("txtFileCount", ui->txtFileCount->value(), pageName);
     appConfig->saveValue("txtFoldersDepth", ui->txtFoldersDepth->value(), pageName);
@@ -134,6 +191,18 @@ void MainWindow::saveToAppConfig()
 bool MainWindow::removeSubFolders(const QDir &testDir)
 {
     const QStringList folders = testDir.entryList(QDir::Dirs | QDir::Hidden | QDir::NoSymLinks | QDir::NoDotAndDotDot);
+    if(folders.isEmpty()) {
+        return true;
+    }
+    const auto answer = QMessageBox::warning(this, tr("Generate"),
+                                            tr("%1 folder(s) and all their content will be permanently deleted from:\n\n%2\n\nContinue?")
+                                                .arg(folders.size())
+                                                .arg(QDir::toNativeSeparators(testDir.absolutePath())),
+                                            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if(answer != QMessageBox::Yes) {
+        return false;
+    }
+
     for(const QString& folder : folders) {
         QDir subDir(testDir.absoluteFilePath(folder));
         if(!subDir.removeRecursively()) {
@@ -147,13 +216,13 @@ bool MainWindow::removeSubFolders(const QDir &testDir)
 
 // Creates foldersCount folders, in branches of foldersDepth nested folders.
 // Returns all the folders that can contain files, sourceFolder included.
-QStringList MainWindow::createTestFolders(const QString& sourceFolder, int foldersCount, int foldersDepth)
+QStringList MainWindow::createTestFolders(const QDir& testFolder, int foldersCount, int foldersDepth)
 {
-    QStringList folders{sourceFolder};
-    QString parentFolder;
+    QStringList folders;
+    QString parentFolder = testFolder.absolutePath();
     for(int ii = 0; ii < foldersCount; ++ii) {
         if(ii % foldersDepth == 0) {
-            parentFolder = sourceFolder;    // Start a new branch
+            parentFolder = testFolder.absolutePath();    // Start a new branch
         }
         parentFolder += QString("/Folder_%1").arg(ii + 1, 4, 10, QChar('0'));
         folders << parentFolder;
@@ -162,6 +231,9 @@ QStringList MainWindow::createTestFolders(const QString& sourceFolder, int folde
     for(const QString& folder : std::as_const(folders)) {
         QDir().mkpath(folder);
     }
+
+    qDebug() << __func__ << "Created folders:" <<folders.count();
+
     return folders;
 }
 
@@ -196,14 +268,6 @@ void MainWindow::onActionAboutTriggered()
 }
 
 
-
-
-void MainWindow::onCmdStartWidgetClicked()
-{
-    ui->ctrCopyProgress->setVisible(true);
-}
-
-
 void MainWindow::onCmdSelectFolderClicked()
 {
     const QString folder = QFileDialog::getExistingDirectory(this, tr("Select Test Folder"),
@@ -211,13 +275,8 @@ void MainWindow::onCmdSelectFolderClicked()
     if(folder.isEmpty()) {
         return;
     }
-
-    QString relPathFolder = QtNoid::Common::File::tryToGetSubFolderOfAppFolder(folder);
-
-    if(ui->txtTestFolder->findText(relPathFolder) == -1) {
-        ui->txtTestFolder->addItem(relPathFolder);
-    }
-    ui->txtTestFolder->setCurrentIndex(ui->txtTestFolder->findText(relPathFolder));
+    updateUI_TestFolder(folder);
+    m_recentFiles.addFile(folder);
 }
 
 
@@ -225,6 +284,7 @@ void MainWindow::onCmdSelectFolderClicked()
 // The files directly inside testDir are not touched.
 void MainWindow::onCmdGenerateTestFolderClicked()
 {
+
     const QDir appDir = QtNoid::App::Core::appExeOrAppBundlePathAsDir();
     const QString testFolderText = ui->txtTestFolder->currentText().trimmed();
     const QDir testDir(QDir::cleanPath(appDir.absoluteFilePath(testFolderText)));
@@ -246,13 +306,15 @@ void MainWindow::onCmdGenerateTestFolderClicked()
         return;
     }
 
+    ui->lblGenerateTestFolders->setVisible(true);
+    ui->lblGenerateTestFolders->setText(tr("Test Folder Generation in Progress..."));
+    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+
     const qint64 fileSize = qint64(ui->txtFileSize->value()) * 1024;
     const int fileCount = ui->txtFileCount->value();
-    const int foldersCount = ui->txtFoldersCount->value();
-    const int foldersDepth = ui->txtFoldersDepth->value();
 
     // Sanity check on the available space
-    const qint64 totalSizeRequired = fileSize * fileCount + 2U*1024*1024*1024;
+    const qint64 totalSizeRequired = 2*(fileSize * fileCount) + 2U*1024*1024*1024;
 
     if(totalSizeRequired > QStorageInfo(testDir).bytesAvailable()) {
         QMessageBox::warning(this, tr("Generate"), tr("Not enough disk space: %1 needed.")
@@ -260,11 +322,13 @@ void MainWindow::onCmdGenerateTestFolderClicked()
         return;
     }
 
-    const QStringList folders = createTestFolders(testDir.absoluteFilePath("Source"),
+    const QStringList folders = createTestFolders(testDir,
                                                   ui->txtFoldersCount->value(),
                                                   ui->txtFoldersDepth->value());
 
     generateTestFiles(folders, fileCount, fileSize);
+
+    ui->cmdGenerateTestFolder->setEnabled(false);
 }
 
 void MainWindow::generateTestFiles(const QStringList& folders, int fileCount, qint64 fileSize)
@@ -306,11 +370,120 @@ void MainWindow::generateTestFiles(const QStringList& folders, int fileCount, qi
     }
     progress.setValue(fileCount);
 
-    statusBar()->showMessage(tr("Generated %1 files (%2) in %3 folders in %4")
+    ui->lblGenerateTestFolders->setText(tr("Generated %1 files (%2) in %3 folders in %4")
                                  .arg(fileCount)
                                  .arg(QtNoid::Common::Scale::autoUpToExaByte(fileSize * fileCount))
-                                 .arg(folders.size() - 1)
+                                 .arg(folders.size())
                                  .arg(QtNoid::Common::Scale::nanoSecsUpToDays(timer.nsecsElapsed())));
 }
 
+
+
+void MainWindow::onCmdStartWidgetToggled(bool checked)
+{
+    qDebug() <<__func__ << "checked" << checked;
+    if(!checked) {
+        ui->ctrCopyProgress->setVisible(false);
+        if(ui->ctrCopyProgress->isVisible()) {
+            // Answered No: the copy goes on
+            const QSignalBlocker blocker(ui->cmdStartWidget);
+            ui->cmdStartWidget->setChecked(true);
+        }
+        return;
+    }
+}
+
+
+void MainWindow::onActionOpen_Test_FolderTriggered()
+{
+    // The Test Folder can be relative to the application folder
+    const QDir appDir = QtNoid::App::Core::appExeOrAppBundlePathAsDir();
+    const QString testPath = QDir::cleanPath(appDir.absoluteFilePath(ui->txtTestFolder->currentText().trimmed()));
+
+    if(QDir(testPath).exists()) {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(testPath));
+        return;
+    }
+    // If fails, let's open the application folder
+    QDesktopServices::openUrl(QUrl::fromLocalFile(appDir.absolutePath()));
+}
+
+
+void MainWindow::onTxtFileSizeValueChanged(int arg1)
+{
+    ui->cmdGenerateTestFolder->setEnabled(true);
+}
+
+
+void MainWindow::onTxtFileCountValueChanged(int arg1)
+{
+    ui->cmdGenerateTestFolder->setEnabled(true);
+}
+
+
+void MainWindow::onTxtFoldersDepthValueChanged(int arg1)
+{
+    ui->cmdGenerateTestFolder->setEnabled(true);
+}
+
+
+void MainWindow::onTxtFoldersCountValueChanged(int arg1)
+{
+    ui->cmdGenerateTestFolder->setEnabled(true);
+}
+
+
+void MainWindow::onActionStart_Copy_as_ModalTriggered()
+{
+}
+
+
+void MainWindow::onActionStart_Copy_as_WidgetTriggered()
+{
+    const QString testPath = ui->txtTestFolder->currentText();
+    if(testPath.isEmpty()){
+        QMessageBox::warning(this, tr("Start Copy as Widget"),
+                             tr("Please select a test folder!"));
+        return;
+    }
+
+    ui->ctrCopyProgress->setVisible(true);
+    const QString destPath = testPath + "_copy";
+    if(!QDir(destPath).removeRecursively()){
+        QMessageBox::warning(this, tr("Start Copy as Widget"),
+                             tr("Error removing destination folder \n%1!")
+                                 .arg(destPath));
+        return;
+    }
+
+    const QStringList& files = QtNoid::Common::File::listSubPathRecursively(testPath);
+    qDebug() << __func__ << "Files Count:" << files.count();
+
+
+    ui->ctrCopyProgress->startCopy(testPath, files, testPath+"_copy");
+}
+
+
+void MainWindow::onActionStart_Copy_As_DialogTriggered()
+{
+
+}
+
+
+void MainWindow::onCmdStartDialogToggled(bool checked)
+{
+
+}
+
+
+void MainWindow::onCmdStartModalToggled(bool checked)
+{
+
+}
+
+
+void MainWindow::onCmdStartWidgetClicked()
+{
+    onActionStart_Copy_as_WidgetTriggered();
+}
 

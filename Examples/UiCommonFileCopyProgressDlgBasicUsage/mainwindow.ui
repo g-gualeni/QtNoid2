@@ -16,21 +16,7 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
-     <layout class="QGridLayout" name="gridLayout" columnstretch="1,0,0" columnminimumwidth="0,0,0">
-      <item row="3" column="0">
-       <widget class="QLabel" name="lblFileCount">
-        <property name="text">
-         <string>File Count</string>
-        </property>
-       </widget>
-      </item>
-      <item row="7" column="1" colspan="2">
-       <widget class="QPushButton" name="cmdStartModal">
-        <property name="text">
-         <string>Start Copy - Modal</string>
-        </property>
-       </widget>
-      </item>
+     <layout class="QGridLayout" name="gridLayout" columnstretch="1,1,1,0,0" columnminimumwidth="0,0,0,50,0">
       <item row="5" column="0">
        <widget class="QLabel" name="lblFoldersCount">
         <property name="text">
@@ -38,38 +24,20 @@
         </property>
        </widget>
       </item>
-      <item row="4" column="0">
-       <widget class="QLabel" name="lblFoldersDepth">
+      <item row="3" column="0">
+       <widget class="QLabel" name="lblFileCount">
         <property name="text">
-         <string>Folders Depth</string>
+         <string>File Count</string>
         </property>
        </widget>
       </item>
-      <item row="1" column="2">
-       <widget class="QPushButton" name="cmdSelectFolder">
-        <property name="text">
-         <string>...</string>
-        </property>
-       </widget>
+      <item row="3" column="3" colspan="2">
+       <widget class="QSpinBox" name="txtFileCount"/>
       </item>
       <item row="0" column="0">
        <widget class="QLabel" name="lblTestFolder">
         <property name="text">
          <string>Test Folder</string>
-        </property>
-       </widget>
-      </item>
-      <item row="8" column="1" colspan="2">
-       <widget class="QPushButton" name="cmdStartWidget">
-        <property name="text">
-         <string>Start Copy - Widget</string>
-        </property>
-       </widget>
-      </item>
-      <item row="6" column="1" colspan="2">
-       <widget class="QPushButton" name="cmdGenerateTestFolder">
-        <property name="text">
-         <string>Generate</string>
         </property>
        </widget>
       </item>
@@ -80,24 +48,111 @@
         </property>
        </widget>
       </item>
-      <item row="1" column="0" colspan="2">
+      <item row="2" column="3" colspan="2">
+       <widget class="QSpinBox" name="txtFileSize"/>
+      </item>
+      <item row="8" column="2">
+       <widget class="QPushButton" name="cmdStartModal">
+        <property name="text">
+         <string>Start Copy - Modal</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+        <property name="autoExclusive">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="6" column="0">
+       <widget class="QPushButton" name="cmdGenerateTestFolder">
+        <property name="text">
+         <string>Generate</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="lblFoldersDepth">
+        <property name="text">
+         <string>Folders Depth</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="4">
+       <widget class="QPushButton" name="cmdSelectFolder">
+        <property name="text">
+         <string>...</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="3" colspan="2">
+       <widget class="QSpinBox" name="txtFoldersDepth"/>
+      </item>
+      <item row="1" column="0" colspan="4">
        <widget class="QComboBox" name="txtTestFolder">
         <property name="editable">
          <bool>true</bool>
         </property>
        </widget>
       </item>
-      <item row="5" column="1" colspan="2">
+      <item row="5" column="3" colspan="2">
        <widget class="QSpinBox" name="txtFoldersCount"/>
       </item>
-      <item row="4" column="1" colspan="2">
-       <widget class="QSpinBox" name="txtFoldersDepth"/>
+      <item row="7" column="0" colspan="5">
+       <widget class="Line" name="line">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+       </widget>
       </item>
-      <item row="3" column="1" colspan="2">
-       <widget class="QSpinBox" name="txtFileCount"/>
+      <item row="8" column="0">
+       <widget class="QPushButton" name="cmdStartWidget">
+        <property name="text">
+         <string>Start Copy - Widget</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+        <property name="autoExclusive">
+         <bool>true</bool>
+        </property>
+       </widget>
       </item>
-      <item row="2" column="1" colspan="2">
-       <widget class="QSpinBox" name="txtFileSize"/>
+      <item row="8" column="1">
+       <widget class="QPushButton" name="cmdStartDialog">
+        <property name="text">
+         <string>Start Copy - Dialog</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+        <property name="autoExclusive">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="8" column="3" colspan="2">
+       <widget class="QPushButton" name="cmdStartModal_2">
+        <property name="text">
+         <string>Stop</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+        <property name="autoExclusive">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="6" column="1" colspan="4">
+       <widget class="QLabel" name="lblGenerateTestFolders">
+        <property name="text">
+         <string>Test Folder Generation in Progress...</string>
+        </property>
+       </widget>
       </item>
      </layout>
     </item>
@@ -115,7 +170,11 @@
      </spacer>
     </item>
     <item>
-     <widget class="QtNoid::UiCommon::FileCopyProgressWidget" name="ctrCopyProgress" native="true"/>
+     <widget class="QtNoid::UiCommon::FileCopyProgressWidget" name="ctrCopyProgress" native="true">
+      <property name="styleSheet">
+       <string notr="true">#ctrCopyProgress { border: 2px dashed blue; }</string>
+      </property>
+     </widget>
     </item>
    </layout>
   </widget>
@@ -138,8 +197,19 @@
     <property name="title">
      <string>Test</string>
     </property>
-    <addaction name="actionShow_Copy_Progress_as_Modal"/>
+    <addaction name="actionOpen_Test_Folder"/>
+    <addaction name="separator"/>
+    <addaction name="actionStart_Copy_as_Widget"/>
+    <addaction name="actionStart_Copy_As_Dialog"/>
+    <addaction name="actionStart_Copy_as_Modal"/>
    </widget>
+   <widget class="QMenu" name="menuFile">
+    <property name="title">
+     <string>File</string>
+    </property>
+    <addaction name="actionRecent_Test_Folders"/>
+   </widget>
+   <addaction name="menuFile"/>
    <addaction name="menuTest"/>
    <addaction name="menuDevelopment"/>
    <addaction name="menuHelp"/>
@@ -162,9 +232,29 @@
     <string>F1</string>
    </property>
   </action>
-  <action name="actionShow_Copy_Progress_as_Modal">
+  <action name="actionStart_Copy_as_Modal">
    <property name="text">
-    <string>Show Copy Progress as Modal</string>
+    <string>Start Copy as Modal</string>
+   </property>
+  </action>
+  <action name="actionOpen_Test_Folder">
+   <property name="text">
+    <string>Open Test Folder</string>
+   </property>
+  </action>
+  <action name="actionStart_Copy_as_Widget">
+   <property name="text">
+    <string>Start Copy as Widget</string>
+   </property>
+  </action>
+  <action name="actionStart_Copy_As_Dialog">
+   <property name="text">
+    <string>Start Copy As Dialog</string>
+   </property>
+  </action>
+  <action name="actionRecent_Test_Folders">
+   <property name="text">
+    <string>Recent Test Folders</string>
    </property>
   </action>
  </widget>

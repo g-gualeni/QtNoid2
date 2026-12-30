@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
+#include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QTimer>
@@ -62,7 +63,7 @@ FileCopyProgressWidget::FileCopyProgressWidget(QWidget *parent)
     m_timer->setInterval(0);
     connect(m_timer, &QTimer::timeout, this, &FileCopyProgressWidget::copyNextFile);
     connect(m_cmdPause, &QPushButton::clicked, this, &FileCopyProgressWidget::onCmdPauseClicked);
-    connect(m_cmdCancel, &QPushButton::clicked, this, &FileCopyProgressWidget::cancel);
+    connect(m_cmdCancel, &QPushButton::clicked, this, &FileCopyProgressWidget::confirmCancel);
 }
 
 
@@ -115,6 +116,38 @@ int FileCopyProgressWidget::errorCount() const
     return m_errorCount;
 }
 
+bool FileCopyProgressWidget::confirmCancel()
+{
+    if (!m_running) {
+        return true;
+    }
+
+    // The copy waits for the answer, otherwise it could finish in the meantime
+    m_timer->stop();
+    stopWatchClockStop();
+
+    const auto answer = QMessageBox::question(this, tr("Copy in progress"),
+                                              tr("The copy is still in progress.\nDo you want to interrupt it?"),
+                                              QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+
+    if (answer == QMessageBox::Yes)
+        cancel();
+    else if (m_running && !m_paused) {
+        stopWatchClockStart();
+        m_timer->start();
+    }
+    return !m_running;
+
+}
+
+void FileCopyProgressWidget::setVisible(bool visible)
+{
+    if (!visible && isVisible() && !confirmCancel()) {
+        return;
+    }
+    QWidget::setVisible(visible);
+}
+
 
 void FileCopyProgressWidget::cancel()
 {
@@ -132,7 +165,10 @@ void FileCopyProgressWidget::cancel()
 void FileCopyProgressWidget::closeEvent(QCloseEvent *event)
 {
     // Used as a window: do not go on copying after the window has been closed
-    cancel();
+    if (!confirmCancel()) {
+        event->ignore();
+        return;
+    }
     QWidget::closeEvent(event);
 }
 
